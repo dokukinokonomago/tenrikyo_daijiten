@@ -3,18 +3,17 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
-  BookOpenText,
-  Building2,
   CheckCircle2,
   FileText,
   History,
   Loader2,
-  MessageCircleQuestion,
   Search,
   ShieldCheck,
   Sparkles
 } from "lucide-react";
 import type { AskResponse, AudienceMode } from "@/lib/types";
+
+type SelectedMode = AudienceMode | "";
 
 type HistoryItem = {
   id: string;
@@ -33,7 +32,7 @@ function modeLabel(mode: AudienceMode) {
   if (mode === "church_staff") {
     return "教会関係者の方";
   }
-  return "はじめての方";
+  return "初めての方";
 }
 
 function UmebachiMark() {
@@ -60,7 +59,7 @@ function UmebachiMark() {
 }
 
 export default function Home() {
-  const [mode, setMode] = useState<AudienceMode>("believer");
+  const [mode, setMode] = useState<SelectedMode>("");
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<AskResponse | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
@@ -75,6 +74,10 @@ export default function Home() {
   }, []);
 
   const selectedModeDescription = useMemo(() => {
+    if (!mode) {
+      return "質問に合う対象を1つ選んでください。選んだ対象に合わせて、言葉づかいと回答の詳しさを調整します。";
+    }
+
     if (mode === "believer") {
       return "教義用語を残しながら、悩みに寄り添う形で出典付きの手がかりを返します。";
     }
@@ -89,6 +92,12 @@ export default function Home() {
   async function submitQuestion(nextQuestion = question) {
     const trimmed = nextQuestion.trim();
     if (!trimmed) {
+      return;
+    }
+    if (!mode) {
+      setQuestion(trimmed);
+      setAnswer(null);
+      setError("先に対象を1つ選択してください。");
       return;
     }
 
@@ -171,31 +180,24 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="mode-row" aria-label="回答モード">
-            <button
-              className={`mode-button ${mode === "believer" ? "active" : ""}`}
-              type="button"
-              onClick={() => setMode("believer")}
+          <div className="mode-select-row">
+            <label className="section-label" htmlFor="audience-mode">
+              対象
+            </label>
+            <select
+              id="audience-mode"
+              className="mode-select"
+              value={mode}
+              onChange={(event) => {
+                setMode(event.target.value as SelectedMode);
+                setError("");
+              }}
             >
-              <BookOpenText size={18} />
-              信仰のある方
-            </button>
-            <button
-              className={`mode-button ${mode === "non_believer" ? "active" : ""}`}
-              type="button"
-              onClick={() => setMode("non_believer")}
-            >
-              <MessageCircleQuestion size={18} />
-              はじめての方
-            </button>
-            <button
-              className={`mode-button ${mode === "church_staff" ? "active" : ""}`}
-              type="button"
-              onClick={() => setMode("church_staff")}
-            >
-              <Building2 size={18} />
-              教会関係者の方
-            </button>
+              <option value="">どれか１つを選択</option>
+              <option value="non_believer">初めての方</option>
+              <option value="believer">信仰のある方</option>
+              <option value="church_staff">教会関係者の方</option>
+            </select>
           </div>
           <p className="sidebar-note">{selectedModeDescription}</p>
 
@@ -220,7 +222,7 @@ export default function Home() {
                 <ShieldCheck size={16} />
                 出典付き回答を優先
               </span>
-              <button className="primary-button" type="submit" disabled={isLoading || !question.trim()}>
+              <button className="primary-button" type="submit" disabled={isLoading || !question.trim() || !mode}>
                 {isLoading ? <Loader2 size={18} className="spin" /> : <Search size={18} />}
                 調べる
               </button>
