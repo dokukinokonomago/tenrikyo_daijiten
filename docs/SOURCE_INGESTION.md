@@ -40,7 +40,7 @@ data/glossary-terms.json
   "text": "本文",
   "summary": "回答に使う短い要約",
   "keywords": ["検索語"],
-  "audienceLevels": ["believer", "non_believer"],
+  "audienceLevels": ["believer", "non_believer", "church_staff"],
   "riskTags": []
 }
 ```
@@ -54,7 +54,7 @@ data/glossary-terms.json
 - `text` は許諾範囲内の本文だけにする
 - `summary` は回答生成に使える短い説明にする
 - `keywords` は最低1件入れる
-- `audienceLevels` は `believer` または `non_believer` を入れる
+- `audienceLevels` は `believer`、`non_believer`、`church_staff` のいずれかを入れる
 
 ---
 

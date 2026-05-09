@@ -4,7 +4,7 @@ import { z } from "zod";
 
 const root = process.cwd();
 
-const audienceModeSchema = z.enum(["believer", "non_believer"]);
+const audienceModeSchema = z.enum(["believer", "non_believer", "church_staff"]);
 
 const glossaryTermSchema = z.object({
   canonical: z.string().min(1),

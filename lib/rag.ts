@@ -77,6 +77,19 @@ function buildAnsweredText(mode: AudienceMode, question: string, chunks: SourceC
       .join("\n");
   }
 
+  if (mode === "church_staff") {
+    return [
+      "教会での確認や準備に使う際の手がかりとして、登録済み資料では次の内容が近いです。",
+      "",
+      summaries,
+      "",
+      "この回答は資料に基づく参考情報です。祭儀・教会運営・教義確認に関わる重要事項は、正式な資料や上級者・関係機関にも確認してください。",
+      riskNote
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
   return [
     "その悩みをすぐに結論づけず、教えに照らして少しずつ整理するための手がかりとして、登録済み資料では次の内容が近いです。",
     "",
@@ -121,7 +134,7 @@ export async function answerQuestion(question: string, mode: AudienceMode): Prom
       citations: [],
       relatedTerms: relatedTerms.map((term) => ({
         canonical: term.canonical,
-        description: mode === "believer" ? term.believerDescription : term.nonBelieverDescription
+        description: mode === "non_believer" ? term.nonBelieverDescription : term.believerDescription
       })),
       status: "blocked_high_risk",
       safetyFlags,
@@ -148,7 +161,7 @@ export async function answerQuestion(question: string, mode: AudienceMode): Prom
     })),
     relatedTerms: relatedTerms.map((term) => ({
       canonical: term.canonical,
-      description: mode === "believer" ? term.believerDescription : term.nonBelieverDescription
+      description: mode === "non_believer" ? term.nonBelieverDescription : term.believerDescription
     })),
     status: "answered",
     safetyFlags,

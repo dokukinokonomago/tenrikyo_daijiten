@@ -1,4 +1,4 @@
-export type AudienceMode = "believer" | "non_believer";
+export type AudienceMode = "believer" | "non_believer" | "church_staff";
 
 export type AnswerStatus = "answered" | "insufficient_sources" | "blocked_high_risk";
 

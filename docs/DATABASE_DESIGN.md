@@ -234,7 +234,7 @@ RAG検索の最小単位。
 | id | uuid | yes | 主キー |
 | user_id | uuid | no | ログイン導入時に使用 |
 | anonymous_session_id | text | no | 匿名利用時のセッションID |
-| mode | text | yes | believer, non_believer |
+| mode | text | yes | believer, non_believer, church_staff |
 | title | text | yes | 履歴表示用 |
 | created_at | timestamptz | yes | 作成日時 |
 | updated_at | timestamptz | yes | 更新日時 |
@@ -274,7 +274,7 @@ RAG回答の監査ログ。
 | conversation_id | uuid | yes | conversations.id |
 | user_message_id | uuid | yes | ユーザー質問 |
 | assistant_message_id | uuid | no | AI回答。回答不能時はnull可 |
-| mode | text | yes | believer, non_believer |
+| mode | text | yes | believer, non_believer, church_staff |
 | normalized_question | text | yes | 正規化済み質問 |
 | retrieved_chunk_ids | uuid[] | yes | 検索で取得した候補 |
 | selected_chunk_ids | uuid[] | yes | 回答に使ったチャンク |
@@ -298,6 +298,7 @@ DBではtext + check制約で開始する。将来、厳密化が必要になっ
 
 - believer
 - non_believer
+- church_staff
 
 ### 5.2 document_category
 

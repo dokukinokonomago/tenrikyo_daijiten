@@ -4,7 +4,7 @@ import { answerQuestion } from "@/lib/rag";
 
 const requestSchema = z.object({
   question: z.string().min(1).max(1000),
-  mode: z.enum(["believer", "non_believer"])
+  mode: z.enum(["believer", "non_believer", "church_staff"])
 });
 
 export async function POST(request: Request) {

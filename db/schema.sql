@@ -58,7 +58,7 @@ create table conversations (
   id uuid primary key default gen_random_uuid(),
   user_id uuid,
   anonymous_session_id text,
-  mode text not null check (mode in ('believer', 'non_believer')),
+  mode text not null check (mode in ('believer', 'non_believer', 'church_staff')),
   title text not null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -87,7 +87,7 @@ create table answer_audit_logs (
   conversation_id uuid not null references conversations(id) on delete cascade,
   user_message_id uuid not null references messages(id) on delete cascade,
   assistant_message_id uuid references messages(id) on delete set null,
-  mode text not null check (mode in ('believer', 'non_believer')),
+  mode text not null check (mode in ('believer', 'non_believer', 'church_staff')),
   normalized_question text not null,
   retrieved_chunk_ids uuid[] not null default '{}',
   selected_chunk_ids uuid[] not null default '{}',

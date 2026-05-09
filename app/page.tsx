@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   BookOpenText,
+  Building2,
   CheckCircle2,
   FileText,
   History,
@@ -26,7 +27,13 @@ type HistoryItem = {
 const examples = ["人間関係で悩んでいます", "にをいがけとは何ですか", "おぢばとは何ですか", "病気になって不安です"];
 
 function modeLabel(mode: AudienceMode) {
-  return mode === "believer" ? "信者向け" : "はじめての方向け";
+  if (mode === "believer") {
+    return "信仰のある方";
+  }
+  if (mode === "church_staff") {
+    return "教会関係者の方";
+  }
+  return "はじめての方";
 }
 
 function UmebachiMark() {
@@ -70,6 +77,10 @@ export default function Home() {
   const selectedModeDescription = useMemo(() => {
     if (mode === "believer") {
       return "教義用語を残しながら、悩みに寄り添う形で出典付きの手がかりを返します。";
+    }
+
+    if (mode === "church_staff") {
+      return "教会での確認や準備に使いやすいよう、出典と要点を落ち着いた表現で整理します。";
     }
 
     return "専門用語を日常語へ寄せ、勧誘感のない入口として説明します。";
@@ -167,7 +178,7 @@ export default function Home() {
               onClick={() => setMode("believer")}
             >
               <BookOpenText size={18} />
-              信者向け
+              信仰のある方
             </button>
             <button
               className={`mode-button ${mode === "non_believer" ? "active" : ""}`}
@@ -175,7 +186,15 @@ export default function Home() {
               onClick={() => setMode("non_believer")}
             >
               <MessageCircleQuestion size={18} />
-              はじめての方向け
+              はじめての方
+            </button>
+            <button
+              className={`mode-button ${mode === "church_staff" ? "active" : ""}`}
+              type="button"
+              onClick={() => setMode("church_staff")}
+            >
+              <Building2 size={18} />
+              教会関係者の方
             </button>
           </div>
           <p className="sidebar-note">{selectedModeDescription}</p>

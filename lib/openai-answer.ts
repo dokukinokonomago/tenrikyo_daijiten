@@ -31,7 +31,9 @@ function buildPrompt(mode: AudienceMode, question: string, chunks: SourceChunk[]
   const modeInstruction =
     mode === "non_believer"
       ? "利用者は天理教をよく知らない前提です。専門用語をできるだけ日常語に置き換え、勧誘に見える表現を避けてください。"
-      : "利用者は天理教に一定の理解がある前提です。教義用語は使って構いませんが、押し付けや断定を避けてください。";
+      : mode === "church_staff"
+        ? "利用者は教会関係者の前提です。教会での確認や準備に使いやすいよう、正式資料の要点を簡潔かつ落ち着いた表現で整理してください。"
+        : "利用者は天理教に一定の理解がある前提です。教義用語は使って構いませんが、押し付けや断定を避けてください。";
 
   const riskInstruction = safetyFlags.length
     ? "医療・法律・安全に関わる可能性があります。治癒、法律判断、人生判断を断定せず、専門機関や信頼できる人への相談を促してください。"
