@@ -1,0 +1,30 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { answerQuestion } from "@/lib/rag";
+
+const requestSchema = z.object({
+  question: z.string().min(1).max(1000),
+  mode: z.enum(["believer", "non_believer"])
+});
+
+export async function POST(request: Request) {
+  const json = await request.json().catch(() => null);
+  const parsed = requestSchema.safeParse(json);
+
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        answer: "質問の形式を確認してください。",
+        citations: [],
+        relatedTerms: [],
+        status: "error",
+        safetyFlags: [],
+        mode: "believer"
+      },
+      { status: 400 }
+    );
+  }
+
+  const response = await answerQuestion(parsed.data.question, parsed.data.mode);
+  return NextResponse.json(response);
+}

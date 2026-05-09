@@ -1,0 +1,112 @@
+# 資料投入ガイド v1.0
+
+作成日: 2026-05-09  
+対象: MVPの資料差し替え・追加
+
+---
+
+## 1. 基本方針
+
+公開・本番利用では、権利確認または利用許諾が取れた資料だけを登録する。
+
+現時点の `data/source-chunks.json` は開発用サンプルであり、正式資料ではない。
+
+---
+
+## 2. 編集するファイル
+
+資料本文:
+
+```text
+data/source-chunks.json
+```
+
+用語辞書:
+
+```text
+data/glossary-terms.json
+```
+
+---
+
+## 3. source-chunks.json の形式
+
+```json
+{
+  "id": "unique-source-id",
+  "sourceName": "資料名",
+  "locationLabel": "章・節・ページ・番号など",
+  "edition": "版情報",
+  "text": "本文",
+  "summary": "回答に使う短い要約",
+  "keywords": ["検索語"],
+  "audienceLevels": ["believer", "non_believer"],
+  "riskTags": []
+}
+```
+
+### 必須ルール
+
+- `id` は重複させない
+- `sourceName` は正式な資料名にする
+- `locationLabel` は後から確認できる粒度にする
+- `edition` には版、発行年、登録日などを入れる
+- `text` は許諾範囲内の本文だけにする
+- `summary` は回答生成に使える短い説明にする
+- `keywords` は最低1件入れる
+- `audienceLevels` は `believer` または `non_believer` を入れる
+
+---
+
+## 4. glossary-terms.json の形式
+
+```json
+{
+  "canonical": "正式表記",
+  "aliases": ["表記ゆれ"],
+  "believerDescription": "信者向け説明",
+  "nonBelieverDescription": "未信者向け説明"
+}
+```
+
+### 必須ルール
+
+- `canonical` は重複させない
+- `aliases` は他の用語と衝突させない
+- 用語説明は、将来的に根拠資料と紐づける
+- 未信者向け説明では専門用語を増やしすぎない
+
+---
+
+## 5. 検証コマンド
+
+資料を編集したら、必ず実行する。
+
+```bash
+npm run validate:sources
+```
+
+このコマンドで確認すること:
+
+- JSON形式
+- 必須項目
+- モード指定
+- source chunk IDの重複
+- 用語の正式表記重複
+- aliasesの衝突
+
+---
+
+## 6. 本番移行時の注意
+
+MVPのJSON管理は初期検証用である。
+
+本番では、`docs/DATABASE_DESIGN.md` と `db/schema.sql` に沿ってPostgreSQLへ移す。
+
+移行時に守ること:
+
+- 権利未確認資料を投入しない
+- 長文引用できない資料は `summary` 中心で扱う
+- 版情報を消さない
+- 出典表示に使える位置情報を必ず残す
+- 回答に使ったchunk IDを監査ログへ保存する

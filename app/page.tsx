@@ -1,0 +1,293 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  AlertTriangle,
+  BookOpenText,
+  CheckCircle2,
+  FileText,
+  History,
+  LibraryBig,
+  Loader2,
+  MessageCircleQuestion,
+  Search,
+  ShieldCheck,
+  Sparkles
+} from "lucide-react";
+import type { AskResponse, AudienceMode } from "@/lib/types";
+
+type HistoryItem = {
+  id: string;
+  question: string;
+  mode: AudienceMode;
+  response: AskResponse;
+  createdAt: string;
+};
+
+const examples = ["人間関係で悩んでいます", "にをいがけとは何ですか", "おぢばとは何ですか", "病気になって不安です"];
+
+function modeLabel(mode: AudienceMode) {
+  return mode === "believer" ? "信者向け" : "はじめての方向け";
+}
+
+export default function Home() {
+  const [mode, setMode] = useState<AudienceMode>("believer");
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState<AskResponse | null>(null);
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const stored = window.localStorage.getItem("tenrikyo-ai-history");
+    if (stored) {
+      setHistory(JSON.parse(stored) as HistoryItem[]);
+    }
+  }, []);
+
+  const selectedModeDescription = useMemo(() => {
+    if (mode === "believer") {
+      return "教義用語を残しながら、悩みに寄り添う形で出典付きの手がかりを返します。";
+    }
+
+    return "専門用語を日常語へ寄せ、勧誘感のない入口として説明します。";
+  }, [mode]);
+
+  async function submitQuestion(nextQuestion = question) {
+    const trimmed = nextQuestion.trim();
+    if (!trimmed) {
+      return;
+    }
+
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: trimmed, mode })
+      });
+
+      if (!response.ok) {
+        throw new Error("回答を取得できませんでした。");
+      }
+
+      const data = (await response.json()) as AskResponse;
+      setAnswer(data);
+
+      const item: HistoryItem = {
+        id: crypto.randomUUID(),
+        question: trimmed,
+        mode,
+        response: data,
+        createdAt: new Date().toISOString()
+      };
+      const nextHistory = [item, ...history].slice(0, 8);
+      setHistory(nextHistory);
+      window.localStorage.setItem("tenrikyo-ai-history", JSON.stringify(nextHistory));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "エラーが発生しました。");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  function handleHistorySelect(item: HistoryItem) {
+    setMode(item.mode);
+    setQuestion(item.question);
+    setAnswer(item.response);
+  }
+
+  return (
+    <main className="app-shell">
+      <aside className="sidebar" aria-label="履歴と概要">
+        <div className="brand">
+          <div className="brand-mark" aria-hidden="true">
+            <LibraryBig size={24} />
+          </div>
+          <div>
+            <h1>天理教AI大辞典</h1>
+            <p>資料に基づく検索・相談支援MVP</p>
+          </div>
+        </div>
+
+        <p className="section-label">履歴</p>
+        <p className="sidebar-note">この端末のブラウザ内に一時保存します。</p>
+        <div className="history-list">
+          {history.length === 0 ? (
+            <p className="history-empty">まだ質問履歴はありません。</p>
+          ) : (
+            history.map((item) => (
+              <button key={item.id} className="history-item" type="button" onClick={() => handleHistorySelect(item)}>
+                {item.question}
+                <span>{modeLabel(item.mode)}</span>
+              </button>
+            ))
+          )}
+        </div>
+      </aside>
+
+      <section className="main">
+        <div className="work-area">
+          <div className="intro">
+            <p className="section-label">MVP Prototype</p>
+            <h2>出典を確認しながら、静かに調べる。</h2>
+            <p>
+              この画面は開発用サンプル資料で動くMVPです。本番では、許諾確認済み資料だけを検索対象にし、出典なしの回答を出さない設計にします。
+            </p>
+          </div>
+
+          <div className="mode-row" aria-label="回答モード">
+            <button
+              className={`mode-button ${mode === "believer" ? "active" : ""}`}
+              type="button"
+              onClick={() => setMode("believer")}
+            >
+              <BookOpenText size={18} />
+              信者向け
+            </button>
+            <button
+              className={`mode-button ${mode === "non_believer" ? "active" : ""}`}
+              type="button"
+              onClick={() => setMode("non_believer")}
+            >
+              <MessageCircleQuestion size={18} />
+              はじめての方向け
+            </button>
+          </div>
+          <p className="sidebar-note">{selectedModeDescription}</p>
+
+          <form
+            className="question-panel"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void submitQuestion();
+            }}
+          >
+            <label className="section-label" htmlFor="question">
+              質問・相談
+            </label>
+            <textarea
+              id="question"
+              value={question}
+              onChange={(event) => setQuestion(event.target.value)}
+              placeholder="例: 人間関係で悩んでいます"
+            />
+            <div className="form-actions">
+              <span className="status-badge">
+                <ShieldCheck size={16} />
+                出典付き回答を優先
+              </span>
+              <button className="primary-button" type="submit" disabled={isLoading || !question.trim()}>
+                {isLoading ? <Loader2 size={18} className="spin" /> : <Search size={18} />}
+                調べる
+              </button>
+            </div>
+            <div className="examples" aria-label="質問例">
+              {examples.map((example) => (
+                <button
+                  className="example-button"
+                  key={example}
+                  type="button"
+                  onClick={() => {
+                    setQuestion(example);
+                    void submitQuestion(example);
+                  }}
+                >
+                  {example}
+                </button>
+              ))}
+            </div>
+          </form>
+
+          <div className="notice">
+            このアプリは、登録済み資料に基づく参考情報を表示します。信仰上、生活上、医療上、法律上の判断を代行するものではありません。
+          </div>
+
+          {error ? (
+            <section className="safety-panel danger" aria-live="polite">
+              <h3 className="panel-title">
+                <AlertTriangle size={20} />
+                エラー
+              </h3>
+              <p>{error}</p>
+            </section>
+          ) : null}
+
+          {answer ? <AnswerResult answer={answer} /> : null}
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function AnswerResult({ answer }: { answer: AskResponse }) {
+  const isBlocked = answer.status === "blocked_high_risk";
+  const isInsufficient = answer.status === "insufficient_sources";
+
+  return (
+    <section className="answer-section" aria-live="polite">
+      {answer.safetyFlags.length > 0 ? (
+        <div className={`safety-panel ${isBlocked ? "danger" : ""}`}>
+          <h3 className="panel-title">
+            <AlertTriangle size={20} />
+            注意が必要な相談
+          </h3>
+          <p>
+            {isBlocked
+              ? "安全の確保を優先するため、通常の教義回答は行いません。"
+              : "医療・法律・安全に関わる可能性があります。AIだけで判断しないでください。"}
+          </p>
+        </div>
+      ) : null}
+
+      <div className="answer-panel">
+        <h3 className="panel-title">
+          {isInsufficient ? <AlertTriangle size={20} /> : <Sparkles size={20} />}
+          回答
+        </h3>
+        <p className="answer-text">{answer.answer}</p>
+      </div>
+
+      <div className="citation-panel">
+        <h3 className="panel-title">
+          {answer.citations.length > 0 ? <CheckCircle2 size={20} /> : <FileText size={20} />}
+          出典
+        </h3>
+        {answer.citations.length === 0 ? (
+          <p className="citation-meta">十分な根拠がないため、出典付き回答を生成していません。</p>
+        ) : (
+          <ul className="citation-list">
+            {answer.citations.map((citation) => (
+              <li key={citation.chunkId}>
+                <div className="citation-source">{citation.sourceName}</div>
+                <p className="citation-meta">
+                  {citation.locationLabel} / {citation.edition} / {citation.usage}
+                </p>
+                <p>{citation.excerpt}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {answer.relatedTerms.length > 0 ? (
+        <div className="terms-panel">
+          <h3 className="panel-title">
+            <History size={20} />
+            関連用語
+          </h3>
+          <ul className="terms-list">
+            {answer.relatedTerms.map((term) => (
+              <li key={term.canonical}>
+                <strong>{term.canonical}</strong>
+                <p className="term-description">{term.description}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </section>
+  );
+}

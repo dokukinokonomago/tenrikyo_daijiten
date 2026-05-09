@@ -1,0 +1,32 @@
+[
+  {
+    "canonical": "おやさま",
+    "aliases": ["教祖", "中山みき"],
+    "believerDescription": "天理教の教祖・中山みき様を指す表記です。",
+    "nonBelieverDescription": "天理教の教えを始めた中山みき様を指す言葉です。"
+  },
+  {
+    "canonical": "親神様",
+    "aliases": ["神様", "天理王命"],
+    "believerDescription": "天理教における根本の神様を指す表記です。",
+    "nonBelieverDescription": "天理教で、世界と人間を見守る根本的な存在を指す言葉です。"
+  },
+  {
+    "canonical": "おぢば",
+    "aliases": ["ぢば", "お地場"],
+    "believerDescription": "天理教の信仰上の中心地を指す言葉です。",
+    "nonBelieverDescription": "天理教で大切にされる中心地を指す言葉です。"
+  },
+  {
+    "canonical": "にをいがけ",
+    "aliases": ["匂いがけ", "においがけ"],
+    "believerDescription": "教えを人に伝え、人だすけにつなげる働きです。",
+    "nonBelieverDescription": "声かけや人助けを通して、考え方を伝える活動です。"
+  },
+  {
+    "canonical": "ひながた",
+    "aliases": ["雛形"],
+    "believerDescription": "おやさまの歩まれた道すじを指す言葉です。",
+    "nonBelieverDescription": "信仰上の手本とされる歩みを指す言葉です。"
+  }
+]

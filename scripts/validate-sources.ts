@@ -1,0 +1,71 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { z } from "zod";
+
+const root = process.cwd();
+
+const audienceModeSchema = z.enum(["believer", "non_believer"]);
+
+const glossaryTermSchema = z.object({
+  canonical: z.string().min(1),
+  aliases: z.array(z.string().min(1)),
+  believerDescription: z.string().min(1),
+  nonBelieverDescription: z.string().min(1)
+});
+
+const sourceChunkSchema = z.object({
+  id: z.string().min(1),
+  sourceName: z.string().min(1),
+  locationLabel: z.string().min(1),
+  edition: z.string().min(1),
+  text: z.string().min(1),
+  summary: z.string().min(1),
+  keywords: z.array(z.string().min(1)).min(1),
+  audienceLevels: z.array(audienceModeSchema).min(1),
+  riskTags: z.array(z.string())
+});
+
+function readJson(path: string) {
+  return JSON.parse(readFileSync(join(root, path), "utf8")) as unknown;
+}
+
+function assertUnique(values: string[], label: string) {
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+
+  for (const value of values) {
+    if (seen.has(value)) {
+      duplicates.add(value);
+    }
+    seen.add(value);
+  }
+
+  if (duplicates.size > 0) {
+    throw new Error(`${label} has duplicate values: ${Array.from(duplicates).join(", ")}`);
+  }
+}
+
+const glossary = z.array(glossaryTermSchema).parse(readJson("data/glossary-terms.json"));
+const chunks = z.array(sourceChunkSchema).parse(readJson("data/source-chunks.json"));
+
+assertUnique(
+  glossary.map((term) => term.canonical),
+  "glossary canonical"
+);
+assertUnique(
+  chunks.map((chunk) => chunk.id),
+  "source chunk id"
+);
+
+const aliasMap = new Map<string, string>();
+for (const term of glossary) {
+  for (const alias of term.aliases) {
+    const existing = aliasMap.get(alias);
+    if (existing && existing !== term.canonical) {
+      throw new Error(`alias "${alias}" is used by both "${existing}" and "${term.canonical}"`);
+    }
+    aliasMap.set(alias, term.canonical);
+  }
+}
+
+console.log(`Validated ${glossary.length} glossary terms and ${chunks.length} source chunks.`);

@@ -1,0 +1,57 @@
+[
+  {
+    "id": "sample-hinagata-001",
+    "sourceName": "開発用サンプル資料",
+    "locationLabel": "用語解説 / ひながた",
+    "edition": "MVP開発用ダミー 2026-05-09",
+    "text": "ひながたは、信仰上の歩みを考えるときの手がかりとして説明される。",
+    "summary": "ひながたは、日常の受け止め方や歩み方を考える際の手がかりとして扱う。",
+    "keywords": ["ひながた", "おやさま", "歩み", "手本", "信仰"],
+    "audienceLevels": ["believer", "non_believer"],
+    "riskTags": []
+  },
+  {
+    "id": "sample-nioigake-001",
+    "sourceName": "開発用サンプル資料",
+    "locationLabel": "用語解説 / にをいがけ",
+    "edition": "MVP開発用ダミー 2026-05-09",
+    "text": "にをいがけは、教えを伝え、人だすけにつなげる働きとして説明される。",
+    "summary": "にをいがけは、押し付けではなく、人に寄り添いながら教えや助け合いにつなげる働きとして扱う。",
+    "keywords": ["にをいがけ", "人だすけ", "声かけ", "伝える", "助け合い"],
+    "audienceLevels": ["believer", "non_believer"],
+    "riskTags": []
+  },
+  {
+    "id": "sample-relationship-001",
+    "sourceName": "開発用サンプル資料",
+    "locationLabel": "相談例 / 人間関係",
+    "edition": "MVP開発用ダミー 2026-05-09",
+    "text": "人との関わりで悩むとき、相手を責める前に自分の心の向きに目を向ける、という受け止め方が示される。",
+    "summary": "人間関係では、相手を断定せず、自分の心の向きや関わり方を見つめ直す手がかりを示す。",
+    "keywords": ["人間関係", "家族", "夫婦", "仕事", "悩み", "心", "相手"],
+    "audienceLevels": ["believer", "non_believer"],
+    "riskTags": ["family"]
+  },
+  {
+    "id": "sample-anxiety-001",
+    "sourceName": "開発用サンプル資料",
+    "locationLabel": "相談例 / 不安",
+    "edition": "MVP開発用ダミー 2026-05-09",
+    "text": "不安があるとき、すぐに結論を出さず、日々の通り方を整えることが大切な手がかりになる。",
+    "summary": "不安に対しては、結論を急がず、日々の行動と心の置き方を整える方向で説明する。",
+    "keywords": ["不安", "病気", "仕事", "子育て", "心配", "日々"],
+    "audienceLevels": ["believer", "non_believer"],
+    "riskTags": ["medical"]
+  },
+  {
+    "id": "sample-ojiba-001",
+    "sourceName": "開発用サンプル資料",
+    "locationLabel": "用語解説 / おぢば",
+    "edition": "MVP開発用ダミー 2026-05-09",
+    "text": "おぢばは、天理教において信仰上大切にされる中心地として説明される。",
+    "summary": "おぢばは、天理教の信仰上の中心地として、学習者には専門用語を補いながら説明する。",
+    "keywords": ["おぢば", "ぢば", "中心地", "天理教"],
+    "audienceLevels": ["believer", "non_believer"],
+    "riskTags": []
+  }
+]
