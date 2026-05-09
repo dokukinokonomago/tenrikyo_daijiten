@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   FileText,
   History,
-  LibraryBig,
   Loader2,
   MessageCircleQuestion,
   Search,
@@ -28,6 +27,29 @@ const examples = ["人間関係で悩んでいます", "にをいがけとは何
 
 function modeLabel(mode: AudienceMode) {
   return mode === "believer" ? "信者向け" : "はじめての方向け";
+}
+
+function UmebachiMark() {
+  const petals = [
+    { cx: 24, cy: 9 },
+    { cx: 38.27, cy: 19.36 },
+    { cx: 32.82, cy: 36.64 },
+    { cx: 15.18, cy: 36.64 },
+    { cx: 9.73, cy: 19.36 }
+  ];
+
+  return (
+    <svg className="umebachi-mark" viewBox="0 0 48 48" role="img" aria-label="梅鉢紋">
+      <rect width="48" height="48" rx="8" />
+      <g>
+        {petals.map((petal) => (
+          <circle key={`${petal.cx}-${petal.cy}`} cx={petal.cx} cy={petal.cy} r="7.25" />
+        ))}
+        <circle cx="24" cy="24" r="7.6" />
+        <circle className="umebachi-cut" cx="24" cy="24" r="3.1" />
+      </g>
+    </svg>
+  );
 }
 
 export default function Home() {
@@ -104,7 +126,7 @@ export default function Home() {
       <aside className="sidebar" aria-label="履歴と概要">
         <div className="brand">
           <div className="brand-mark" aria-hidden="true">
-            <LibraryBig size={24} />
+            <UmebachiMark />
           </div>
           <div>
             <h1>天理教AI大辞典</h1>

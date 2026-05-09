@@ -1,17 +1,18 @@
 :root {
-  --bg: #f8f7f3;
+  --bg: #f8f4fb;
   --surface: #ffffff;
-  --surface-muted: #f1f5f3;
-  --text: #1d2421;
-  --muted: #60706a;
-  --line: #dfe5df;
-  --accent: #2f6f62;
-  --accent-strong: #21564c;
+  --surface-muted: #f3edf8;
+  --text: #231c28;
+  --muted: #6d5f75;
+  --line: #e3d6ea;
+  --accent: #5b287f;
+  --accent-strong: #3b1657;
+  --accent-soft: #ede2f4;
   --warning: #8a5a18;
   --warning-bg: #fff7e6;
   --danger: #9f2d2d;
   --danger-bg: #fff0ef;
-  --focus: #b66b35;
+  --focus: #c79a3b;
 }
 
 * {
@@ -46,7 +47,7 @@ button {
 
 .sidebar {
   border-right: 1px solid var(--line);
-  background: #f2f0e9;
+  background: #efe7f4;
   padding: 28px;
 }
 
@@ -58,13 +59,29 @@ button {
 }
 
 .brand-mark {
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: white;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  color: #fff;
   display: grid;
   place-items: center;
+  flex: 0 0 auto;
+  box-shadow: 0 10px 24px rgba(59, 22, 87, 0.2);
+}
+
+.umebachi-mark {
+  width: 48px;
+  height: 48px;
+  display: block;
+}
+
+.umebachi-mark rect,
+.umebachi-cut {
+  fill: var(--accent);
+}
+
+.umebachi-mark circle {
+  fill: #fff;
 }
 
 .brand h1 {
@@ -91,10 +108,15 @@ button {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.72);
   padding: 10px 12px;
   text-align: left;
   color: var(--text);
+}
+
+.history-item:hover {
+  border-color: #cdb6dc;
+  background: #fff;
 }
 
 .history-item span {
@@ -155,6 +177,7 @@ button {
 .mode-button.active {
   border-color: var(--accent);
   color: var(--accent-strong);
+  background: var(--accent-soft);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
@@ -206,6 +229,10 @@ button {
   font-weight: 700;
 }
 
+.primary-button:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+
 .primary-button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -235,6 +262,11 @@ button {
   border-radius: 8px;
   padding: 6px 10px;
   font-size: 14px;
+}
+
+.example-button:hover {
+  border-color: #cdb6dc;
+  background: #fff;
 }
 
 .notice {
