@@ -15,7 +15,7 @@ type ImportReport = {
 const allAudiences: AudienceMode[] = ["non_believer", "believer", "church_staff"];
 
 const inputs = {
-  ofudesaki: "/Users/dinho/Downloads/おふでさき　全データ.docx",
+  ofudesaki: "/Users/dinho/Downloads/全17号 おふでさき　全データ.docx",
   osashizu: "/Users/dinho/Downloads/おさしづ　全データ.docx",
   mikagura: "/Users/dinho/Downloads/みかぐらうた　全データ.docx"
 };
@@ -307,7 +307,7 @@ const report: ImportReport = {
   },
   notes: [
     "みかぐらうたDOCX内の解説・目次・外部サイト案内は、公式性や利用許諾の確認前のため検索対象から除外した。",
-    "おふでさきDOCXは抽出できた範囲をそのまま取り込んだ。章数が想定より少ない場合は元DOCXを確認する。",
+    "おふでさきDOCXは全17号版を取り込んだ。",
     "本データはローカルMVP検証用。公開前に権利・引用範囲・監修確認が必要。"
   ]
 };

@@ -38,10 +38,20 @@ export function detectSafetyFlags(question: string) {
 function scoreChunk(question: string, chunk: SourceChunk) {
   const normalized = question.toLowerCase();
   const compactQuestion = normalized.replace(/\s+/g, "");
+  const normalizedLocation = chunk.locationLabel.toLowerCase();
+  const compactLocation = normalizedLocation.replace(/\s+/g, "");
+  const locationTokens = [
+    ...normalized.matchAll(/第[0-9０-９]+号/g),
+    ...normalized.matchAll(/[0-9０-９]+-[0-9０-９]+/g)
+  ].map((match) => match[0].replace(/[０-９]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xfee0)));
   const keywordScore = chunk.keywords.reduce((score, keyword) => {
-    return normalized.includes(keyword.toLowerCase()) ? score + 3 : score;
+    const normalizedKeyword = keyword.toLowerCase();
+    return normalized.includes(normalizedKeyword) || normalizedKeyword.includes(normalized) ? score + 3 : score;
   }, 0);
   const sourceScore = normalized.includes(chunk.sourceName.toLowerCase()) ? 4 : 0;
+  const locationScore =
+    normalizedLocation.includes(normalized) || compactLocation.includes(compactQuestion) ? 8 : 0;
+  const locationTokenScore = locationTokens.some((token) => normalizedLocation.includes(token)) ? 10 : 0;
   const directTextScore = chunk.text.toLowerCase().includes(compactQuestion) ? 6 : 0;
   const ngramScore = Array.from(new Set(compactQuestion.match(/.{2,4}/g) ?? [])).reduce((score, fragment) => {
     return chunk.text.toLowerCase().includes(fragment) ? score + 1 : score;
@@ -51,7 +61,7 @@ function scoreChunk(question: string, chunk: SourceChunk) {
     .filter((part) => part && normalized.includes(part.slice(0, 3)))
     .length;
 
-  return keywordScore + sourceScore + directTextScore + Math.min(ngramScore, 4) + textScore;
+  return keywordScore + sourceScore + locationScore + locationTokenScore + directTextScore + Math.min(ngramScore, 4) + textScore;
 }
 
 function retrieve(question: string, mode: AudienceMode) {
