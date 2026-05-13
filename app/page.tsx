@@ -174,7 +174,7 @@ export default function Home() {
         <div className="work-area">
           <div className="intro">
             <p className="section-label">MVP Prototype</p>
-            <h2>出典を確認しながら、静かに調べる。</h2>
+            <h2>知りたいことを、資料にもとづいて確かめる。</h2>
             <p>
               この画面は提供DOCXから取り込んだ原典データで動くMVPです。本番公開前には、利用許諾・引用範囲・監修確認を行います。
             </p>
