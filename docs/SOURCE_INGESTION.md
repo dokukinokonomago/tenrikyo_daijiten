@@ -97,7 +97,30 @@ npm run validate:sources
 
 ---
 
-## 6. 本番移行時の注意
+## 6. DOCX原典データの取り込み
+
+手元のDOCXからMVP用チャンクを生成する場合は、次を実行する。
+
+```bash
+npm run import:canonical-docx
+npm run validate:sources
+```
+
+生成されるファイル:
+
+- `data/source-chunks.json`
+- `data/import-report.json`
+
+現時点の取り込みスクリプトは、次の方針で動く。
+
+- `おふでさき`:  verse ID単位で取り込む
+- `おさしづ`: 日付見出し単位で取り込み、長い本文は分割する
+- `みかぐらうた`: 歌本文のみ取り込む
+- `みかぐらうた` DOCX内の解説、目次、外部サイト案内は、公式性と利用許諾の確認前のため検索対象から除外する
+
+---
+
+## 7. 本番移行時の注意
 
 MVPのJSON管理は初期検証用である。
 

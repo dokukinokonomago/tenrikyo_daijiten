@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "import:canonical-docx": "tsx scripts/import-canonical-docx.ts",
     "validate:sources": "tsx scripts/validate-sources.ts"
   },
   "dependencies": {

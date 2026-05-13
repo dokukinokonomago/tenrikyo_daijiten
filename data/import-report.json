@@ -1,0 +1,31 @@
+{
+  "generatedAt": "2026-05-13T13:36:49.490Z",
+  "inputs": [
+    {
+      "sourceName": "おふでさき",
+      "path": "/Users/dinho/Downloads/おふでさき　全データ.docx",
+      "fileName": "おふでさき　全データ.docx"
+    },
+    {
+      "sourceName": "おさしづ",
+      "path": "/Users/dinho/Downloads/おさしづ　全データ.docx",
+      "fileName": "おさしづ　全データ.docx"
+    },
+    {
+      "sourceName": "みかぐらうた",
+      "path": "/Users/dinho/Downloads/みかぐらうた　全データ.docx",
+      "fileName": "みかぐらうた　全データ.docx"
+    }
+  ],
+  "counts": {
+    "total": 762,
+    "ofudesaki": 95,
+    "osashizu": 651,
+    "mikagura": 16
+  },
+  "notes": [
+    "みかぐらうたDOCX内の解説・目次・外部サイト案内は、公式性や利用許諾の確認前のため検索対象から除外した。",
+    "おふでさきDOCXは抽出できた範囲をそのまま取り込んだ。章数が想定より少ない場合は元DOCXを確認する。",
+    "本データはローカルMVP検証用。公開前に権利・引用範囲・監修確認が必要。"
+  ]
+}

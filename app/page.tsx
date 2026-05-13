@@ -176,7 +176,7 @@ export default function Home() {
             <p className="section-label">MVP Prototype</p>
             <h2>出典を確認しながら、静かに調べる。</h2>
             <p>
-              この画面は開発用サンプル資料で動くMVPです。本番では、許諾確認済み資料だけを検索対象にし、出典なしの回答を出さない設計にします。
+              この画面は提供DOCXから取り込んだ原典データで動くMVPです。本番公開前には、利用許諾・引用範囲・監修確認を行います。
             </p>
           </div>
 

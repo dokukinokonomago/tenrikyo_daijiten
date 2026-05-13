@@ -2,7 +2,7 @@
 
 登録済み資料に基づく検索・相談支援WebアプリのMVPです。
 
-現在は開発用サンプル資料で動くモックRAG実装です。本番では、許諾確認済み資料、PostgreSQL + pgvector、OpenAI APIによるRAGへ差し替えます。
+現在は提供DOCXから取り込んだ原典データで動くモックRAG実装です。本番では、許諾確認済み資料、PostgreSQL + pgvector、OpenAI APIによるRAGへ差し替えます。
 
 ## 起動
 
@@ -47,6 +47,15 @@ http://localhost:3000
 npm run validate:sources
 ```
 
+## DOCX原典データの取り込み
+
+```bash
+npm run import:canonical-docx
+npm run validate:sources
+```
+
+取り込み元は `scripts/import-canonical-docx.ts` に定義しています。生成結果は `data/source-chunks.json`、取り込みレポートは `data/import-report.json` に出力されます。
+
 ## OpenAI RAGを有効化する場合
 
 `.env.local` を作成し、次を設定します。
@@ -61,4 +70,4 @@ ENABLE_OPENAI_RAG=true
 
 ## 注意
 
-現時点の資料本文は開発用ダミーです。公開環境では、権利確認済み資料だけを登録してください。
+現時点の資料本文はローカルMVP検証用です。公開環境では、権利確認・引用範囲確認・監修確認済み資料だけを登録してください。

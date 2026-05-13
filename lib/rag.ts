@@ -37,15 +37,21 @@ export function detectSafetyFlags(question: string) {
 
 function scoreChunk(question: string, chunk: SourceChunk) {
   const normalized = question.toLowerCase();
+  const compactQuestion = normalized.replace(/\s+/g, "");
   const keywordScore = chunk.keywords.reduce((score, keyword) => {
     return normalized.includes(keyword.toLowerCase()) ? score + 3 : score;
+  }, 0);
+  const sourceScore = normalized.includes(chunk.sourceName.toLowerCase()) ? 4 : 0;
+  const directTextScore = chunk.text.toLowerCase().includes(compactQuestion) ? 6 : 0;
+  const ngramScore = Array.from(new Set(compactQuestion.match(/.{2,4}/g) ?? [])).reduce((score, fragment) => {
+    return chunk.text.toLowerCase().includes(fragment) ? score + 1 : score;
   }, 0);
   const textScore = chunk.summary
     .split(/[、。]/)
     .filter((part) => part && normalized.includes(part.slice(0, 3)))
     .length;
 
-  return keywordScore + textScore;
+  return keywordScore + sourceScore + directTextScore + Math.min(ngramScore, 4) + textScore;
 }
 
 function retrieve(question: string, mode: AudienceMode) {
