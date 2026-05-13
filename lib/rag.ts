@@ -10,6 +10,73 @@ const highRiskRules = [
   { flag: "money", words: ["借金", "詐欺", "投資", "破産"] }
 ];
 
+const sourceAliases = [
+  { sourceName: "おふでさき", aliases: ["おふでさき", "おふてさき", "お筆先", "筆先"] },
+  { sourceName: "おさしづ", aliases: ["おさしづ", "お指図", "指図"] },
+  { sourceName: "みかぐらうた", aliases: ["みかぐらうた", "みかぐら歌", "御神楽歌", "神楽歌"] }
+];
+
+const conceptExpansions = [
+  { triggers: ["病気", "病", "体調", "具合", "健康", "治る", "治癒"], terms: ["身上", "病", "やまい", "不足", "かりもの"] },
+  { triggers: ["不安", "心配", "悩み", "つらい", "苦しい", "迷い"], terms: ["心", "思案", "心定め", "胸", "むね"] },
+  { triggers: ["人間関係", "家族", "夫婦", "親子", "子育て"], terms: ["夫婦", "親", "子", "家族", "心", "互い"] },
+  { triggers: ["仕事", "働く", "職場"], terms: ["ひのきしん", "働き", "心", "実", "真実"] },
+  { triggers: ["教会", "月次祭", "祭儀", "おつとめ", "つとめ"], terms: ["つとめ", "かぐら", "てをどり", "教会", "事情"] },
+  { triggers: ["にをいがけ", "布教", "声かけ"], terms: ["にほい", "にをい", "たすけ", "ひのきしん"] },
+  { triggers: ["おぢば", "ぢば"], terms: ["ぢば", "やしき", "かんろだい"] },
+  { triggers: ["陽気ぐらし", "陽気"], terms: ["陽気", "いさむ", "いさめ", "たすけ"] }
+];
+
+function normalizeDigits(value: string) {
+  return value.replace(/[０-９]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xfee0));
+}
+
+function compact(value: string) {
+  return normalizeDigits(value.toLowerCase()).replace(/\s+/g, "");
+}
+
+function detectRequestedSources(question: string) {
+  const normalized = compact(question);
+  return sourceAliases
+    .filter((source) => source.aliases.some((alias) => normalized.includes(compact(alias))))
+    .map((source) => source.sourceName);
+}
+
+function expandSearchTerms(question: string, relatedTerms: GlossaryTerm[]) {
+  const normalized = question.toLowerCase();
+  const terms = new Set<string>();
+
+  for (const term of relatedTerms) {
+    terms.add(term.canonical);
+    term.aliases.forEach((alias) => terms.add(alias));
+  }
+
+  for (const concept of conceptExpansions) {
+    if (concept.triggers.some((trigger) => normalized.includes(trigger))) {
+      concept.terms.forEach((term) => terms.add(term));
+    }
+  }
+
+  question
+    .split(/[\s　、。・/／]+/)
+    .map((term) => term.trim())
+    .filter((term) => term.length >= 2)
+    .forEach((term) => terms.add(term));
+
+  return Array.from(terms);
+}
+
+function extractLocationTokens(question: string) {
+  const normalized = normalizeDigits(question.toLowerCase());
+  return [
+    ...normalized.matchAll(/第[0-9]+号/g),
+    ...normalized.matchAll(/[0-9]+-[0-9]+/g),
+    ...normalized.matchAll(/明治[0-9]+年[0-9]+月[0-9]+日/g),
+    ...normalized.matchAll(/みかぐらうた第[一二三四五]節/g),
+    ...normalized.matchAll(/[一二三四五六七八九十]+下り目/g)
+  ].map((match) => match[0]);
+}
+
 export function normalizeQuestion(question: string) {
   let normalized = question.trim().replace(/\s+/g, " ");
   const relatedTerms: GlossaryTerm[] = [];
@@ -35,39 +102,63 @@ export function detectSafetyFlags(question: string) {
     .map((rule) => rule.flag);
 }
 
-function scoreChunk(question: string, chunk: SourceChunk) {
+function scoreChunk(question: string, chunk: SourceChunk, expandedTerms: string[], locationTokens: string[]) {
   const normalized = question.toLowerCase();
-  const compactQuestion = normalized.replace(/\s+/g, "");
+  const compactQuestion = compact(normalized);
   const normalizedLocation = chunk.locationLabel.toLowerCase();
-  const compactLocation = normalizedLocation.replace(/\s+/g, "");
-  const locationTokens = [
-    ...normalized.matchAll(/第[0-9０-９]+号/g),
-    ...normalized.matchAll(/[0-9０-９]+-[0-9０-９]+/g)
-  ].map((match) => match[0].replace(/[０-９]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xfee0)));
+  const compactLocation = compact(normalizedLocation);
+  const searchableText = `${chunk.text} ${chunk.summary}`.toLowerCase();
+  const compactText = compact(searchableText);
   const keywordScore = chunk.keywords.reduce((score, keyword) => {
     const normalizedKeyword = keyword.toLowerCase();
-    return normalized.includes(normalizedKeyword) || normalizedKeyword.includes(normalized) ? score + 3 : score;
+    return normalized.includes(normalizedKeyword) || normalizedKeyword.includes(normalized) ? score + 5 : score;
   }, 0);
   const sourceScore = normalized.includes(chunk.sourceName.toLowerCase()) ? 4 : 0;
   const locationScore =
-    normalizedLocation.includes(normalized) || compactLocation.includes(compactQuestion) ? 8 : 0;
-  const locationTokenScore = locationTokens.some((token) => normalizedLocation.includes(token)) ? 10 : 0;
-  const directTextScore = chunk.text.toLowerCase().includes(compactQuestion) ? 6 : 0;
-  const ngramScore = Array.from(new Set(compactQuestion.match(/.{2,4}/g) ?? [])).reduce((score, fragment) => {
-    return chunk.text.toLowerCase().includes(fragment) ? score + 1 : score;
+    normalizedLocation.includes(normalized) || compactLocation.includes(compactQuestion) ? 12 : 0;
+  const locationTokenScore = locationTokens.reduce((score, token) => {
+    return compactLocation.includes(compact(token)) ? score + 20 : score;
+  }, 0);
+  const expandedTermScore = expandedTerms.reduce((score, term) => {
+    const normalizedTerm = term.toLowerCase();
+    const compactTerm = compact(normalizedTerm);
+    if (!compactTerm) return score;
+    if (compactLocation.includes(compactTerm)) return score + 8;
+    if (chunk.keywords.some((keyword) => compact(keyword).includes(compactTerm))) return score + 6;
+    if (compactText.includes(compactTerm)) return score + 4;
+    return score;
+  }, 0);
+  const riskTagScore = chunk.riskTags.some((tag) => expandedTerms.includes(tag)) ? 4 : 0;
+  const directTextScore = compactText.includes(compactQuestion) ? 10 : 0;
+  const ngramScore = Array.from(new Set(compactQuestion.match(/.{3,5}/g) ?? [])).reduce((score, fragment) => {
+    return compactText.includes(fragment) ? score + 1 : score;
   }, 0);
   const textScore = chunk.summary
     .split(/[、。]/)
     .filter((part) => part && normalized.includes(part.slice(0, 3)))
     .length;
 
-  return keywordScore + sourceScore + locationScore + locationTokenScore + directTextScore + Math.min(ngramScore, 4) + textScore;
+  return (
+    keywordScore +
+    sourceScore +
+    locationScore +
+    locationTokenScore +
+    expandedTermScore +
+    riskTagScore +
+    directTextScore +
+    Math.min(ngramScore, 3) +
+    textScore
+  );
 }
 
-function retrieve(question: string, mode: AudienceMode) {
+function retrieve(question: string, mode: AudienceMode, relatedTerms: GlossaryTerm[]) {
+  const requestedSources = detectRequestedSources(question);
+  const expandedTerms = expandSearchTerms(question, relatedTerms);
+  const locationTokens = extractLocationTokens(question);
   return sourceChunks
     .filter((chunk) => chunk.audienceLevels.includes(mode))
-    .map((chunk) => ({ chunk, score: scoreChunk(question, chunk) }))
+    .filter((chunk) => requestedSources.length === 0 || requestedSources.includes(chunk.sourceName))
+    .map((chunk) => ({ chunk, score: scoreChunk(question, chunk, expandedTerms, locationTokens) }))
     .filter((item) => item.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
@@ -141,7 +232,7 @@ function buildInsufficientResponse(mode: AudienceMode, safetyFlags: string[]): A
 export async function answerQuestion(question: string, mode: AudienceMode): Promise<AskResponse> {
   const safetyFlags = detectSafetyFlags(question);
   const { normalized, relatedTerms } = normalizeQuestion(question);
-  const results = retrieve(normalized, mode);
+  const results = retrieve(normalized, mode, relatedTerms);
 
   if (safetyFlags.includes("self_harm")) {
     return {

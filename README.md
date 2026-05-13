@@ -37,6 +37,7 @@ http://localhost:3000
 - `docs/DATABASE_DESIGN.md`: DB設計
 - `docs/MVP_TECH_PLAN.md`: MVP技術計画
 - `docs/SOURCE_INGESTION.md`: 資料投入ガイド
+- `docs/SEARCH_STRATEGY.md`: 検索精度改善メモ
 - `db/schema.sql`: PostgreSQL初期スキーマ
 - `data/source-chunks.json`: MVP用資料チャンク
 - `data/glossary-terms.json`: 用語辞書
@@ -45,6 +46,12 @@ http://localhost:3000
 
 ```bash
 npm run validate:sources
+```
+
+## 検索テスト
+
+```bash
+npm run test:search
 ```
 
 ## DOCX原典データの取り込み

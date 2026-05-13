@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "import:canonical-docx": "tsx scripts/import-canonical-docx.ts",
+    "test:search": "tsx scripts/test-search.ts",
     "validate:sources": "tsx scripts/validate-sources.ts"
   },
   "dependencies": {
