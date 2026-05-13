@@ -174,7 +174,7 @@ export default function Home() {
         <div className="work-area">
           <div className="intro">
             <p className="section-label">MVP Prototype</p>
-            <h2>知りたいことを、資料にもとづいて確かめる。</h2>
+            <h2>天理教の教えの視点から、さまざまな相談や質問にお答えします。</h2>
             <p>
               この画面は提供DOCXから取り込んだ原典データで動くMVPです。本番公開前には、利用許諾・引用範囲・監修確認を行います。
             </p>
