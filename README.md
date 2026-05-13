@@ -6,6 +6,8 @@
 
 ## 起動
 
+### ローカルNode.jsで起動
+
 ```bash
 npm install
 npm run dev
@@ -16,6 +18,37 @@ npm run dev
 ```text
 http://localhost:3000
 ```
+
+### Dockerで起動
+
+Docker Desktopを起動した状態で、次を実行します。
+
+```bash
+docker compose up --build
+```
+
+ブラウザで開く:
+
+```text
+http://localhost:3000
+```
+
+PostgreSQL + pgvectorも同時に起動します。ホスト側からDBへ接続する場合は次を使います。
+
+```text
+postgresql://tenrikyo:tenrikyo_password@localhost:5433/tenrikyo_ai_dictionary
+```
+
+DB初回作成時に `db/schema.sql` が自動実行されます。DBを作り直したい場合は次を実行します。
+
+```bash
+docker compose down -v
+docker compose up --build
+```
+
+### VS Code Dev Containersで起動
+
+VS Codeでこのフォルダを開き、Dev Containers拡張機能から `Reopen in Container` を選択します。
 
 ## 実装済み
 
