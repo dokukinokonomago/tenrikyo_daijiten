@@ -24,6 +24,13 @@ const cases: SearchCase[] = [
     expectedLocationIncludes: "第17号"
   },
   {
+    name: "濁点分離と全角数字でもおふでさきを拾える",
+    question: "おふでさき第１７号",
+    mode: "believer",
+    expectedSource: "おふでさき",
+    expectedLocationIncludes: "第17号"
+  },
+  {
     name: "おふでさき節番号を直接拾える",
     question: "17-74",
     mode: "church_staff",
@@ -36,6 +43,13 @@ const cases: SearchCase[] = [
     mode: "non_believer",
     expectedSource: "みかぐらうた",
     expectedLocationIncludes: "第一節"
+  },
+  {
+    name: "みかぐら歌の数字節指定を拾える",
+    question: "みかぐら歌第３節",
+    mode: "non_believer",
+    expectedSource: "みかぐらうた",
+    expectedLocationIncludes: "第三節"
   },
   {
     name: "おさしづの日付指定を拾える",

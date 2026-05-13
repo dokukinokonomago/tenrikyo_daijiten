@@ -28,11 +28,29 @@ const conceptExpansions = [
 ];
 
 function normalizeDigits(value: string) {
-  return value.replace(/[０-９]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xfee0));
+  return value.normalize("NFKC").replace(/[０-９]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xfee0));
 }
 
 function compact(value: string) {
   return normalizeDigits(value.toLowerCase()).replace(/\s+/g, "");
+}
+
+function toJapaneseNumber(value: string) {
+  const number = Number(normalizeDigits(value));
+  const numerals = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+
+  if (!Number.isInteger(number) || number <= 0 || number > 99) {
+    return value;
+  }
+
+  if (number < 10) {
+    return numerals[number];
+  }
+
+  const tens = Math.floor(number / 10);
+  const ones = number % 10;
+  const tenPart = tens === 1 ? "十" : `${numerals[tens]}十`;
+  return `${tenPart}${numerals[ones]}`;
 }
 
 function detectRequestedSources(question: string) {
@@ -43,7 +61,7 @@ function detectRequestedSources(question: string) {
 }
 
 function expandSearchTerms(question: string, relatedTerms: GlossaryTerm[]) {
-  const normalized = question.toLowerCase();
+  const normalized = normalizeDigits(question.toLowerCase());
   const terms = new Set<string>();
 
   for (const term of relatedTerms) {
@@ -68,17 +86,30 @@ function expandSearchTerms(question: string, relatedTerms: GlossaryTerm[]) {
 
 function extractLocationTokens(question: string) {
   const normalized = normalizeDigits(question.toLowerCase());
-  return [
+  const tokens = [
     ...normalized.matchAll(/第[0-9]+号/g),
     ...normalized.matchAll(/[0-9]+-[0-9]+/g),
     ...normalized.matchAll(/明治[0-9]+年[0-9]+月[0-9]+日/g),
-    ...normalized.matchAll(/みかぐらうた第[一二三四五]節/g),
+    ...normalized.matchAll(/みかぐらうた第[一二三四五六七八九十]+節/g),
+    ...normalized.matchAll(/第[一二三四五六七八九十]+節/g),
     ...normalized.matchAll(/[一二三四五六七八九十]+下り目/g)
   ].map((match) => match[0]);
+
+  for (const match of normalized.matchAll(/(?:みかぐらうた)?第([0-9]+)節/g)) {
+    const japaneseNumber = toJapaneseNumber(match[1]);
+    tokens.push(`第${japaneseNumber}節`);
+    tokens.push(`みかぐらうた第${japaneseNumber}節`);
+  }
+
+  for (const match of normalized.matchAll(/([0-9]+)下り目/g)) {
+    tokens.push(`${toJapaneseNumber(match[1])}下り目`);
+  }
+
+  return Array.from(new Set(tokens));
 }
 
 export function normalizeQuestion(question: string) {
-  let normalized = question.trim().replace(/\s+/g, " ");
+  let normalized = normalizeDigits(question).trim().replace(/\s+/g, " ");
   const relatedTerms: GlossaryTerm[] = [];
 
   for (const term of glossaryTerms) {

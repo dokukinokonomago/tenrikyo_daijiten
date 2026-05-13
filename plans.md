@@ -114,3 +114,25 @@
   - `db/schema.sql` に `source_chunks.source_key` と `documents.is_active` を追加するか判断する。
   - JSONからDBへ移す投入スクリプトの仕様を固める。
   - DB検索でも既存の安全退行テストを再利用できる形を設計する。
+
+### 2026-05-14 Step 4
+
+- 作業内容：
+  - `plans.md` の「検索品質の安全改善を小さく進める」に着手。
+  - 既存JSON検索の大きな挙動は変えず、入力表記ゆれに限定して改善。
+  - Unicode正規化により、濁点分離や全角数字を吸収できるようにした。
+  - みかぐらうたの節・下り目指定で、算用数字を漢数字の位置表記へ補助変換するようにした。
+  - 退行テストに `おふでさき第１７号` と `みかぐら歌第３節` を追加。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `scripts/test-search.ts`
+  - `docs/SEARCH_STRATEGY.md`
+  - `docs/SAFETY_BASELINE.md`
+- 確認結果：
+  - `npm run validate:sources` 成功。
+  - `npm run test:search` 成功。11件の退行テストが通過。
+  - `npm run build` 成功。
+- 残課題：
+  - 検索スコアを監査ログ用に取り出せる構造へ整理する。
+  - 医療、法律、暴力、金銭トラブルの自然文ケースを追加する。
+  - DB検索移行時に同じ退行テストを使えるようにする。
