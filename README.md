@@ -38,6 +38,7 @@ http://localhost:3000
 - `docs/MVP_TECH_PLAN.md`: MVP技術計画
 - `docs/SOURCE_INGESTION.md`: 資料投入ガイド
 - `docs/SEARCH_STRATEGY.md`: 検索精度改善メモ
+- `docs/SAFETY_BASELINE.md`: MVP安全基準
 - `db/schema.sql`: PostgreSQL初期スキーマ
 - `data/source-chunks.json`: MVP用資料チャンク
 - `data/glossary-terms.json`: 用語辞書
