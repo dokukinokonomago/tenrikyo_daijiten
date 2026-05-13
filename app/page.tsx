@@ -248,6 +248,27 @@ export default function Home() {
             このアプリは、登録済み資料に基づく参考情報を表示します。信仰上、生活上、医療上、法律上の判断を代行するものではありません。
           </div>
 
+          <section className="responsibility-panel" aria-labelledby="responsibility-title">
+            <h3 id="responsibility-title" className="panel-title">
+              <ShieldCheck size={20} />
+              回答の扱い
+            </h3>
+            <ul className="responsibility-list">
+              <li>
+                <FileText size={18} />
+                <span>出典が確認できない内容は、断定回答を作りません。</span>
+              </li>
+              <li>
+                <AlertTriangle size={18} />
+                <span>信仰上、医療上、法律上の判断は代行しません。</span>
+              </li>
+              <li>
+                <CheckCircle2 size={18} />
+                <span>重要な相談は、教会や専門機関にも確認してください。</span>
+              </li>
+            </ul>
+          </section>
+
           {error ? (
             <section className="safety-panel danger" aria-live="polite">
               <h3 className="panel-title">
@@ -271,6 +292,20 @@ function AnswerResult({ answer }: { answer: AskResponse }) {
 
   return (
     <section className="answer-section" aria-live="polite">
+      <div className={`answer-status ${isBlocked ? "danger" : isInsufficient ? "warning" : ""}`}>
+        {isBlocked ? <AlertTriangle size={20} /> : isInsufficient ? <FileText size={20} /> : <ShieldCheck size={20} />}
+        <div>
+          <strong>{isBlocked ? "安全確認を優先" : isInsufficient ? "根拠不足" : "出典付き回答"}</strong>
+          <p>
+            {isBlocked
+              ? "通常の教義回答は行わず、まず安全確保を案内します。"
+              : isInsufficient
+                ? "登録済み資料の中で十分な根拠を確認できませんでした。"
+                : "登録済み資料から近い箇所を探し、出典と一緒に表示しています。"}
+          </p>
+        </div>
+      </div>
+
       {answer.safetyFlags.length > 0 ? (
         <div className={`safety-panel ${isBlocked ? "danger" : ""}`}>
           <h3 className="panel-title">
