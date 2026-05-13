@@ -9,6 +9,7 @@
     "lint": "next lint",
     "import:canonical-docx": "tsx scripts/import-canonical-docx.ts",
     "test:search": "tsx scripts/test-search.ts",
+    "test:openai-answer": "tsx scripts/test-openai-answer.ts",
     "validate:sources": "tsx scripts/validate-sources.ts"
   },
   "dependencies": {

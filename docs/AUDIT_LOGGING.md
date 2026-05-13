@@ -66,6 +66,8 @@ MVPでは、次の3つを分けて考える。
 | `prompt_version` | yes | プロンプトまたはテンプレートのバージョン |
 | `model_name` | yes | OpenAI利用時はモデル名。未使用時は `none` |
 
+OpenAI利用時は、モデル応答JSONにも `citationChunkIds` を必須とする。許可された検索結果のチャンクID以外が含まれる場合、その応答は採用しない。
+
 ### レビュー
 
 | 項目 | 必須 | 説明 |
@@ -133,6 +135,8 @@ MVPのJSON検索では、スコア計算が変わる可能性がある。スコ�
 3. DBなしの開発段階では、メモリまたはローカルファイルには保存せず、API応答内部で監査データを組み立てられるようにする。
 4. DB接続後、`conversations`、`messages`、`message_citations`、`answer_audit_logs` に保存する。
 5. 管理画面はMVPの後半でよい。最初はDBから確認できればよい。
+
+OpenAI応答を使う前に、`npm run test:openai-answer` でJSON形式、出典ID、禁止断定表現のガードを確認する。
 
 ## レビュー観点
 

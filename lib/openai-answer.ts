@@ -3,7 +3,10 @@ import type { AudienceMode, SourceChunk } from "./types";
 
 type ModelAnswer = {
   answer: string;
+  citationChunkIds: string[];
 };
+
+const forbiddenAnswerPatterns = [/おやさまなら/, /必ず.{0,12}治/, /必ず.{0,12}救/, /奇跡.{0,12}起/];
 
 function isOpenAIEnabled() {
   return Boolean(
@@ -50,7 +53,10 @@ function buildPrompt(mode: AudienceMode, question: string, chunks: SourceChunk[]
     riskInstruction,
     "",
     "回答はJSONだけで返してください。",
-    '{"answer":"回答本文"}',
+    "answerには回答本文を入れてください。",
+    "citationChunkIdsには、回答で使った資料のchunk_idだけを配列で入れてください。",
+    "使用可能な資料にないchunk_idを入れてはいけません。",
+    '{"answer":"回答本文","citationChunkIds":["chunk_id"]}',
     "",
     `質問: ${question}`,
     "",
@@ -59,15 +65,27 @@ function buildPrompt(mode: AudienceMode, question: string, chunks: SourceChunk[]
   ].join("\n");
 }
 
-function parseModelAnswer(content: string | null): ModelAnswer | null {
+function hasForbiddenAssurance(answer: string) {
+  return forbiddenAnswerPatterns.some((pattern) => pattern.test(answer));
+}
+
+export function parseModelAnswer(content: string | null, allowedChunkIds: string[]): ModelAnswer | null {
   if (!content) {
     return null;
   }
 
   try {
     const parsed = JSON.parse(content) as Partial<ModelAnswer>;
-    if (typeof parsed.answer === "string" && parsed.answer.trim()) {
-      return { answer: parsed.answer.trim() };
+    const answer = typeof parsed.answer === "string" ? parsed.answer.trim() : "";
+    const citationChunkIds = Array.isArray(parsed.citationChunkIds)
+      ? parsed.citationChunkIds.filter((chunkId): chunkId is string => typeof chunkId === "string")
+      : [];
+    const allowed = new Set(allowedChunkIds);
+    const citationsAreValid =
+      citationChunkIds.length > 0 && citationChunkIds.every((chunkId) => allowed.has(chunkId));
+
+    if (answer && citationsAreValid && !hasForbiddenAssurance(answer)) {
+      return { answer, citationChunkIds };
     }
   } catch {
     return null;
@@ -99,6 +117,9 @@ export async function generateOpenAIAnswer(
     temperature: 0.2
   });
 
-  const parsed = parseModelAnswer(completion.choices[0]?.message.content ?? null);
+  const parsed = parseModelAnswer(
+    completion.choices[0]?.message.content ?? null,
+    chunks.map((chunk) => chunk.id)
+  );
   return parsed?.answer ?? null;
 }

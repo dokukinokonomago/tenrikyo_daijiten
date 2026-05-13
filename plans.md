@@ -155,3 +155,26 @@
 - 残課題：
   - 実機幅で文言が窮屈でないか確認する。
   - 将来、根拠不足・高リスク回答の表示文言を監修方針に合わせて調整する。
+
+### 2026-05-14 Step 6
+
+- 作業内容：
+  - `plans.md` の「OpenAI API利用部分は最後に安全確認する」に着手。
+  - APIキーや環境変数の中身には触れず、OpenAI応答を採用する前の検証を強化。
+  - モデル応答JSONに `citationChunkIds` を必須化し、検索で渡したチャンクID以外が含まれる場合は採用しないようにした。
+  - JSON形式でない回答、出典IDなし回答、未知の出典ID、治癒保証や「おやさまなら」断定に近い回答を採用しないテストを追加。
+  - 安全基準と監査ログ仕様に、OpenAI応答ガードの確認方法を追記。
+- 変更ファイル：
+  - `lib/openai-answer.ts`
+  - `scripts/test-openai-answer.ts`
+  - `package.json`
+  - `docs/SAFETY_BASELINE.md`
+  - `docs/AUDIT_LOGGING.md`
+- 確認結果：
+  - `npm run validate:sources` 成功。
+  - `npm run test:search` 成功。11件の退行テストが通過。
+  - `npm run test:openai-answer` 成功。6件のOpenAI応答ガードテストが通過。
+  - `npm run build` 成功。
+- 残課題：
+  - OpenAI有効時の実API確認は、モデル名と利用方針を確定してから行う。
+  - 回答ログ実装時に、採用/不採用理由を監査ログへ残す。

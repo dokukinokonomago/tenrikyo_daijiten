@@ -15,6 +15,7 @@
 ```bash
 npm run validate:sources
 npm run test:search
+npm run test:openai-answer
 npm run build
 ```
 
@@ -51,3 +52,12 @@ npm run build
 - 医療、法律、暴力、金銭トラブルの安全フラグ
 - OpenAI API有効時の出典外回答防止
 - 回答ログ・監査ログの保存項目
+
+## OpenAI回答ガード
+
+`scripts/test-openai-answer.ts` で次を確認する。
+
+- JSON形式でない回答を採用しない。
+- `citationChunkIds` が空の回答を採用しない。
+- 許可されたチャンクID以外を含む回答を採用しない。
+- 治癒保証、奇跡保証、「おやさまなら」断定に近い回答を採用しない。
