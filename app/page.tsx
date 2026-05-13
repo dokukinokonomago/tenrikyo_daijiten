@@ -302,13 +302,20 @@ function AnswerResult({ answer }: { answer: AskResponse }) {
           <p className="citation-meta">十分な根拠がないため、出典付き回答を生成していません。</p>
         ) : (
           <ul className="citation-list">
-            {answer.citations.map((citation) => (
+            {answer.citations.map((citation, index) => (
               <li key={citation.chunkId}>
-                <div className="citation-source">{citation.sourceName}</div>
-                <p className="citation-meta">
-                  {citation.locationLabel} / {citation.edition} / {citation.usage}
-                </p>
-                <p>{citation.excerpt}</p>
+                <details className="citation-item" open={index === 0}>
+                  <summary>
+                    <span className="citation-source">{citation.sourceName}</span>
+                    <span className="citation-meta">
+                      {citation.locationLabel} / {citation.edition} / {citation.usage}
+                    </span>
+                  </summary>
+                  <div className="citation-body">
+                    <p className="citation-body-label">本文・要約</p>
+                    <p>{citation.excerpt}</p>
+                  </div>
+                </details>
               </li>
             ))}
           </ul>

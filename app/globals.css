@@ -327,6 +327,30 @@ button {
   padding-top: 10px;
 }
 
+.citation-item {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.citation-item summary {
+  cursor: pointer;
+  padding: 12px 14px;
+}
+
+.citation-item summary > span {
+  display: block;
+}
+
+.citation-item summary::marker {
+  color: var(--accent);
+}
+
+.citation-item[open] summary {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-muted);
+}
+
 .citation-source {
   font-weight: 700;
 }
@@ -336,6 +360,21 @@ button {
   color: var(--muted);
   font-size: 14px;
   margin: 2px 0 0;
+}
+
+.citation-body {
+  padding: 12px 14px 14px;
+}
+
+.citation-body p {
+  margin: 0;
+}
+
+.citation-body-label {
+  color: var(--accent-strong);
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px !important;
 }
 
 .safety-panel {
