@@ -96,3 +96,21 @@
   - 次工程で、`SourceChunk` と `db/schema.sql` の差分を整理する。
   - 監査ログ用のTypeScript型定義を追加するか判断する。
   - JSON検索のスコアと候補チャンクを監査データとして取り出せる形にする。
+
+### 2026-05-14 Step 3
+
+- 作業内容：
+  - `plans.md` の「JSONデータからDB移行への境界を設計する」に着手。
+  - 現在の `SourceChunk`、`glossary-terms.json`、`data/import-report.json` と `db/schema.sql` の役割差分を確認。
+  - `docs/DB_MIGRATION_BOUNDARY.md` を追加し、JSON項目を `documents`、`source_chunks`、`glossary_terms` へどう分離するかを整理。
+  - 既存チャンクIDを監査ログ互換のために保持する方針を明文化。
+  - 権利確認状態、引用ポリシー、資料の有効状態をDB移行時に追加すべき資料メタ情報として整理。
+- 変更ファイル：
+  - `docs/DB_MIGRATION_BOUNDARY.md`
+  - `README.md`
+- 確認結果：
+  - ドキュメント変更のみ。実装変更はなし。
+- 残課題：
+  - `db/schema.sql` に `source_chunks.source_key` と `documents.is_active` を追加するか判断する。
+  - JSONからDBへ移す投入スクリプトの仕様を固める。
+  - DB検索でも既存の安全退行テストを再利用できる形を設計する。
