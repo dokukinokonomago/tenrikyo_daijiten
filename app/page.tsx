@@ -182,7 +182,7 @@ export default function Home() {
 
           <div className="mode-select-row">
             <label className="section-label" htmlFor="audience-mode">
-              対象
+              どなた向けですか
             </label>
             <select
               id="audience-mode"
@@ -193,7 +193,7 @@ export default function Home() {
                 setError("");
               }}
             >
-              <option value="">どれか１つを選択</option>
+              <option value="">近いものを１つ選択</option>
               <option value="non_believer">初めての方</option>
               <option value="believer">信仰のある方</option>
               <option value="church_staff">教会関係者の方</option>
@@ -209,7 +209,7 @@ export default function Home() {
             }}
           >
             <label className="section-label" htmlFor="question">
-              質問・相談
+              聞いてみたいこと
             </label>
             <textarea
               id="question"
@@ -224,7 +224,7 @@ export default function Home() {
               </span>
               <button className="primary-button" type="submit" disabled={isLoading || !question.trim() || !mode}>
                 {isLoading ? <Loader2 size={18} className="spin" /> : <Search size={18} />}
-                調べる
+                教えから探す
               </button>
             </div>
             <div className="examples" aria-label="質問例">
