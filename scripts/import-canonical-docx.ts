@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
 import type { AudienceMode, SourceChunk } from "../lib/types";
 
@@ -15,15 +15,34 @@ type ImportReport = {
 const allAudiences: AudienceMode[] = ["non_believer", "believer", "church_staff"];
 
 const inputs = {
-  ofudesaki: "/Users/dinho/Downloads/（Wikiソースver.）全17首 おふでさき　全データ.docx",
-  osashizu: "/Users/dinho/Downloads/おさしづ　全データ.docx",
-  mikagura: "/Users/dinho/Downloads/みかぐらうた　全データ.docx"
+  ofudesaki: findSourceDocx((path) => path.includes("Wikiソースver.") && path.includes("全17首") && path.includes("おふでさき")),
+  osashizu: findSourceDocx((path) => path.includes("おさしづ全データ") && path.includes("明治20") && path.includes("40年")),
+  mikagura: findSourceDocx((path) => path.includes("みかぐらうた") && path.includes("全データ"), false)
 };
+
+function findSourceDocx(matches: (normalizedPath: string) => boolean): string;
+function findSourceDocx(matches: (normalizedPath: string) => boolean, required: false): string | null;
+function findSourceDocx(matches: (normalizedPath: string) => boolean, required = true) {
+  const roots = ["/Users/dinho/Downloads", "/Users/dinho/Desktop/ホーム/天理教DB"];
+  const paths = execFileSync("find", [...roots, "-maxdepth", "3", "-type", "f", "-name", "*.docx", "-print"], {
+    encoding: "utf8",
+    maxBuffer: 20 * 1024 * 1024
+  })
+    .split(/\r?\n/)
+    .filter(Boolean);
+
+  const found = paths.find((path) => matches(path.normalize("NFKC")));
+  if (!found && required) {
+    throw new Error("対象DOCXが資料フォルダ内に見つかりません。");
+  }
+
+  return found ?? null;
+}
 
 function extractText(path: string) {
   return execFileSync("textutil", ["-convert", "txt", "-stdout", path], {
     encoding: "utf8",
-    maxBuffer: 50 * 1024 * 1024
+    maxBuffer: 200 * 1024 * 1024
   });
 }
 
@@ -34,6 +53,7 @@ function cleanLine(line: string) {
 function normalizeLines(text: string) {
   return text
     .replace(/\u2028/g, "\n")
+    .replace(/\\n/g, "\n")
     .split(/\r?\n/)
     .map(cleanLine)
     .flatMap((line) => line.split("\n").map(cleanLine))
@@ -269,52 +289,123 @@ function parseOfudesakiWiki(lines: string[]) {
   return hasSeenVerse ? chunks : [];
 }
 
-function isOsashizuHeading(line: string) {
-  return /^明治[0-9０-９]+年[0-9０-９]+月[0-9０-９]+日/.test(line) || /^同日(?:\s|、|\(|（)/.test(line);
+function isOsashizuYearOnlyDate(line: string) {
+  return /^明治[0-9０-９]+年$/.test(line);
+}
+
+function isOsashizuDateLine(line: string) {
+  return (
+    isOsashizuYearOnlyDate(line) ||
+    /^明治[0-9０-９]+年(?:[0-9０-９]+月(?:[0-9０-９]+日)?|陰暦[一二三四五六七八九十]+月|正月|\s*頃|\s*[春夏秋冬])/.test(
+      line
+    )
+  );
+}
+
+function isOsashizuNoiseLine(line: string) {
+  return (
+    line === "おさしず検索" ||
+    line === "TOP" ||
+    line === "お道のツール" ||
+    line === "詳細を見る" ||
+    line === "地理資料" ||
+    line === "礼拝所" ||
+    line === "宗教、信仰" ||
+    line === "書籍、文学" ||
+    line === "キリスト教" ||
+    /^ーーー/.test(line) ||
+    /^[0-9０-９]+件のおさしずがあります。$/.test(line) ||
+    /Sponsor Link|All rights reserved|© 2026 Tenrikyo Lab/.test(line)
+  );
+}
+
+function findOsashizuIndexTotal(lines: string[]) {
+  const counts = new Map<string, number>();
+
+  for (let index = 0; index < lines.length - 1; index += 1) {
+    const yearLine = lines[index];
+    const countLine = lines[index + 1];
+    const countMatch = countLine.match(/^([0-9０-９]+)件のおさしずがあります。$/);
+    if (!isOsashizuYearOnlyDate(yearLine) || !countMatch) continue;
+
+    counts.set(yearLine, Number(normalizeNumber(countMatch[1])));
+  }
+
+  return Array.from(counts.values()).reduce((total, count) => total + count, 0);
 }
 
 function parseOsashizu(text: string) {
   const lines = normalizeLines(text);
-  const entries: Array<{ heading: string; page?: string; body: string[] }> = [];
-  let current: { heading: string; page?: string; body: string[] } | null = null;
+  const entries: Array<{ date: string; title: string; body: string[]; isExcerpt: boolean }> = [];
+  const seen = new Set<string>();
+  let pendingTitle = "";
+  let pendingBody: string[] = [];
 
   for (const line of lines) {
-    if (isOsashizuHeading(line)) {
-      if (current && current.body.length) entries.push(current);
-      current = { heading: line, body: [] };
+    if (line === "おさしず検索" || /^ーーー/.test(line)) {
+      pendingTitle = "";
+      pendingBody = [];
       continue;
     }
 
-    if (!current) continue;
-
-    if (/^原典\s*p\.[0-9０-９]+/.test(line)) {
-      current.page = line;
+    if (isOsashizuNoiseLine(line)) {
       continue;
     }
 
-    current.body.push(line);
+    if (isOsashizuDateLine(line)) {
+      if (pendingTitle && pendingBody.length) {
+        const normalizedBody = normalizeText(pendingBody.join(" "));
+        const key = [line, pendingTitle, normalizedBody].join("\u0000");
+        if (!seen.has(key)) {
+          seen.add(key);
+          entries.push({
+            date: line,
+            title: pendingTitle,
+            body: pendingBody,
+            isExcerpt: isOsashizuYearOnlyDate(line)
+          });
+        }
+      }
+
+      pendingTitle = "";
+      pendingBody = [];
+      continue;
+    }
+
+    if (!pendingTitle) {
+      pendingTitle = line;
+      pendingBody = [];
+      continue;
+    }
+
+    pendingBody.push(line);
   }
-
-  if (current && current.body.length) entries.push(current);
 
   const chunks: ImportedChunk[] = [];
   entries.forEach((entry, index) => {
-    const parts = splitLongText(entry.body.join(" "));
+    const parts = splitLongText([entry.title, ...entry.body].join(" "));
     parts.forEach((part, partIndex) => {
       const suffix = parts.length > 1 ? `-${partIndex + 1}` : "";
       chunks.push(
         makeChunk(
-          `osashizu-${String(index + 1).padStart(4, "0")}${suffix}`,
+          `osashizu-${String(index + 1).padStart(5, "0")}${suffix}`,
           "おさしづ",
-          [entry.heading, entry.page, parts.length > 1 ? `分割${partIndex + 1}` : ""].filter(Boolean).join(" / "),
+          [
+            entry.date,
+            entry.title,
+            entry.isExcerpt ? "索引抜粋" : "",
+            parts.length > 1 ? `分割${partIndex + 1}` : ""
+          ]
+            .filter(Boolean)
+            .join(" / "),
           part,
-          "提供DOCX 2026-05-13"
+          "提供DOCX 2026-05-16"
         )
       );
     });
   });
 
-  return chunks;
+  return { chunks, records: entries.length, excerpts: entries.filter((entry) => entry.isExcerpt).length, indexTotal: findOsashizuIndexTotal(lines) };
 }
 
 function isMikaguraHeading(line: string) {
@@ -356,14 +447,26 @@ function parseMikagura(text: string) {
   );
 }
 
+function keepExistingChunks(sourceName: string) {
+  const existingChunks = JSON.parse(readFileSync("data/source-chunks.json", "utf8")) as SourceChunk[];
+  return existingChunks.filter((chunk) => chunk.sourceName === sourceName);
+}
+
 const ofudesakiText = extractText(inputs.ofudesaki);
 const osashizuText = extractText(inputs.osashizu);
-const mikaguraText = extractText(inputs.mikagura);
+const mikaguraChunks = inputs.mikagura ? parseMikagura(extractText(inputs.mikagura)) : keepExistingChunks("みかぐらうた");
+const osashizuImport = parseOsashizu(osashizuText);
+
+if (osashizuImport.records !== osashizuImport.indexTotal) {
+  throw new Error(
+    `おさしづの取り込み件数がDOCX内の年別索引合計と一致しません: ${osashizuImport.records}/${osashizuImport.indexTotal}`
+  );
+}
 
 const chunks = [
   ...parseOfudesaki(ofudesakiText),
-  ...parseOsashizu(osashizuText),
-  ...parseMikagura(mikaguraText)
+  ...osashizuImport.chunks,
+  ...mikaguraChunks
 ];
 
 const ofudesakiCount = chunks.filter((chunk) => chunk.sourceName === "おふでさき").length;
@@ -376,17 +479,29 @@ const report: ImportReport = {
   inputs: [
     { sourceName: "おふでさき", path: inputs.ofudesaki, fileName: basename(inputs.ofudesaki) },
     { sourceName: "おさしづ", path: inputs.osashizu, fileName: basename(inputs.osashizu) },
-    { sourceName: "みかぐらうた", path: inputs.mikagura, fileName: basename(inputs.mikagura) }
+    {
+      sourceName: "みかぐらうた",
+      path: inputs.mikagura ?? "data/source-chunks.json",
+      fileName: inputs.mikagura ? basename(inputs.mikagura) : "既存チャンク保持"
+    }
   ],
   counts: {
     total: chunks.length,
     ofudesaki: ofudesakiCount,
     osashizu: chunks.filter((chunk) => chunk.sourceName === "おさしづ").length,
+    osashizuRecords: osashizuImport.records,
+    osashizuIndexTotal: osashizuImport.indexTotal,
+    osashizuIndexExcerpts: osashizuImport.excerpts,
     mikagura: chunks.filter((chunk) => chunk.sourceName === "みかぐらうた").length
   },
   notes: [
     "みかぐらうたDOCX内の解説・目次・外部サイト案内は、公式性や利用許諾の確認前のため検索対象から除外した。",
     "おふでさきDOCXはWikisource由来の全17号版から、お歌部分のみを1711首取り込んだ。",
+    "おさしづDOCXは明治20年から明治40年の年代表記・表題を保持し、広告・ナビゲーション行を除外して取り込んだ。",
+    "おさしづの一部は本文詳細ではなく検索索引の抜粋としてDOCX内に存在するため、locationLabelに索引抜粋と明示した。",
+    inputs.mikagura
+      ? "みかぐらうたDOCXから歌本文のみを取り込んだ。"
+      : "みかぐらうたDOCXが資料フォルダ内に見つからないため、既存JSON内の16チャンクを保持した。",
     "本データはローカルMVP検証用。公開前に権利・引用範囲・監修確認が必要。"
   ]
 };

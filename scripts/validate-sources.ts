@@ -47,7 +47,13 @@ function assertUnique(values: string[], label: string) {
 
 const glossary = z.array(glossaryTermSchema).parse(readJson("data/glossary-terms.json"));
 const chunks = z.array(sourceChunkSchema).parse(readJson("data/source-chunks.json"));
+const importReport = z
+  .object({
+    counts: z.record(z.number())
+  })
+  .parse(readJson("data/import-report.json"));
 const ofudesakiCount = chunks.filter((chunk) => chunk.sourceName === "おふでさき").length;
+const osashizuCount = chunks.filter((chunk) => chunk.sourceName === "おさしづ").length;
 
 assertUnique(
   glossary.map((term) => term.canonical),
@@ -71,6 +77,28 @@ for (const term of glossary) {
 
 if (ofudesakiCount !== 1711) {
   throw new Error(`おふでさき source chunks must be 1711 verses. Actual: ${ofudesakiCount}`);
+}
+
+if (osashizuCount !== importReport.counts.osashizuIndexTotal) {
+  throw new Error(
+    `おさしづ source chunks must match the source index total. Actual: ${osashizuCount}, expected: ${importReport.counts.osashizuIndexTotal}`
+  );
+}
+
+const forbiddenSourceFragments = [
+  "Sponsor Link",
+  "All rights reserved",
+  "© 2026 Tenrikyo Lab",
+  "詳細を見る",
+  "お道のツール"
+];
+
+for (const chunk of chunks) {
+  const target = `${chunk.locationLabel} ${chunk.text}`;
+  const forbidden = forbiddenSourceFragments.find((fragment) => target.includes(fragment));
+  if (forbidden) {
+    throw new Error(`source chunk ${chunk.id} contains forbidden source fragment: ${forbidden}`);
+  }
 }
 
 console.log(`Validated ${glossary.length} glossary terms and ${chunks.length} source chunks.`);

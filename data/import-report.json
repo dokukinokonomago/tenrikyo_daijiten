@@ -1,31 +1,37 @@
 {
-  "generatedAt": "2026-05-16T10:30:38.912Z",
+  "generatedAt": "2026-05-16T11:38:54.404Z",
   "inputs": [
     {
       "sourceName": "おふでさき",
-      "path": "/Users/dinho/Downloads/（Wikiソースver.）全17首 おふでさき　全データ.docx",
+      "path": "/Users/dinho/Desktop/ホーム/天理教DB/おふでさき関連/（Wikiソースver.）全17首 おふでさき　全データ.docx",
       "fileName": "（Wikiソースver.）全17首 おふでさき　全データ.docx"
     },
     {
       "sourceName": "おさしづ",
-      "path": "/Users/dinho/Downloads/おさしづ　全データ.docx",
-      "fileName": "おさしづ　全データ.docx"
+      "path": "/Users/dinho/Desktop/ホーム/天理教DB/おさしづ関連/おさしづ全データ（明治２０−４０年）.docx",
+      "fileName": "おさしづ全データ（明治２０−４０年）.docx"
     },
     {
       "sourceName": "みかぐらうた",
-      "path": "/Users/dinho/Downloads/みかぐらうた　全データ.docx",
-      "fileName": "みかぐらうた　全データ.docx"
+      "path": "data/source-chunks.json",
+      "fileName": "既存チャンク保持"
     }
   ],
   "counts": {
-    "total": 2378,
+    "total": 6964,
     "ofudesaki": 1711,
-    "osashizu": 651,
+    "osashizu": 5237,
+    "osashizuRecords": 5237,
+    "osashizuIndexTotal": 5237,
+    "osashizuIndexExcerpts": 117,
     "mikagura": 16
   },
   "notes": [
     "みかぐらうたDOCX内の解説・目次・外部サイト案内は、公式性や利用許諾の確認前のため検索対象から除外した。",
     "おふでさきDOCXはWikisource由来の全17号版から、お歌部分のみを1711首取り込んだ。",
+    "おさしづDOCXは明治20年から明治40年の年代表記・表題を保持し、広告・ナビゲーション行を除外して取り込んだ。",
+    "おさしづの一部は本文詳細ではなく検索索引の抜粋としてDOCX内に存在するため、locationLabelに索引抜粋と明示した。",
+    "みかぐらうたDOCXが資料フォルダ内に見つからないため、既存JSON内の16チャンクを保持した。",
     "本データはローカルMVP検証用。公開前に権利・引用範囲・監修確認が必要。"
   ]
 }

@@ -203,3 +203,29 @@
   - `npm run build` 成功。
 - 残課題：
   - Wikisource由来データの公開利用可否、引用範囲、表記方針は公開前に別途確認する。
+
+### 2026-05-16 おさしづ再取り込み
+
+- 作業内容：
+  - 既存ナレッジベース内のおさしづチャンク651件を削除し、明治20年から明治40年の新DOCXから再取り込み。
+  - DOCX内の年別索引合計5237件と取り込み件数が一致するまで、日付表記ゆれ（春・夏・秋・頃・正月など）を補正。
+  - 年代表記と表題は保持し、広告・ナビゲーション・カテゴリ表示を除外。
+  - 本文詳細ではなく検索索引の抜粋として存在する117件は、`locationLabel` に `索引抜粋` と明示。
+  - おさしづ件数と広告混入チェックを `npm run validate:sources` に追加。
+  - DOCX探索先に資料保管フォルダを含め、みかぐらうたDOCXが見つからない場合は既存16チャンクを保持するようにした。
+- 変更ファイル：
+  - `scripts/import-canonical-docx.ts`
+  - `scripts/validate-sources.ts`
+  - `data/source-chunks.json`
+  - `data/import-report.json`
+  - `docs/SOURCE_INGESTION.md`
+  - `plans.md`
+- 確認結果：
+  - `npm run import:canonical-docx` 成功。総チャンク6964件、おふでさき1711件、おさしづ5237件、みかぐらうた16件。
+  - `npm run validate:sources` 成功。
+  - `npm run test:search` 成功。12件の退行テストが通過。
+  - `npm run test:openai-answer` 成功。6件のOpenAI応答ガードテストが通過。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - DOCX内の117件は索引抜粋由来のため、公開前に全文ソースの有無と利用可否を確認する。

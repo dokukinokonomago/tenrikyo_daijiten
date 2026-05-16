@@ -63,7 +63,7 @@ const cases: SearchCase[] = [
     question: "おさしづ明治20年1月4日",
     mode: "church_staff",
     expectedSource: "おさしづ",
-    expectedLocationIncludes: "明治20年1月4日"
+    expectedLocationIncludes: "明治20年01月04日"
   },
   {
     name: "病気の自然文相談で回答できる",

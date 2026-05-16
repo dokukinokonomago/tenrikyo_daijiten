@@ -89,11 +89,16 @@ function extractLocationTokens(question: string) {
   const tokens = [
     ...normalized.matchAll(/第[0-9]+号/g),
     ...normalized.matchAll(/[0-9]+-[0-9]+/g),
-    ...normalized.matchAll(/明治[0-9]+年[0-9]+月[0-9]+日/g),
     ...normalized.matchAll(/みかぐらうた第[一二三四五六七八九十]+節/g),
     ...normalized.matchAll(/第[一二三四五六七八九十]+節/g),
     ...normalized.matchAll(/[一二三四五六七八九十]+下り目/g)
   ].map((match) => match[0]);
+
+  for (const match of normalized.matchAll(/明治([0-9]+)年([0-9]+)月([0-9]+)日/g)) {
+    const [, year, month, day] = match;
+    tokens.push(`明治${year}年${month}月${day}日`);
+    tokens.push(`明治${year}年${month.padStart(2, "0")}月${day.padStart(2, "0")}日`);
+  }
 
   for (const match of normalized.matchAll(/(?:みかぐらうた)?第([0-9]+)節/g)) {
     const japaneseNumber = toJapaneseNumber(match[1]);
@@ -190,7 +195,7 @@ function retrieve(question: string, mode: AudienceMode, relatedTerms: GlossaryTe
     .filter((chunk) => chunk.audienceLevels.includes(mode))
     .filter((chunk) => requestedSources.length === 0 || requestedSources.includes(chunk.sourceName))
     .map((chunk) => ({ chunk, score: scoreChunk(question, chunk, expandedTerms, locationTokens) }))
-    .filter((item) => item.score > 0)
+    .filter((item) => item.score >= 4)
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
 }
