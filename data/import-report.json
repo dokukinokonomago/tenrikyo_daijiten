@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-05-13T13:56:39.913Z",
+  "generatedAt": "2026-05-16T10:30:38.912Z",
   "inputs": [
     {
       "sourceName": "おふでさき",
-      "path": "/Users/dinho/Downloads/全17号 おふでさき　全データ.docx",
-      "fileName": "全17号 おふでさき　全データ.docx"
+      "path": "/Users/dinho/Downloads/（Wikiソースver.）全17首 おふでさき　全データ.docx",
+      "fileName": "（Wikiソースver.）全17首 おふでさき　全データ.docx"
     },
     {
       "sourceName": "おさしづ",
@@ -18,14 +18,14 @@
     }
   ],
   "counts": {
-    "total": 2062,
-    "ofudesaki": 1395,
+    "total": 2378,
+    "ofudesaki": 1711,
     "osashizu": 651,
     "mikagura": 16
   },
   "notes": [
     "みかぐらうたDOCX内の解説・目次・外部サイト案内は、公式性や利用許諾の確認前のため検索対象から除外した。",
-    "おふでさきDOCXは全17号版を取り込んだ。",
+    "おふでさきDOCXはWikisource由来の全17号版から、お歌部分のみを1711首取り込んだ。",
     "本データはローカルMVP検証用。公開前に権利・引用範囲・監修確認が必要。"
   ]
 }

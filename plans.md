@@ -178,3 +178,28 @@
 - 残課題：
   - OpenAI有効時の実API確認は、モデル名と利用方針を確定してから行う。
   - 回答ログ実装時に、採用/不採用理由を監査ログへ残す。
+
+### 2026-05-16 おふでさき再取り込み
+
+- 作業内容：
+  - 既存ナレッジベース内のおふでさきチャンク1395件を削除し、新しいWikisource由来DOCXから再取り込み。
+  - DOCX内の見出し、ナビゲーション、ライセンス文、カテゴリ等は除外し、`（1）` 形式で並ぶお歌本文のみを抽出。
+  - おふでさきが1711首でない場合は取り込みと検証が失敗するようにした。
+  - 最終首 `17-75` の検索退行テストを追加。
+- 変更ファイル：
+  - `scripts/import-canonical-docx.ts`
+  - `scripts/validate-sources.ts`
+  - `scripts/test-search.ts`
+  - `data/source-chunks.json`
+  - `data/import-report.json`
+  - `docs/SOURCE_INGESTION.md`
+  - `docs/SAFETY_BASELINE.md`
+  - `docs/SEARCH_STRATEGY.md`
+- 確認結果：
+  - `npm run import:canonical-docx` 成功。総チャンク2378件、おふでさき1711件、おさしづ651件、みかぐらうた16件。
+  - `npm run validate:sources` 成功。
+  - `npm run test:search` 成功。12件の退行テストが通過。
+  - `npm run test:openai-answer` 成功。6件のOpenAI応答ガードテストが通過。
+  - `npm run build` 成功。
+- 残課題：
+  - Wikisource由来データの公開利用可否、引用範囲、表記方針は公開前に別途確認する。

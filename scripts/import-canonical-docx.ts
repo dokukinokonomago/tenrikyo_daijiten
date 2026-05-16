@@ -15,7 +15,7 @@ type ImportReport = {
 const allAudiences: AudienceMode[] = ["non_believer", "believer", "church_staff"];
 
 const inputs = {
-  ofudesaki: "/Users/dinho/Downloads/全17号 おふでさき　全データ.docx",
+  ofudesaki: "/Users/dinho/Downloads/（Wikiソースver.）全17首 おふでさき　全データ.docx",
   osashizu: "/Users/dinho/Downloads/おさしづ　全データ.docx",
   mikagura: "/Users/dinho/Downloads/みかぐらうた　全データ.docx"
 };
@@ -146,6 +146,11 @@ function splitLongText(text: string, maxLength = 900) {
 
 function parseOfudesaki(text: string) {
   const lines = normalizeLines(text);
+  const wikiChunks = parseOfudesakiWiki(lines);
+  if (wikiChunks.length > 0) {
+    return wikiChunks;
+  }
+
   const chunks: ImportedChunk[] = [];
   let chapter = "";
   let readingSection = "";
@@ -193,6 +198,75 @@ function parseOfudesaki(text: string) {
   }
 
   return chunks;
+}
+
+function normalizeNumber(value: string) {
+  return value.replace(/[０-９]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xfee0));
+}
+
+function isWikiOfudesakiTail(line: string) {
+  return (
+    line.startsWith("この作品は") ||
+    line.startsWith("カテゴリ:") ||
+    line.startsWith("このページの最終更新日時") ||
+    line.startsWith("テキストはクリエイティブ") ||
+    line.startsWith("プライバシー・ポリシー") ||
+    line.startsWith("Wikisourceについて")
+  );
+}
+
+function parseOfudesakiWiki(lines: string[]) {
+  const chunks: ImportedChunk[] = [];
+  let chapterNumber = "";
+  let hasSeenVerse = false;
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    const chapterMatch = line.match(/^第\s*([0-9０-９]+)\s*号$/);
+    if (chapterMatch) {
+      chapterNumber = normalizeNumber(chapterMatch[1]);
+      continue;
+    }
+
+    if (!chapterNumber) continue;
+
+    const verseMatch = line.match(/^（\s*([0-9０-９]+)\s*）\s*(.*)$/);
+    if (!verseMatch) continue;
+
+    hasSeenVerse = true;
+    const verseNumber = normalizeNumber(verseMatch[1]);
+    const verseLines = [verseMatch[2]].filter(Boolean);
+    let cursor = i + 1;
+
+    while (cursor < lines.length) {
+      const nextLine = lines[cursor];
+      if (
+        /^第\s*[0-9０-９]+\s*号$/.test(nextLine) ||
+        /^（\s*[0-9０-９]+\s*）/.test(nextLine) ||
+        isWikiOfudesakiTail(nextLine)
+      ) {
+        break;
+      }
+
+      verseLines.push(nextLine);
+      cursor += 1;
+    }
+
+    const verseText = normalizeText(verseLines.join(" "));
+    if (verseText) {
+      chunks.push(
+        makeChunk(
+          `ofudesaki-${chapterNumber}-${verseNumber}`,
+          "おふでさき",
+          `第${chapterNumber}号 / ${chapterNumber}-${verseNumber}`,
+          verseText,
+          "Wikisource DOCX 2026-05-16"
+        )
+      );
+    }
+  }
+
+  return hasSeenVerse ? chunks : [];
 }
 
 function isOsashizuHeading(line: string) {
@@ -292,6 +366,11 @@ const chunks = [
   ...parseMikagura(mikaguraText)
 ];
 
+const ofudesakiCount = chunks.filter((chunk) => chunk.sourceName === "おふでさき").length;
+if (ofudesakiCount !== 1711) {
+  throw new Error(`おふでさきの取り込み件数が1711首ではありません: ${ofudesakiCount}`);
+}
+
 const report: ImportReport = {
   generatedAt: new Date().toISOString(),
   inputs: [
@@ -301,13 +380,13 @@ const report: ImportReport = {
   ],
   counts: {
     total: chunks.length,
-    ofudesaki: chunks.filter((chunk) => chunk.sourceName === "おふでさき").length,
+    ofudesaki: ofudesakiCount,
     osashizu: chunks.filter((chunk) => chunk.sourceName === "おさしづ").length,
     mikagura: chunks.filter((chunk) => chunk.sourceName === "みかぐらうた").length
   },
   notes: [
     "みかぐらうたDOCX内の解説・目次・外部サイト案内は、公式性や利用許諾の確認前のため検索対象から除外した。",
-    "おふでさきDOCXは全17号版を取り込んだ。",
+    "おふでさきDOCXはWikisource由来の全17号版から、お歌部分のみを1711首取り込んだ。",
     "本データはローカルMVP検証用。公開前に権利・引用範囲・監修確認が必要。"
   ]
 };

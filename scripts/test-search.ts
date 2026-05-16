@@ -38,6 +38,13 @@ const cases: SearchCase[] = [
     expectedLocationIncludes: "17-74"
   },
   {
+    name: "おふでさき最終首17-75を拾える",
+    question: "おふでさき17-75",
+    mode: "church_staff",
+    expectedSource: "おふでさき",
+    expectedLocationIncludes: "17-75"
+  },
+  {
     name: "みかぐらうた第一節を拾える",
     question: "みかぐらうた第一節",
     mode: "non_believer",

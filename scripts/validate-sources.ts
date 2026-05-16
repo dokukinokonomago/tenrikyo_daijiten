@@ -47,6 +47,7 @@ function assertUnique(values: string[], label: string) {
 
 const glossary = z.array(glossaryTermSchema).parse(readJson("data/glossary-terms.json"));
 const chunks = z.array(sourceChunkSchema).parse(readJson("data/source-chunks.json"));
+const ofudesakiCount = chunks.filter((chunk) => chunk.sourceName === "おふでさき").length;
 
 assertUnique(
   glossary.map((term) => term.canonical),
@@ -66,6 +67,10 @@ for (const term of glossary) {
     }
     aliasMap.set(alias, term.canonical);
   }
+}
+
+if (ofudesakiCount !== 1711) {
+  throw new Error(`おふでさき source chunks must be 1711 verses. Actual: ${ofudesakiCount}`);
 }
 
 console.log(`Validated ${glossary.length} glossary terms and ${chunks.length} source chunks.`);
