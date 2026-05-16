@@ -3,7 +3,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "天理教AI大辞典",
-  description: "登録済み資料に基づく天理教の検索・相談支援MVP"
+  description: "登録済み資料に基づく天理教の検索・相談支援MVP",
+  icons: {
+    icon: "/icon.svg"
+  }
 };
 
 export default function RootLayout({

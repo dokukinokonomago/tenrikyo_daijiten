@@ -3,13 +3,22 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
+  CalendarDays,
   CheckCircle2,
+  ChevronRight,
+  Church,
   FileText,
+  Globe2,
+  HandHeart,
   History,
+  HomeIcon,
+  HeartPulse,
   Loader2,
   Search,
   ShieldCheck,
-  Sparkles
+  Sparkles,
+  Sprout,
+  UsersRound
 } from "lucide-react";
 import type { AskResponse, AudienceMode } from "@/lib/types";
 
@@ -24,6 +33,57 @@ type HistoryItem = {
 };
 
 const examples = ["人間関係で悩んでいます", "にをいがけとは何ですか", "おぢばとは何ですか", "病気になって不安です"];
+
+const concernCategories = [
+  {
+    label: "家庭",
+    description: "家族・親子・暮らしの中の悩み",
+    question: "家庭や家族の事情について、天理教の教えから手がかりを探したいです",
+    icon: HomeIcon
+  },
+  {
+    label: "夫婦・親子",
+    description: "夫婦関係、親子関係、子育て",
+    question: "夫婦や親子の関係について、天理教の教えから手がかりを探したいです",
+    icon: UsersRound
+  },
+  {
+    label: "身上",
+    description: "病気や体調不安に関する受け止め",
+    question: "身上や体調の不安について、天理教の教えから手がかりを探したいです",
+    icon: HeartPulse
+  },
+  {
+    label: "教会事情",
+    description: "教会運営や教会生活の確認",
+    question: "教会事情や教会生活について、関連する教えを探したいです",
+    icon: Church
+  },
+  {
+    label: "祭儀",
+    description: "月次祭、年祭、祭儀の準備",
+    question: "祭儀や教会行事の準備について、関連する教えを探したいです",
+    icon: CalendarDays
+  },
+  {
+    label: "にをいがけ",
+    description: "声かけ、たすけ、布教の心構え",
+    question: "にをいがけやたすけについて、天理教の教えから手がかりを探したいです",
+    icon: HandHeart
+  },
+  {
+    label: "後継者",
+    description: "継承、育成、次世代への伝え方",
+    question: "後継者や次世代への伝え方について、関連する教えを探したいです",
+    icon: Sprout
+  },
+  {
+    label: "災害・世界の事情",
+    description: "災害、戦争、社会不安の受け止め",
+    question: "災害や世界の事情について、天理教の教えから手がかりを探したいです",
+    icon: Globe2
+  }
+];
 
 function modeLabel(mode: AudienceMode) {
   if (mode === "believer") {
@@ -141,6 +201,11 @@ export default function Home() {
     setAnswer(item.response);
   }
 
+  function handleConcernSelect(nextQuestion: string) {
+    setQuestion(nextQuestion);
+    void submitQuestion(nextQuestion);
+  }
+
   return (
     <main className="app-shell">
       <aside className="sidebar" aria-label="履歴と概要">
@@ -243,6 +308,38 @@ export default function Home() {
               ))}
             </div>
           </form>
+
+          <section className="concern-panel" aria-labelledby="concern-title">
+            <div className="panel-heading-row">
+              <div>
+                <p className="section-label">事情別で探す</p>
+                <h3 id="concern-title">言葉にしにくい相談を、近い入口から探せます。</h3>
+              </div>
+              <span className="status-badge">一覧から検索</span>
+            </div>
+            <div className="concern-grid">
+              {concernCategories.map((category) => {
+                const Icon = category.icon;
+                return (
+                  <button
+                    key={category.label}
+                    className="concern-card"
+                    type="button"
+                    onClick={() => handleConcernSelect(category.question)}
+                  >
+                    <span className="concern-icon" aria-hidden="true">
+                      <Icon size={22} />
+                    </span>
+                    <span className="concern-copy">
+                      <strong>{category.label}</strong>
+                      <span>{category.description}</span>
+                    </span>
+                    <ChevronRight size={20} aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
           <div className="notice">
             このアプリは、登録済み資料に基づく参考情報を表示します。信仰上、生活上、医療上、法律上の判断を代行するものではありません。
