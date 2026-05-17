@@ -79,4 +79,5 @@ export type AnswerQuestionOptions = {
   concernCategoryId?: string;
   sourceGuideId?: string;
   dateGuideId?: string;
+  locationFilterTerms?: string[];
 };

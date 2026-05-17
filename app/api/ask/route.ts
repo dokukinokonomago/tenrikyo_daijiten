@@ -7,7 +7,8 @@ const requestSchema = z.object({
   mode: z.enum(["believer", "non_believer", "church_staff"]),
   concernCategoryId: z.string().min(1).max(100).optional(),
   sourceGuideId: z.string().min(1).max(100).optional(),
-  dateGuideId: z.string().min(1).max(100).optional()
+  dateGuideId: z.string().min(1).max(100).optional(),
+  locationFilterTerms: z.array(z.string().min(1).max(100)).max(5).optional()
 });
 
 export async function POST(request: Request) {
@@ -31,7 +32,8 @@ export async function POST(request: Request) {
   const response = await answerQuestion(parsed.data.question, parsed.data.mode, {
     concernCategoryId: parsed.data.concernCategoryId,
     sourceGuideId: parsed.data.sourceGuideId,
-    dateGuideId: parsed.data.dateGuideId
+    dateGuideId: parsed.data.dateGuideId,
+    locationFilterTerms: parsed.data.locationFilterTerms
   });
   return NextResponse.json(response);
 }

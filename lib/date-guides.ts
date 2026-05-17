@@ -25,3 +25,8 @@ export function getDateGuideById(id?: string) {
 
   return dateGuideMap.get(id) ?? null;
 }
+
+export function buildDatePrompt(year: string, month?: string, day?: string) {
+  const location = `${year}${month ?? ""}${day ?? ""}`;
+  return `${location}のおさしづから、時期に近い手がかりを探したいです`;
+}

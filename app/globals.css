@@ -408,6 +408,14 @@ button {
   gap: 10px;
 }
 
+.date-guide-grid.compact {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.date-drilldown {
+  margin-top: 14px;
+}
+
 .date-guide-button {
   display: inline-flex;
   align-items: center;
@@ -738,5 +746,9 @@ button {
 
   .date-guide-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .date-guide-grid.compact {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

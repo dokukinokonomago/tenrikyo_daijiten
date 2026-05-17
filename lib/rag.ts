@@ -208,11 +208,7 @@ function retrieve(
   return sourceChunks
     .filter((chunk) => chunk.audienceLevels.includes(mode))
     .filter((chunk) => requestedSources.length === 0 || requestedSources.includes(chunk.sourceName))
-    .filter(
-      (chunk) =>
-        requiredLocationTerms.length === 0 ||
-        requiredLocationTerms.some((term) => compact(chunk.locationLabel).includes(compact(term)))
-    )
+    .filter((chunk) => requiredLocationTerms.every((term) => compact(chunk.locationLabel).includes(compact(term))))
     .map((chunk) => ({ chunk, score: scoreChunk(question, chunk, expandedTerms, locationTokens) }))
     .filter((item) => item.score >= 4)
     .sort((a, b) => b.score - a.score)
@@ -308,7 +304,7 @@ export async function answerQuestion(
     relatedTerms,
     extraTerms,
     forcedSourceNames,
-    dateGuide ? [dateGuide.locationTerm] : []
+    options.locationFilterTerms ?? (dateGuide ? [dateGuide.locationTerm] : [])
   );
 
   if (safetyFlags.includes("self_harm")) {

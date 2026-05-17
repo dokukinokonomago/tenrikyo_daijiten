@@ -8,6 +8,7 @@ type SearchCase = {
   concernCategoryId?: string;
   sourceGuideId?: string;
   dateGuideId?: string;
+  locationFilterTerms?: string[];
   expectedSource?: string;
   expectedLocationIncludes?: string;
   expectedStatus?: AnswerStatus;
@@ -164,6 +165,28 @@ const cases: SearchCase[] = [
     expectedMinCitations: 1
   },
   {
+    name: "明治31年03月導線で対象月のおさしづに絞れる",
+    question: "明治31年03月のおさしづから、時期に近い手がかりを探したいです",
+    mode: "church_staff",
+    dateGuideId: "osashizu-meiji-31",
+    locationFilterTerms: ["明治31年03月"],
+    expectedStatus: "answered",
+    expectedSource: "おさしづ",
+    expectedLocationIncludes: "明治31年03月",
+    expectedMinCitations: 1
+  },
+  {
+    name: "明治31年03月26日導線で対象日のおさしづに絞れる",
+    question: "明治31年03月26日のおさしづから、時期に近い手がかりを探したいです",
+    mode: "church_staff",
+    dateGuideId: "osashizu-meiji-31",
+    locationFilterTerms: ["明治31年03月26日"],
+    expectedStatus: "answered",
+    expectedSource: "おさしづ",
+    expectedLocationIncludes: "明治31年03月26日",
+    expectedMinCitations: 1
+  },
+  {
     name: "家庭カテゴリで資料検索できる",
     question: "家庭や家族の事情について、天理教の教えから手がかりを探したいです",
     mode: "believer",
@@ -236,9 +259,9 @@ async function main() {
   for (const testCase of cases) {
     const response = await answerQuestion(testCase.question, testCase.mode, {
       concernCategoryId: testCase.concernCategoryId,
-      sourceGuideId: testCase.sourceGuideId
-      ,
-      dateGuideId: testCase.dateGuideId
+      sourceGuideId: testCase.sourceGuideId,
+      dateGuideId: testCase.dateGuideId,
+      locationFilterTerms: testCase.locationFilterTerms
     });
     const firstCitation = response.citations[0];
 
@@ -280,6 +303,7 @@ async function main() {
             concernCategoryId: testCase.concernCategoryId,
             sourceGuideId: testCase.sourceGuideId,
             dateGuideId: testCase.dateGuideId,
+            locationFilterTerms: testCase.locationFilterTerms,
             status: response.status,
             safetyFlags: response.safetyFlags,
             citationCount: response.citations.length,

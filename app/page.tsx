@@ -22,7 +22,7 @@ import {
   UsersRound
 } from "lucide-react";
 import { concernCategories, getConcernCategoryById } from "@/lib/concern-categories";
-import { dateGuides, getDateGuideById } from "@/lib/date-guides";
+import { buildDatePrompt, dateGuides, getDateGuideById } from "@/lib/date-guides";
 import { getSourceGuideById, sourceGuides } from "@/lib/source-guides";
 import type { AskResponse, AudienceMode } from "@/lib/types";
 
@@ -35,6 +35,7 @@ type HistoryItem = {
   concernCategoryId?: string;
   sourceGuideId?: string;
   dateGuideId?: string;
+  locationFilterTerms?: string[];
   response: AskResponse;
   createdAt: string;
 };
@@ -97,6 +98,10 @@ export default function Home() {
   const [selectedConcernCategoryId, setSelectedConcernCategoryId] = useState<string>("");
   const [selectedSourceGuideId, setSelectedSourceGuideId] = useState<string>("");
   const [selectedDateGuideId, setSelectedDateGuideId] = useState<string>("");
+  const [selectedDateMonth, setSelectedDateMonth] = useState<string>("");
+  const [selectedDateDay, setSelectedDateDay] = useState<string>("");
+  const [dateMonths, setDateMonths] = useState<string[]>([]);
+  const [dateDays, setDateDays] = useState<string[]>([]);
   const [answer, setAnswer] = useState<AskResponse | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -134,7 +139,8 @@ export default function Home() {
     nextQuestion = question,
     nextConcernCategoryId = selectedConcernCategoryId,
     nextSourceGuideId = selectedSourceGuideId,
-    nextDateGuideId = selectedDateGuideId
+    nextDateGuideId = selectedDateGuideId,
+    nextLocationFilterTerms: string[] = []
   ) {
     const trimmed = nextQuestion.trim();
     if (!trimmed) {
@@ -159,7 +165,8 @@ export default function Home() {
           mode,
           concernCategoryId: nextConcernCategoryId || undefined,
           sourceGuideId: nextSourceGuideId || undefined,
-          dateGuideId: nextDateGuideId || undefined
+          dateGuideId: nextDateGuideId || undefined,
+          locationFilterTerms: nextLocationFilterTerms.length > 0 ? nextLocationFilterTerms : undefined
         })
       });
 
@@ -177,6 +184,7 @@ export default function Home() {
         concernCategoryId: nextConcernCategoryId || undefined,
         sourceGuideId: nextSourceGuideId || undefined,
         dateGuideId: nextDateGuideId || undefined,
+        locationFilterTerms: nextLocationFilterTerms.length > 0 ? nextLocationFilterTerms : undefined,
         response: data,
         createdAt: new Date().toISOString()
       };
@@ -196,6 +204,8 @@ export default function Home() {
     setSelectedConcernCategoryId(item.concernCategoryId ?? "");
     setSelectedSourceGuideId(item.sourceGuideId ?? "");
     setSelectedDateGuideId(item.dateGuideId ?? "");
+    setSelectedDateMonth("");
+    setSelectedDateDay("");
     setAnswer(item.response);
     setError("");
   }
@@ -209,6 +219,10 @@ export default function Home() {
     setSelectedConcernCategoryId(category.id);
     setSelectedSourceGuideId("");
     setSelectedDateGuideId("");
+    setSelectedDateMonth("");
+    setSelectedDateDay("");
+    setDateMonths([]);
+    setDateDays([]);
     setQuestion(category.prompt);
     void submitQuestion(category.prompt, category.id, "", "");
   }
@@ -222,8 +236,25 @@ export default function Home() {
     setSelectedSourceGuideId(guide.id);
     setSelectedConcernCategoryId("");
     setSelectedDateGuideId("");
+    setSelectedDateMonth("");
+    setSelectedDateDay("");
+    setDateMonths([]);
+    setDateDays([]);
     setQuestion(guide.prompt);
     void submitQuestion(guide.prompt, "", guide.id, "");
+  }
+
+  async function loadMonths(year: string) {
+    const response = await fetch(`/api/date-guides?year=${encodeURIComponent(year)}`);
+    const data = (await response.json()) as { months: string[]; days: string[] };
+    setDateMonths(data.months);
+    setDateDays([]);
+  }
+
+  async function loadDays(year: string, month: string) {
+    const response = await fetch(`/api/date-guides?year=${encodeURIComponent(year)}&month=${encodeURIComponent(month)}`);
+    const data = (await response.json()) as { months: string[]; days: string[] };
+    setDateDays(data.days);
   }
 
   function handleDateGuideSelect(dateGuideId: string) {
@@ -233,10 +264,41 @@ export default function Home() {
     }
 
     setSelectedDateGuideId(guide.id);
+    setSelectedDateMonth("");
+    setSelectedDateDay("");
     setSelectedConcernCategoryId("");
     setSelectedSourceGuideId("");
     setQuestion(guide.prompt);
-    void submitQuestion(guide.prompt, "", "", guide.id);
+    void loadMonths(guide.label);
+    void submitQuestion(guide.prompt, "", "", guide.id, [guide.locationTerm]);
+  }
+
+  function handleDateMonthSelect(month: string) {
+    const guide = getDateGuideById(selectedDateGuideId);
+    if (!guide) {
+      return;
+    }
+
+    const prompt = buildDatePrompt(guide.label, month);
+    const locationTerm = `${guide.label}${month}`;
+    setSelectedDateMonth(month);
+    setSelectedDateDay("");
+    setQuestion(prompt);
+    void loadDays(guide.label, month);
+    void submitQuestion(prompt, "", "", guide.id, [locationTerm]);
+  }
+
+  function handleDateDaySelect(day: string) {
+    const guide = getDateGuideById(selectedDateGuideId);
+    if (!guide || !selectedDateMonth) {
+      return;
+    }
+
+    const prompt = buildDatePrompt(guide.label, selectedDateMonth, day);
+    const locationTerm = `${guide.label}${selectedDateMonth}${day}`;
+    setSelectedDateDay(day);
+    setQuestion(prompt);
+    void submitQuestion(prompt, "", "", guide.id, [locationTerm]);
   }
 
   return (
@@ -323,6 +385,14 @@ export default function Home() {
                 if (selectedDateGuideId) {
                   setSelectedDateGuideId("");
                 }
+                if (selectedDateMonth) {
+                  setSelectedDateMonth("");
+                  setDateMonths([]);
+                }
+                if (selectedDateDay) {
+                  setSelectedDateDay("");
+                  setDateDays([]);
+                }
               }}
               placeholder="例: 人間関係で悩んでいます"
             />
@@ -351,6 +421,10 @@ export default function Home() {
                       setSelectedConcernCategoryId("");
                       setSelectedSourceGuideId("");
                       setSelectedDateGuideId("");
+                      setSelectedDateMonth("");
+                      setSelectedDateDay("");
+                      setDateMonths([]);
+                      setDateDays([]);
                       setQuestion(example);
                       void submitQuestion(example, "", "", "");
                     }}
@@ -409,6 +483,40 @@ export default function Home() {
                 </button>
               ))}
             </div>
+            {selectedDateGuideId && dateMonths.length > 0 ? (
+              <div className="date-drilldown">
+                <p className="section-label">月を選ぶ</p>
+                <div className="date-guide-grid compact">
+                  {dateMonths.map((month) => (
+                    <button
+                      key={month}
+                      className={`date-guide-button ${selectedDateMonth === month ? "active" : ""}`}
+                      type="button"
+                      onClick={() => handleDateMonthSelect(month)}
+                    >
+                      <span>{month}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {selectedDateMonth && dateDays.length > 0 ? (
+              <div className="date-drilldown">
+                <p className="section-label">日を選ぶ</p>
+                <div className="date-guide-grid compact">
+                  {dateDays.map((day) => (
+                    <button
+                      key={day}
+                      className={`date-guide-button ${selectedDateDay === day ? "active" : ""}`}
+                      type="button"
+                      onClick={() => handleDateDaySelect(day)}
+                    >
+                      <span>{day}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </section>
 
           <section className="concern-panel" aria-labelledby="concern-title">

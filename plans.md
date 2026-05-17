@@ -110,6 +110,34 @@
 - 残課題：
   - 年の次に月・日までたどる導線は未着手。
 
+### 2026-05-17 年月別 drilldown 追加
+
+- 作業内容：
+  - `lib/date-navigation.ts` と `app/api/date-guides/route.ts` を追加し、`おさしづ` の年選択後に利用可能な月・日候補を返すようにした。
+  - `lib/date-guides.ts` に日付プロンプト生成を追加し、`app/page.tsx` に月チップ・日チップを段階表示する UI を実装。
+  - `app/api/ask/route.ts`、`lib/rag.ts`、`lib/types.ts` に `locationFilterTerms` を追加し、`明治31年03月` や `明治31年03月26日` のような絞り込みを検索へ反映。
+  - `scripts/test-search.ts` に月・日 drilldown の回帰を追加。
+- 変更ファイル：
+  - `lib/date-navigation.ts`
+  - `app/api/date-guides/route.ts`
+  - `lib/date-guides.ts`
+  - `lib/types.ts`
+  - `lib/rag.ts`
+  - `app/api/ask/route.ts`
+  - `app/page.tsx`
+  - `app/globals.css`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run validate:sources` 成功。
+  - `npm run test:search` 成功。28件の退行テストが通過。
+  - `npm run test:openai-answer` 成功。6件のOpenAI応答ガードテストが通過。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `next dev` と Playwright で `明治31年` → `03月` → `26日` の順に選択し、質問欄反映、回答表示、履歴保存、先頭出典の対象日一致を確認。
+- 残課題：
+  - 年月別の導線は実装済み。次に進めるなら監査ログや保存系の実装。
+
 ### 2026-05-13
 
 - 作業内容：
