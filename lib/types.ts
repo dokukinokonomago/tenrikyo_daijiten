@@ -64,7 +64,19 @@ export type SourceGuide = {
   recommendedMode: AudienceMode;
 };
 
+export type DateGuide = {
+  id: string;
+  label: string;
+  description: string;
+  prompt: string;
+  sourceName: string;
+  locationTerm: string;
+  searchTerms: string[];
+  recommendedMode: AudienceMode;
+};
+
 export type AnswerQuestionOptions = {
   concernCategoryId?: string;
   sourceGuideId?: string;
+  dateGuideId?: string;
 };

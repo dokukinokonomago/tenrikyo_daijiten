@@ -402,6 +402,47 @@ button {
   gap: 10px;
 }
 
+.date-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.date-guide-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff, #fbf7fd);
+  color: var(--accent-strong);
+  font-weight: 700;
+  padding: 10px 14px;
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease,
+    background 0.18s ease;
+}
+
+.date-guide-button:hover {
+  border-color: #c7add8;
+  transform: translateY(-1px);
+}
+
+.date-guide-button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--focus), transparent 65%);
+  outline-offset: 2px;
+}
+
+.date-guide-button.active {
+  background: var(--accent-soft);
+  border-color: #c7add8;
+}
+
 .concern-card {
   width: 100%;
   min-height: 82px;
@@ -693,5 +734,9 @@ button {
 
   .concern-grid {
     grid-template-columns: 1fr;
+  }
+
+  .date-guide-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

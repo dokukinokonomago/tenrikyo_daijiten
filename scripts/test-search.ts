@@ -7,6 +7,7 @@ type SearchCase = {
   mode: AudienceMode;
   concernCategoryId?: string;
   sourceGuideId?: string;
+  dateGuideId?: string;
   expectedSource?: string;
   expectedLocationIncludes?: string;
   expectedStatus?: AnswerStatus;
@@ -133,6 +134,36 @@ const cases: SearchCase[] = [
     expectedMinCitations: 1
   },
   {
+    name: "明治20年導線で対象年のおさしづに絞れる",
+    question: "明治20年のおさしづから、時期に近い手がかりを探したいです",
+    mode: "church_staff",
+    dateGuideId: "osashizu-meiji-20",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ",
+    expectedLocationIncludes: "明治20年",
+    expectedMinCitations: 1
+  },
+  {
+    name: "明治31年導線で対象年のおさしづに絞れる",
+    question: "明治31年のおさしづから、時期に近い手がかりを探したいです",
+    mode: "church_staff",
+    dateGuideId: "osashizu-meiji-31",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ",
+    expectedLocationIncludes: "明治31年",
+    expectedMinCitations: 1
+  },
+  {
+    name: "明治40年導線で対象年のおさしづに絞れる",
+    question: "明治40年のおさしづから、時期に近い手がかりを探したいです",
+    mode: "church_staff",
+    dateGuideId: "osashizu-meiji-40",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ",
+    expectedLocationIncludes: "明治40年",
+    expectedMinCitations: 1
+  },
+  {
     name: "家庭カテゴリで資料検索できる",
     question: "家庭や家族の事情について、天理教の教えから手がかりを探したいです",
     mode: "believer",
@@ -206,6 +237,8 @@ async function main() {
     const response = await answerQuestion(testCase.question, testCase.mode, {
       concernCategoryId: testCase.concernCategoryId,
       sourceGuideId: testCase.sourceGuideId
+      ,
+      dateGuideId: testCase.dateGuideId
     });
     const firstCitation = response.citations[0];
 
@@ -246,6 +279,7 @@ async function main() {
             question: testCase.question,
             concernCategoryId: testCase.concernCategoryId,
             sourceGuideId: testCase.sourceGuideId,
+            dateGuideId: testCase.dateGuideId,
             status: response.status,
             safetyFlags: response.safetyFlags,
             citationCount: response.citations.length,

@@ -22,6 +22,7 @@ import {
   UsersRound
 } from "lucide-react";
 import { concernCategories, getConcernCategoryById } from "@/lib/concern-categories";
+import { dateGuides, getDateGuideById } from "@/lib/date-guides";
 import { getSourceGuideById, sourceGuides } from "@/lib/source-guides";
 import type { AskResponse, AudienceMode } from "@/lib/types";
 
@@ -33,6 +34,7 @@ type HistoryItem = {
   mode: AudienceMode;
   concernCategoryId?: string;
   sourceGuideId?: string;
+  dateGuideId?: string;
   response: AskResponse;
   createdAt: string;
 };
@@ -94,6 +96,7 @@ export default function Home() {
   const [question, setQuestion] = useState("");
   const [selectedConcernCategoryId, setSelectedConcernCategoryId] = useState<string>("");
   const [selectedSourceGuideId, setSelectedSourceGuideId] = useState<string>("");
+  const [selectedDateGuideId, setSelectedDateGuideId] = useState<string>("");
   const [answer, setAnswer] = useState<AskResponse | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -130,7 +133,8 @@ export default function Home() {
   async function submitQuestion(
     nextQuestion = question,
     nextConcernCategoryId = selectedConcernCategoryId,
-    nextSourceGuideId = selectedSourceGuideId
+    nextSourceGuideId = selectedSourceGuideId,
+    nextDateGuideId = selectedDateGuideId
   ) {
     const trimmed = nextQuestion.trim();
     if (!trimmed) {
@@ -154,7 +158,8 @@ export default function Home() {
           question: trimmed,
           mode,
           concernCategoryId: nextConcernCategoryId || undefined,
-          sourceGuideId: nextSourceGuideId || undefined
+          sourceGuideId: nextSourceGuideId || undefined,
+          dateGuideId: nextDateGuideId || undefined
         })
       });
 
@@ -171,6 +176,7 @@ export default function Home() {
         mode,
         concernCategoryId: nextConcernCategoryId || undefined,
         sourceGuideId: nextSourceGuideId || undefined,
+        dateGuideId: nextDateGuideId || undefined,
         response: data,
         createdAt: new Date().toISOString()
       };
@@ -189,6 +195,7 @@ export default function Home() {
     setQuestion(item.question);
     setSelectedConcernCategoryId(item.concernCategoryId ?? "");
     setSelectedSourceGuideId(item.sourceGuideId ?? "");
+    setSelectedDateGuideId(item.dateGuideId ?? "");
     setAnswer(item.response);
     setError("");
   }
@@ -201,8 +208,9 @@ export default function Home() {
 
     setSelectedConcernCategoryId(category.id);
     setSelectedSourceGuideId("");
+    setSelectedDateGuideId("");
     setQuestion(category.prompt);
-    void submitQuestion(category.prompt, category.id, "");
+    void submitQuestion(category.prompt, category.id, "", "");
   }
 
   function handleSourceGuideSelect(sourceGuideId: string) {
@@ -213,8 +221,22 @@ export default function Home() {
 
     setSelectedSourceGuideId(guide.id);
     setSelectedConcernCategoryId("");
+    setSelectedDateGuideId("");
     setQuestion(guide.prompt);
-    void submitQuestion(guide.prompt, "", guide.id);
+    void submitQuestion(guide.prompt, "", guide.id, "");
+  }
+
+  function handleDateGuideSelect(dateGuideId: string) {
+    const guide = getDateGuideById(dateGuideId);
+    if (!guide) {
+      return;
+    }
+
+    setSelectedDateGuideId(guide.id);
+    setSelectedConcernCategoryId("");
+    setSelectedSourceGuideId("");
+    setQuestion(guide.prompt);
+    void submitQuestion(guide.prompt, "", "", guide.id);
   }
 
   return (
@@ -298,6 +320,9 @@ export default function Home() {
                 if (selectedSourceGuideId) {
                   setSelectedSourceGuideId("");
                 }
+                if (selectedDateGuideId) {
+                  setSelectedDateGuideId("");
+                }
               }}
               placeholder="例: 人間関係で悩んでいます"
             />
@@ -325,8 +350,9 @@ export default function Home() {
                     onClick={() => {
                       setSelectedConcernCategoryId("");
                       setSelectedSourceGuideId("");
+                      setSelectedDateGuideId("");
                       setQuestion(example);
-                      void submitQuestion(example, "", "");
+                      void submitQuestion(example, "", "", "");
                     }}
                 >
                   {example}
@@ -359,6 +385,29 @@ export default function Home() {
                   </button>
                 );
               })}
+            </div>
+          </section>
+
+          <section className="concern-panel" aria-labelledby="date-guide-title">
+            <div className="panel-heading-row">
+              <div>
+                <p className="section-label">年月別で探す</p>
+                <h3 id="date-guide-title">おさしづを年ごとの入口からたどれます。</h3>
+              </div>
+              <span className="status-badge">年別</span>
+            </div>
+            <div className="date-guide-grid">
+              {dateGuides.map((guide) => (
+                <button
+                  key={guide.id}
+                  className={`date-guide-button ${selectedDateGuideId === guide.id ? "active" : ""}`}
+                  type="button"
+                  onClick={() => handleDateGuideSelect(guide.id)}
+                >
+                  <CalendarDays size={16} />
+                  <span>{guide.label}</span>
+                </button>
+              ))}
             </div>
           </section>
 

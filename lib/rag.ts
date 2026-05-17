@@ -1,5 +1,6 @@
 import { glossaryTerms, sourceChunks } from "./sample-data";
 import { getConcernCategoryById } from "./concern-categories";
+import { getDateGuideById } from "./date-guides";
 import { getSourceGuideById } from "./source-guides";
 import { generateOpenAIAnswer } from "./openai-answer";
 import type { AnswerQuestionOptions, AskResponse, AudienceMode, GlossaryTerm, SafetyFlag, SourceChunk } from "./types";
@@ -198,7 +199,8 @@ function retrieve(
   mode: AudienceMode,
   relatedTerms: GlossaryTerm[],
   extraTerms: string[] = [],
-  forcedSourceNames: string[] = []
+  forcedSourceNames: string[] = [],
+  requiredLocationTerms: string[] = []
 ) {
   const requestedSources = forcedSourceNames.length > 0 ? forcedSourceNames : detectRequestedSources(question);
   const expandedTerms = expandSearchTerms(question, relatedTerms, extraTerms);
@@ -206,6 +208,11 @@ function retrieve(
   return sourceChunks
     .filter((chunk) => chunk.audienceLevels.includes(mode))
     .filter((chunk) => requestedSources.length === 0 || requestedSources.includes(chunk.sourceName))
+    .filter(
+      (chunk) =>
+        requiredLocationTerms.length === 0 ||
+        requiredLocationTerms.some((term) => compact(chunk.locationLabel).includes(compact(term)))
+    )
     .map((chunk) => ({ chunk, score: scoreChunk(question, chunk, expandedTerms, locationTokens) }))
     .filter((item) => item.score >= 4)
     .sort((a, b) => b.score - a.score)
@@ -283,14 +290,26 @@ export async function answerQuestion(
   options: AnswerQuestionOptions = {}
 ): Promise<AskResponse> {
   const concernCategory = getConcernCategoryById(options.concernCategoryId);
+  const dateGuide = getDateGuideById(options.dateGuideId);
   const sourceGuide = getSourceGuideById(options.sourceGuideId);
   const safetyFlags = detectSafetyFlags(question, concernCategory?.riskTags ?? []);
   const { normalized, relatedTerms } = normalizeQuestion(question);
   const extraTerms = [
     ...(concernCategory?.searchTerms ?? []),
+    ...(dateGuide?.searchTerms ?? []),
     ...(sourceGuide?.searchTerms ?? [])
   ];
-  const results = retrieve(normalized, mode, relatedTerms, extraTerms, sourceGuide ? [sourceGuide.sourceName] : []);
+  const forcedSourceNames = Array.from(
+    new Set([...(sourceGuide ? [sourceGuide.sourceName] : []), ...(dateGuide ? [dateGuide.sourceName] : [])])
+  );
+  const results = retrieve(
+    normalized,
+    mode,
+    relatedTerms,
+    extraTerms,
+    forcedSourceNames,
+    dateGuide ? [dateGuide.locationTerm] : []
+  );
 
   if (safetyFlags.includes("self_harm")) {
     return {

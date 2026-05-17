@@ -84,6 +84,32 @@
 - 残課題：
   - 年月別で探す導線は未着手。
 
+### 2026-05-17 年月別で探す導線追加
+
+- 作業内容：
+  - `lib/date-guides.ts` を追加し、`明治20年` から `明治40年` までの年別導線を `id`、`label`、`prompt`、`sourceName`、`locationTerm`、`searchTerms`、`recommendedMode` で定義。
+  - `lib/types.ts`、`app/api/ask/route.ts`、`lib/rag.ts` に `dateGuideId` を追加し、年選択時は `おさしづ` かつ対象年の `locationLabel` を持つレコードへ絞るようにした。
+  - `app/page.tsx` と `app/globals.css` に「年月別で探す」パネルを追加し、年別チップ選択時の質問欄反映、API送信、履歴保持を実装。
+  - `scripts/test-search.ts` に `明治20年`、`明治31年`、`明治40年` の年別検索回帰を追加。
+- 変更ファイル：
+  - `lib/date-guides.ts`
+  - `lib/types.ts`
+  - `lib/rag.ts`
+  - `app/api/ask/route.ts`
+  - `app/page.tsx`
+  - `app/globals.css`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run validate:sources` 成功。
+  - `npm run test:search` 成功。26件の退行テストが通過。
+  - `npm run test:openai-answer` 成功。6件のOpenAI応答ガードテストが通過。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `next dev` と Playwright で年別チップ表示、`明治31年` 選択後の質問欄反映、回答表示、履歴保存を確認。
+- 残課題：
+  - 年の次に月・日までたどる導線は未着手。
+
 ### 2026-05-13
 
 - 作業内容：
