@@ -32,6 +32,10 @@
 
 ## Phase 5：事情別カテゴリ検索の精度改善
 
+単発オートメーション用プロンプト:
+
+- `docs/AUTOMATION_PROMPT_PHASE5_CONCERN_CATEGORIES.md`
+
 目的:
 
 - 公式アプリの「事情別一覧」の考え方を、天理教AI大辞典の検索導線へ安全に取り込む。
