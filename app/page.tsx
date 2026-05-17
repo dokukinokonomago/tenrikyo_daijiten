@@ -14,6 +14,7 @@ import {
   HomeIcon,
   HeartPulse,
   Loader2,
+  ScrollText,
   Search,
   ShieldCheck,
   Sparkles,
@@ -21,6 +22,7 @@ import {
   UsersRound
 } from "lucide-react";
 import { concernCategories, getConcernCategoryById } from "@/lib/concern-categories";
+import { getSourceGuideById, sourceGuides } from "@/lib/source-guides";
 import type { AskResponse, AudienceMode } from "@/lib/types";
 
 type SelectedMode = AudienceMode | "";
@@ -30,6 +32,7 @@ type HistoryItem = {
   question: string;
   mode: AudienceMode;
   concernCategoryId?: string;
+  sourceGuideId?: string;
   response: AskResponse;
   createdAt: string;
 };
@@ -45,6 +48,12 @@ const concernCategoryIcons: Record<string, typeof HomeIcon> = {
   nioigake: HandHeart,
   successor: Sprout,
   "disaster-world": Globe2
+};
+
+const sourceGuideIcons: Record<string, typeof FileText> = {
+  ofudesaki: ScrollText,
+  osashizu: FileText,
+  mikagurauta: Sparkles
 };
 
 function modeLabel(mode: AudienceMode) {
@@ -84,6 +93,7 @@ export default function Home() {
   const [mode, setMode] = useState<SelectedMode>("");
   const [question, setQuestion] = useState("");
   const [selectedConcernCategoryId, setSelectedConcernCategoryId] = useState<string>("");
+  const [selectedSourceGuideId, setSelectedSourceGuideId] = useState<string>("");
   const [answer, setAnswer] = useState<AskResponse | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -117,7 +127,11 @@ export default function Home() {
     [selectedConcernCategoryId]
   );
 
-  async function submitQuestion(nextQuestion = question, nextConcernCategoryId = selectedConcernCategoryId) {
+  async function submitQuestion(
+    nextQuestion = question,
+    nextConcernCategoryId = selectedConcernCategoryId,
+    nextSourceGuideId = selectedSourceGuideId
+  ) {
     const trimmed = nextQuestion.trim();
     if (!trimmed) {
       return;
@@ -139,7 +153,8 @@ export default function Home() {
         body: JSON.stringify({
           question: trimmed,
           mode,
-          concernCategoryId: nextConcernCategoryId || undefined
+          concernCategoryId: nextConcernCategoryId || undefined,
+          sourceGuideId: nextSourceGuideId || undefined
         })
       });
 
@@ -155,6 +170,7 @@ export default function Home() {
         question: trimmed,
         mode,
         concernCategoryId: nextConcernCategoryId || undefined,
+        sourceGuideId: nextSourceGuideId || undefined,
         response: data,
         createdAt: new Date().toISOString()
       };
@@ -172,6 +188,7 @@ export default function Home() {
     setMode(item.mode);
     setQuestion(item.question);
     setSelectedConcernCategoryId(item.concernCategoryId ?? "");
+    setSelectedSourceGuideId(item.sourceGuideId ?? "");
     setAnswer(item.response);
     setError("");
   }
@@ -183,8 +200,21 @@ export default function Home() {
     }
 
     setSelectedConcernCategoryId(category.id);
+    setSelectedSourceGuideId("");
     setQuestion(category.prompt);
-    void submitQuestion(category.prompt, category.id);
+    void submitQuestion(category.prompt, category.id, "");
+  }
+
+  function handleSourceGuideSelect(sourceGuideId: string) {
+    const guide = getSourceGuideById(sourceGuideId);
+    if (!guide) {
+      return;
+    }
+
+    setSelectedSourceGuideId(guide.id);
+    setSelectedConcernCategoryId("");
+    setQuestion(guide.prompt);
+    void submitQuestion(guide.prompt, "", guide.id);
   }
 
   return (
@@ -265,6 +295,9 @@ export default function Home() {
                 if (selectedConcernCategoryId) {
                   setSelectedConcernCategoryId("");
                 }
+                if (selectedSourceGuideId) {
+                  setSelectedSourceGuideId("");
+                }
               }}
               placeholder="例: 人間関係で悩んでいます"
             />
@@ -291,8 +324,9 @@ export default function Home() {
                     type="button"
                     onClick={() => {
                       setSelectedConcernCategoryId("");
+                      setSelectedSourceGuideId("");
                       setQuestion(example);
-                      void submitQuestion(example);
+                      void submitQuestion(example, "", "");
                     }}
                 >
                   {example}
@@ -300,6 +334,33 @@ export default function Home() {
               ))}
             </div>
           </form>
+
+          <section className="concern-panel" aria-labelledby="source-guide-title">
+            <div className="panel-heading-row">
+              <div>
+                <p className="section-label">資料から探す</p>
+                <h3 id="source-guide-title">原典ごとの入口から、近い資料を絞り込めます。</h3>
+              </div>
+              <span className="status-badge">資料別</span>
+            </div>
+            <div className="concern-grid">
+              {sourceGuides.map((guide) => {
+                const Icon = sourceGuideIcons[guide.id];
+                return (
+                  <button key={guide.id} className="concern-card" type="button" onClick={() => handleSourceGuideSelect(guide.id)}>
+                    <span className="concern-icon" aria-hidden="true">
+                      <Icon size={22} />
+                    </span>
+                    <span className="concern-copy">
+                      <strong>{guide.label}</strong>
+                      <span>{guide.description}</span>
+                    </span>
+                    <ChevronRight size={20} aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
           <section className="concern-panel" aria-labelledby="concern-title">
             <div className="panel-heading-row">

@@ -54,6 +54,17 @@ export type ConcernCategory = {
   recommendedMode: AudienceMode;
 };
 
+export type SourceGuide = {
+  id: string;
+  label: string;
+  description: string;
+  prompt: string;
+  sourceName: string;
+  searchTerms: string[];
+  recommendedMode: AudienceMode;
+};
+
 export type AnswerQuestionOptions = {
   concernCategoryId?: string;
+  sourceGuideId?: string;
 };

@@ -59,6 +59,31 @@
 - 残課題：
   - なし。
 
+### 2026-05-17 資料から探す導線追加
+
+- 作業内容：
+  - `lib/source-guides.ts` を追加し、`おふでさき`、`おさしづ`、`みかぐらうた` の3導線を `id`、`label`、`description`、`prompt`、`sourceName`、`searchTerms`、`recommendedMode` で定義。
+  - `lib/types.ts`、`app/api/ask/route.ts`、`lib/rag.ts` に `sourceGuideId` を追加し、資料導線選択時だけ対象資料へ明示的に絞り込むようにした。
+  - `app/page.tsx` に「資料から探す」パネルを追加し、カード選択時の質問欄反映、API送信、履歴保持を実装。
+  - `scripts/test-search.ts` に3資料導線の検索回帰を追加。
+- 変更ファイル：
+  - `lib/source-guides.ts`
+  - `lib/types.ts`
+  - `lib/rag.ts`
+  - `app/api/ask/route.ts`
+  - `app/page.tsx`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run validate:sources` 成功。
+  - `npm run test:search` 成功。23件の退行テストが通過。
+  - `npm run test:openai-answer` 成功。6件のOpenAI応答ガードテストが通過。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `next dev` と Playwright で「資料から探す」パネル表示、おさしづカード選択後の質問欄反映、回答表示、履歴保存を確認。
+- 残課題：
+  - 年月別で探す導線は未着手。
+
 ### 2026-05-13
 
 - 作業内容：

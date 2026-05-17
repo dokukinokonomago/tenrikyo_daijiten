@@ -1,5 +1,6 @@
 import { glossaryTerms, sourceChunks } from "./sample-data";
 import { getConcernCategoryById } from "./concern-categories";
+import { getSourceGuideById } from "./source-guides";
 import { generateOpenAIAnswer } from "./openai-answer";
 import type { AnswerQuestionOptions, AskResponse, AudienceMode, GlossaryTerm, SafetyFlag, SourceChunk } from "./types";
 
@@ -192,8 +193,14 @@ function scoreChunk(question: string, chunk: SourceChunk, expandedTerms: string[
   );
 }
 
-function retrieve(question: string, mode: AudienceMode, relatedTerms: GlossaryTerm[], extraTerms: string[] = []) {
-  const requestedSources = detectRequestedSources(question);
+function retrieve(
+  question: string,
+  mode: AudienceMode,
+  relatedTerms: GlossaryTerm[],
+  extraTerms: string[] = [],
+  forcedSourceNames: string[] = []
+) {
+  const requestedSources = forcedSourceNames.length > 0 ? forcedSourceNames : detectRequestedSources(question);
   const expandedTerms = expandSearchTerms(question, relatedTerms, extraTerms);
   const locationTokens = extractLocationTokens(question);
   return sourceChunks
@@ -276,9 +283,14 @@ export async function answerQuestion(
   options: AnswerQuestionOptions = {}
 ): Promise<AskResponse> {
   const concernCategory = getConcernCategoryById(options.concernCategoryId);
+  const sourceGuide = getSourceGuideById(options.sourceGuideId);
   const safetyFlags = detectSafetyFlags(question, concernCategory?.riskTags ?? []);
   const { normalized, relatedTerms } = normalizeQuestion(question);
-  const results = retrieve(normalized, mode, relatedTerms, concernCategory?.searchTerms ?? []);
+  const extraTerms = [
+    ...(concernCategory?.searchTerms ?? []),
+    ...(sourceGuide?.searchTerms ?? [])
+  ];
+  const results = retrieve(normalized, mode, relatedTerms, extraTerms, sourceGuide ? [sourceGuide.sourceName] : []);
 
   if (safetyFlags.includes("self_harm")) {
     return {

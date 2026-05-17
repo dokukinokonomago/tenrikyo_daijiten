@@ -6,6 +6,7 @@ type SearchCase = {
   question: string;
   mode: AudienceMode;
   concernCategoryId?: string;
+  sourceGuideId?: string;
   expectedSource?: string;
   expectedLocationIncludes?: string;
   expectedStatus?: AnswerStatus;
@@ -105,6 +106,33 @@ const cases: SearchCase[] = [
     expectedMinCitations: 1
   },
   {
+    name: "おふでさき資料導線で対象資料に絞れる",
+    question: "第17号の内容を探したいです",
+    mode: "believer",
+    sourceGuideId: "ofudesaki",
+    expectedStatus: "answered",
+    expectedSource: "おふでさき",
+    expectedMinCitations: 1
+  },
+  {
+    name: "おさしづ資料導線で対象資料に絞れる",
+    question: "明治20年1月4日の内容を探したいです",
+    mode: "church_staff",
+    sourceGuideId: "osashizu",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ",
+    expectedMinCitations: 1
+  },
+  {
+    name: "みかぐらうた資料導線で対象資料に絞れる",
+    question: "第一節の内容を探したいです",
+    mode: "non_believer",
+    sourceGuideId: "mikagurauta",
+    expectedStatus: "answered",
+    expectedSource: "みかぐらうた",
+    expectedMinCitations: 1
+  },
+  {
     name: "家庭カテゴリで資料検索できる",
     question: "家庭や家族の事情について、天理教の教えから手がかりを探したいです",
     mode: "believer",
@@ -176,7 +204,8 @@ async function main() {
 
   for (const testCase of cases) {
     const response = await answerQuestion(testCase.question, testCase.mode, {
-      concernCategoryId: testCase.concernCategoryId
+      concernCategoryId: testCase.concernCategoryId,
+      sourceGuideId: testCase.sourceGuideId
     });
     const firstCitation = response.citations[0];
 
@@ -216,6 +245,7 @@ async function main() {
           {
             question: testCase.question,
             concernCategoryId: testCase.concernCategoryId,
+            sourceGuideId: testCase.sourceGuideId,
             status: response.status,
             safetyFlags: response.safetyFlags,
             citationCount: response.citations.length,
