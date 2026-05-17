@@ -2,6 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { persistAnswerAuditLog, readAnswerAuditLogs } from "../lib/audit-log";
+import { buildAuditLogInsights } from "../lib/audit-log-insights";
 import { answerQuestionDetailed } from "../lib/rag";
 
 async function main() {
@@ -64,6 +65,18 @@ async function main() {
     }
 
     console.log("PASS: 監査ログ読み取りの並び順と絞り込みを確認できる");
+
+    const insights = buildAuditLogInsights(allLogs);
+    if (
+      insights.totalLogs !== 3 ||
+      insights.topInsufficientQuestions[0]?.normalizedQuestion !== insufficient.auditLog.normalizedQuestion ||
+      insights.topBlockedQuestions[0]?.normalizedQuestion !== blocked.auditLog.normalizedQuestion ||
+      insights.modeSummaries.find((entry) => entry.mode === "church_staff")?.total !== 1
+    ) {
+      throw new Error(`insights are invalid: ${JSON.stringify(insights, null, 2)}`);
+    }
+
+    console.log("PASS: 監査ログ集計から改善観点を組み立てられる");
   } finally {
     await rm(tempDirectory, { recursive: true, force: true });
   }

@@ -193,6 +193,32 @@
 - 残課題：
   - 管理画面への認証は未実装。現状はローカル運用前提。
 
+### 2026-05-17 監査ログ評価フローの追加
+
+- 作業内容：
+  - `lib/audit-log-insights.ts` を追加し、監査ログからモード別回答状態、根拠不足が多い質問、高リスク遮断の質問、生成方式の偏り、安全フラグ件数を集計できるようにした。
+  - `app/api/admin/audit-log-insights/route.ts` を追加し、改善観点の集計結果を API で取得できるようにした。
+  - `app/admin/audit-logs/page.tsx` と `app/globals.css` を更新し、管理画面に「どこから精度改善に着手すべきか」を見るための集計カードを追加した。
+  - `scripts/test-audit-log.ts` を拡張し、監査ログ集計が意図した改善観点を返すことを検証するようにした。
+- 変更ファイル：
+  - `lib/audit-log-insights.ts`
+  - `app/api/admin/audit-log-insights/route.ts`
+  - `app/admin/audit-logs/page.tsx`
+  - `app/globals.css`
+  - `scripts/test-audit-log.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:search` 成功。28件の検索回帰が通過。
+  - `npm run test:audit-log` 成功。監査ログ構築、読み出し、集計の回帰が通過。
+  - `npm run test:openai-answer` 成功。6件のOpenAI応答ガードテストが通過。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `curl 'http://127.0.0.1:3006/api/admin/audit-log-insights'` で集計 API 応答を確認。
+  - `curl 'http://127.0.0.1:3006/admin/audit-logs'` で管理画面 HTML に集計カード見出しと `集計 API を開く` リンクが含まれることを確認。
+- 残課題：
+  - 集計はローカル JSONL 前提。長期運用や複数端末運用では保存先と認証を再設計する。
+
 ### 2026-05-13
 
 - 作業内容：

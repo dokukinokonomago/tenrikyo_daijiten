@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getAnswerAuditLogPath, readAnswerAuditLogs } from "@/lib/audit-log";
+import { buildAuditLogInsights } from "@/lib/audit-log-insights";
 import type { AnswerAuditLog, AnswerStatus, AudienceMode, SafetyFlag } from "@/lib/types";
 
 type AuditLogPageProps = {
@@ -66,6 +67,10 @@ function formatFilters(log: AnswerAuditLog) {
   return parts.length > 0 ? parts.join(" / ") : "なし";
 }
 
+function formatStatusCount(log: { status: AnswerStatus | "error"; count: number }) {
+  return `${formatStatus(log.status)} ${log.count}`;
+}
+
 export default async function AuditLogsPage({ searchParams }: AuditLogPageProps) {
   const limit = normalizeLimit(searchParams?.limit);
   const status = isValidStatus(searchParams?.status) ? searchParams.status : undefined;
@@ -75,6 +80,7 @@ export default async function AuditLogsPage({ searchParams }: AuditLogPageProps)
     readAnswerAuditLogs({ limit, status, mode }),
     readAnswerAuditLogs()
   ]);
+  const insights = buildAuditLogInsights(allLogs);
 
   return (
     <main className="admin-page">
@@ -89,6 +95,9 @@ export default async function AuditLogsPage({ searchParams }: AuditLogPageProps)
             <span>保存先: {getAnswerAuditLogPath()}</span>
             <Link href="/api/admin/audit-logs" className="admin-link">
               JSON API を開く
+            </Link>
+            <Link href="/api/admin/audit-log-insights" className="admin-link">
+              集計 API を開く
             </Link>
           </div>
         </section>
@@ -156,6 +165,70 @@ export default async function AuditLogsPage({ searchParams }: AuditLogPageProps)
             </label>
             <button type="submit">絞り込む</button>
           </form>
+        </section>
+
+        <section className="admin-insight-grid">
+          <article className="admin-insight-card">
+            <h2>モード別の回答状態</h2>
+            <p>どの対象モードで根拠不足や遮断が偏っているかを先に見ます。</p>
+            <ul className="admin-inline-list">
+              {insights.modeSummaries.map((summary) => (
+                <li key={summary.mode}>
+                  {formatMode(summary.mode)}: {summary.total}件 / {summary.statuses.map(formatStatusCount).join(" / ")}
+                </li>
+              ))}
+            </ul>
+          </article>
+
+          <article className="admin-insight-card">
+            <h2>根拠不足が多い質問</h2>
+            <p>検索漏れや補助語不足を見つける入口です。</p>
+            {insights.topInsufficientQuestions.length === 0 ? (
+              <p className="admin-empty-copy">まだ根拠不足ログはありません。</p>
+            ) : (
+              <ul className="admin-inline-list">
+                {insights.topInsufficientQuestions.map((entry) => (
+                  <li key={entry.normalizedQuestion}>
+                    {entry.normalizedQuestion} ({entry.count}件)
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+
+          <article className="admin-insight-card">
+            <h2>高リスク遮断の確認</h2>
+            <p>安全フラグと質問傾向を見て、遮断動作が適切かを確認します。</p>
+            {insights.topBlockedQuestions.length === 0 ? (
+              <p className="admin-empty-copy">まだ高リスク遮断ログはありません。</p>
+            ) : (
+              <ul className="admin-inline-list">
+                {insights.topBlockedQuestions.map((entry) => (
+                  <li key={entry.normalizedQuestion}>
+                    {entry.normalizedQuestion} ({entry.count}件)
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="admin-secondary-copy">
+              フラグ件数:{" "}
+              {insights.flagSummaries.length === 0
+                ? "なし"
+                : insights.flagSummaries.map((entry) => `${entry.flag} ${entry.count}`).join(" / ")}
+            </p>
+          </article>
+
+          <article className="admin-insight-card">
+            <h2>生成方式の偏り</h2>
+            <p>回答生成がどこまでテンプレート頼りかを確認できます。</p>
+            <ul className="admin-inline-list">
+              {insights.generationSummaries.map((entry) => (
+                <li key={entry.generationType}>
+                  {entry.generationType} ({entry.count}件)
+                </li>
+              ))}
+            </ul>
+          </article>
         </section>
 
         <section className="admin-log-list">
