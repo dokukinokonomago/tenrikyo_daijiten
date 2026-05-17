@@ -1,3 +1,7 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { persistAnswerAuditLog, readAnswerAuditLogs } from "../lib/audit-log";
 import { answerQuestionDetailed } from "../lib/rag";
 
 async function main() {
@@ -35,6 +39,34 @@ async function main() {
     throw new Error(`blocked audit log is invalid: ${JSON.stringify(blocked.auditLog, null, 2)}`);
   }
   console.log("PASS: 高リスク遮断ケースで監査ログを組み立てられる");
+
+  const tempDirectory = await mkdtemp(path.join(os.tmpdir(), "tenrikyo-audit-log-"));
+  const tempLogPath = path.join(tempDirectory, "answer-audit-logs.jsonl");
+
+  try {
+    await persistAnswerAuditLog(answered.auditLog, tempLogPath);
+    await persistAnswerAuditLog(insufficient.auditLog, tempLogPath);
+    await persistAnswerAuditLog(blocked.auditLog, tempLogPath);
+
+    const allLogs = await readAnswerAuditLogs({ filePath: tempLogPath });
+    if (allLogs.length !== 3 || allLogs[0].answerStatus !== "blocked_high_risk") {
+      throw new Error(`reader order is invalid: ${JSON.stringify(allLogs, null, 2)}`);
+    }
+
+    const answeredLogs = await readAnswerAuditLogs({ filePath: tempLogPath, status: "answered" });
+    if (answeredLogs.length !== 1 || answeredLogs[0].answerStatus !== "answered") {
+      throw new Error(`reader status filter is invalid: ${JSON.stringify(answeredLogs, null, 2)}`);
+    }
+
+    const believerLogs = await readAnswerAuditLogs({ filePath: tempLogPath, mode: "believer" });
+    if (believerLogs.length !== 1 || believerLogs[0].mode !== "believer") {
+      throw new Error(`reader mode filter is invalid: ${JSON.stringify(believerLogs, null, 2)}`);
+    }
+
+    console.log("PASS: 監査ログ読み取りの並び順と絞り込みを確認できる");
+  } finally {
+    await rm(tempDirectory, { recursive: true, force: true });
+  }
 }
 
 void main();

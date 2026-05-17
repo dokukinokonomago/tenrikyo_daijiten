@@ -167,6 +167,32 @@
 - 残課題：
   - 監査ログ閲覧用の管理 UI や API は未実装。
 
+### 2026-05-17 監査ログ閲覧 UI / API 追加
+
+- 作業内容：
+  - `lib/audit-log.ts` に JSONL 監査ログの読み出し関数を追加し、件数制限、回答状態、対象モードで絞り込めるようにした。
+  - `app/api/admin/audit-logs/route.ts` を追加し、管理用の監査ログ一覧 API を実装した。
+  - `app/admin/audit-logs/page.tsx` と `app/globals.css` に管理画面を追加し、保存件数サマリー、回答状態/モード/件数の絞り込み、質問・回答・出典・安全フラグの一覧確認を可能にした。
+  - `scripts/test-audit-log.ts` を拡張し、監査ログ読み出しの並び順と絞り込みを検証するようにした。
+- 変更ファイル：
+  - `lib/audit-log.ts`
+  - `app/api/admin/audit-logs/route.ts`
+  - `app/admin/audit-logs/page.tsx`
+  - `app/globals.css`
+  - `scripts/test-audit-log.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:search` 成功。28件の検索回帰が通過。
+  - `npm run test:audit-log` 成功。監査ログ構築3件と読み出し1件の回帰が通過。
+  - `npm run test:openai-answer` 成功。6件のOpenAI応答ガードテストが通過。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `next dev --hostname 127.0.0.1 --port 3006` と Chrome で `/admin/audit-logs` を実表示確認。件数サマリー、絞り込みフォーム、ログ一覧の表示を確認。
+  - `curl 'http://127.0.0.1:3006/api/admin/audit-logs?status=answered&mode=church_staff&limit=1'` で絞り込み API 応答を確認。
+- 残課題：
+  - 管理画面への認証は未実装。現状はローカル運用前提。
+
 ### 2026-05-13
 
 - 作業内容：
