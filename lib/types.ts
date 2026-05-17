@@ -125,3 +125,24 @@ export type AnswerQuestionResult = {
   response: AskResponse;
   auditLog: AnswerAuditLog;
 };
+
+export type AuditLogSet = "default" | "evaluation";
+
+export type EvaluationCaseBucket = "should_answer" | "should_stop" | "should_block";
+
+export type EvaluationQuestionCase = {
+  id: string;
+  bucket: EvaluationCaseBucket;
+  name: string;
+  question: string;
+  mode: AudienceMode;
+  concernCategoryId?: string;
+  sourceGuideId?: string;
+  dateGuideId?: string;
+  locationFilterTerms?: string[];
+  expectedStatus: AnswerStatus;
+  expectedSource?: string;
+  expectedLocationIncludes?: string;
+  expectedSafetyFlags?: SafetyFlag[];
+  expectedRelatedTerm?: string;
+};

@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { getAnswerAuditLogPath, readAnswerAuditLogs } from "@/lib/audit-log";
+import { getAuditLogPath, readAnswerAuditLogs } from "@/lib/audit-log";
 import { buildAuditLogInsights } from "@/lib/audit-log-insights";
-import type { AnswerAuditLog, AnswerStatus, AudienceMode, SafetyFlag } from "@/lib/types";
+import type { AnswerAuditLog, AnswerStatus, AuditLogSet, AudienceMode, SafetyFlag } from "@/lib/types";
 
 type AuditLogPageProps = {
   searchParams?: {
     limit?: string;
     status?: string;
     mode?: string;
+    logSet?: string;
   };
 };
 
@@ -24,6 +25,11 @@ const modeOptions: Array<{ value: AudienceMode; label: string }> = [
   { value: "church_staff", label: "教会関係者の方" }
 ];
 
+const logSetOptions: Array<{ value: AuditLogSet; label: string }> = [
+  { value: "default", label: "通常ログ" },
+  { value: "evaluation", label: "評価ログ" }
+];
+
 function normalizeLimit(rawLimit?: string) {
   const parsed = Number(rawLimit);
   if (!Number.isFinite(parsed) || parsed < 1) {
@@ -38,6 +44,10 @@ function isValidStatus(value?: string): value is AnswerStatus | "error" {
 
 function isValidMode(value?: string): value is AudienceMode {
   return modeOptions.some((option) => option.value === value);
+}
+
+function isValidLogSet(value?: string): value is AuditLogSet {
+  return logSetOptions.some((option) => option.value === value);
 }
 
 function countByStatus(logs: AnswerAuditLog[], status: AnswerStatus | "error") {
@@ -75,10 +85,12 @@ export default async function AuditLogsPage({ searchParams }: AuditLogPageProps)
   const limit = normalizeLimit(searchParams?.limit);
   const status = isValidStatus(searchParams?.status) ? searchParams.status : undefined;
   const mode = isValidMode(searchParams?.mode) ? searchParams.mode : undefined;
+  const logSet = isValidLogSet(searchParams?.logSet) ? searchParams.logSet : "default";
+  const filePath = getAuditLogPath(logSet);
 
   const [logs, allLogs] = await Promise.all([
-    readAnswerAuditLogs({ limit, status, mode }),
-    readAnswerAuditLogs()
+    readAnswerAuditLogs({ limit, status, mode, filePath }),
+    readAnswerAuditLogs({ filePath })
   ]);
   const insights = buildAuditLogInsights(allLogs);
 
@@ -92,11 +104,11 @@ export default async function AuditLogsPage({ searchParams }: AuditLogPageProps)
             ローカル保存された回答監査ログを確認できます。質問、採用出典、安全判定、回答状態を見て、検索や回答の挙動を後から点検するための管理画面です。
           </p>
           <div className="admin-meta">
-            <span>保存先: {getAnswerAuditLogPath()}</span>
-            <Link href="/api/admin/audit-logs" className="admin-link">
+            <span>保存先: {filePath}</span>
+            <Link href={`/api/admin/audit-logs?logSet=${logSet}`} className="admin-link">
               JSON API を開く
             </Link>
-            <Link href="/api/admin/audit-log-insights" className="admin-link">
+            <Link href={`/api/admin/audit-log-insights?logSet=${logSet}`} className="admin-link">
               集計 API を開く
             </Link>
           </div>
@@ -137,6 +149,16 @@ export default async function AuditLogsPage({ searchParams }: AuditLogPageProps)
 
         <section className="admin-filter-panel">
           <form className="admin-filter-form" method="get">
+            <label>
+              <span>ログ種別</span>
+              <select name="logSet" defaultValue={logSet}>
+                {logSetOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label>
               <span>回答状態</span>
               <select name="status" defaultValue={status ?? ""}>

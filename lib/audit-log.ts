@@ -1,9 +1,10 @@
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { AnswerAuditLog, AnswerStatus, AudienceMode } from "./types";
+import type { AnswerAuditLog, AnswerStatus, AuditLogSet, AudienceMode } from "./types";
 
 const auditLogDirectory = path.join(process.cwd(), "data", "runtime");
 const auditLogPath = path.join(auditLogDirectory, "answer-audit-logs.jsonl");
+const evaluationAuditLogPath = path.join(auditLogDirectory, "evaluation-audit-logs.jsonl");
 
 type ReadAnswerAuditLogsOptions = {
   limit?: number;
@@ -59,4 +60,12 @@ export async function readAnswerAuditLogs({
 
 export function getAnswerAuditLogPath() {
   return auditLogPath;
+}
+
+export function getEvaluationAuditLogPath() {
+  return evaluationAuditLogPath;
+}
+
+export function getAuditLogPath(logSet: AuditLogSet = "default") {
+  return logSet === "evaluation" ? evaluationAuditLogPath : auditLogPath;
 }

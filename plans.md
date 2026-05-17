@@ -219,6 +219,39 @@
 - 残課題：
   - 集計はローカル JSONL 前提。長期運用や複数端末運用では保存先と認証を再設計する。
 
+### 2026-05-18 評価質問セット運用の追加
+
+- 作業内容：
+  - `lib/evaluation-question-set.ts` に、回答できるべき質問、根拠不足で止まるべき質問、高リスク遮断すべき質問の評価セットを追加した。
+  - `lib/evaluation-runner.ts` と `scripts/run-evaluation-set.ts` を追加し、評価質問セットを一括実行して `data/runtime/evaluation-audit-logs.jsonl` に保存できるようにした。
+  - `scripts/test-evaluation-set.ts` を追加し、評価セット全件の期待状態と改善用集計を一括確認できるようにした。
+  - `lib/audit-log.ts`、管理 API、管理画面を更新し、通常ログと評価ログを `logSet` で切り替えて見られるようにした。
+- 変更ファイル：
+  - `lib/types.ts`
+  - `lib/evaluation-question-set.ts`
+  - `lib/evaluation-runner.ts`
+  - `lib/audit-log.ts`
+  - `app/api/admin/audit-logs/route.ts`
+  - `app/api/admin/audit-log-insights/route.ts`
+  - `app/admin/audit-logs/page.tsx`
+  - `scripts/run-evaluation-set.ts`
+  - `scripts/test-evaluation-set.ts`
+  - `package.json`
+  - `plans.md`
+- 確認結果：
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:search` 成功。28件の検索回帰が通過。
+  - `npm run test:audit-log` 成功。監査ログ構築、読み出し、集計の回帰が通過。
+  - `npm run test:evaluation-set` 成功。評価質問セットの期待状態と集計が通過。
+  - `npm run test:openai-answer` 成功。6件のOpenAI応答ガードテストが通過。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `npm run run:evaluation` 成功。12件の評価質問を `data/runtime/evaluation-audit-logs.jsonl` へ保存し、`answered=5`、`insufficient_sources=4`、`blocked_high_risk=3` を確認。
+  - `curl 'http://127.0.0.1:3006/api/admin/audit-logs?logSet=evaluation&limit=2'` と `curl 'http://127.0.0.1:3006/api/admin/audit-log-insights?logSet=evaluation'` で評価ログ切り替え API 応答を確認。
+  - `curl 'http://127.0.0.1:3006/admin/audit-logs?logSet=evaluation'` で管理画面 HTML に評価ログ保存先、`logSet=evaluation` リンク、集計カードが含まれることを確認。
+- 残課題：
+  - 評価質問セットは初期版。監査ログを見ながら追加・差し替えが必要。
+
 ### 2026-05-13
 
 - 作業内容：
