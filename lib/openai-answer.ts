@@ -6,6 +6,11 @@ type ModelAnswer = {
   citationChunkIds: string[];
 };
 
+export type OpenAIGenerationResult = {
+  answer: string;
+  modelName: string;
+};
+
 const forbiddenAnswerPatterns = [/おやさまなら/, /必ず.{0,12}治/, /必ず.{0,12}救/, /奇跡.{0,12}起/];
 
 function isOpenAIEnabled() {
@@ -99,7 +104,7 @@ export async function generateOpenAIAnswer(
   question: string,
   chunks: SourceChunk[],
   safetyFlags: string[]
-) {
+): Promise<OpenAIGenerationResult | null> {
   if (!isOpenAIEnabled()) {
     return null;
   }
@@ -121,5 +126,13 @@ export async function generateOpenAIAnswer(
     completion.choices[0]?.message.content ?? null,
     chunks.map((chunk) => chunk.id)
   );
-  return parsed?.answer ?? null;
+
+  if (!parsed?.answer) {
+    return null;
+  }
+
+  return {
+    answer: parsed.answer,
+    modelName: process.env.OPENAI_ANSWER_MODEL as string
+  };
 }

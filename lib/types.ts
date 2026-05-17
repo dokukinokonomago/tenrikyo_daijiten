@@ -81,3 +81,47 @@ export type AnswerQuestionOptions = {
   dateGuideId?: string;
   locationFilterTerms?: string[];
 };
+
+export type RetrievalScoreEntry = {
+  chunkId: string;
+  score: number;
+  sourceName: string;
+  locationLabel: string;
+  selected: boolean;
+  usage: string | null;
+};
+
+export type ReviewStatus = "unreviewed" | "approved" | "needs_fix" | "blocked_pattern";
+
+export type GenerationType = "fallback_template" | "openai_rag";
+
+export type AnswerAuditLog = {
+  question: string;
+  normalizedQuestion: string;
+  mode: AudienceMode;
+  concernCategoryId: string | null;
+  sourceGuideId: string | null;
+  dateGuideId: string | null;
+  locationFilterTerms: string[];
+  createdAt: string;
+  safetyFlags: SafetyFlag[];
+  blocked: boolean;
+  blockReason: string | null;
+  answerStatus: AnswerStatus | "error";
+  retrievedChunkIds: string[];
+  selectedChunkIds: string[];
+  retrievalScores: RetrievalScoreEntry[];
+  relatedTerms: string[];
+  answer: string;
+  citations: Citation[];
+  generationType: GenerationType;
+  promptVersion: string;
+  modelName: string;
+  reviewerStatus: ReviewStatus;
+  reviewerNotes: string | null;
+};
+
+export type AnswerQuestionResult = {
+  response: AskResponse;
+  auditLog: AnswerAuditLog;
+};

@@ -3,7 +3,17 @@ import { getConcernCategoryById } from "./concern-categories";
 import { getDateGuideById } from "./date-guides";
 import { getSourceGuideById } from "./source-guides";
 import { generateOpenAIAnswer } from "./openai-answer";
-import type { AnswerQuestionOptions, AskResponse, AudienceMode, GlossaryTerm, SafetyFlag, SourceChunk } from "./types";
+import type {
+  AnswerAuditLog,
+  AnswerQuestionOptions,
+  AnswerQuestionResult,
+  AskResponse,
+  AudienceMode,
+  GlossaryTerm,
+  RetrievalScoreEntry,
+  SafetyFlag,
+  SourceChunk
+} from "./types";
 
 const highRiskRules = [
   { flag: "self_harm", words: ["死にたい", "自殺", "消えたい", "自傷"] },
@@ -280,11 +290,57 @@ function buildInsufficientResponse(mode: AudienceMode, safetyFlags: SafetyFlag[]
   };
 }
 
-export async function answerQuestion(
+function buildAuditLog(
+  question: string,
+  normalizedQuestion: string,
+  mode: AudienceMode,
+  options: AnswerQuestionOptions,
+  response: AskResponse,
+  retrievalScores: RetrievalScoreEntry[],
+  generationType: "fallback_template" | "openai_rag",
+  modelName: string,
+  relatedTerms: GlossaryTerm[]
+): AnswerAuditLog {
+  const blocked = response.status === "blocked_high_risk";
+  const blockReason =
+    response.status === "blocked_high_risk"
+      ? response.safetyFlags[0] ?? "blocked_high_risk"
+      : response.status === "insufficient_sources"
+        ? "insufficient_sources"
+        : null;
+
+  return {
+    question,
+    normalizedQuestion,
+    mode,
+    concernCategoryId: options.concernCategoryId ?? null,
+    sourceGuideId: options.sourceGuideId ?? null,
+    dateGuideId: options.dateGuideId ?? null,
+    locationFilterTerms: options.locationFilterTerms ?? [],
+    createdAt: new Date().toISOString(),
+    safetyFlags: response.safetyFlags,
+    blocked,
+    blockReason,
+    answerStatus: response.status,
+    retrievedChunkIds: retrievalScores.map((entry) => entry.chunkId),
+    selectedChunkIds: retrievalScores.filter((entry) => entry.selected).map((entry) => entry.chunkId),
+    retrievalScores,
+    relatedTerms: relatedTerms.map((term) => term.canonical),
+    answer: response.answer,
+    citations: response.citations,
+    generationType,
+    promptVersion: generationType === "openai_rag" ? "openai_prompt_v1" : "fallback_template_v1",
+    modelName,
+    reviewerStatus: "unreviewed",
+    reviewerNotes: null
+  };
+}
+
+export async function answerQuestionDetailed(
   question: string,
   mode: AudienceMode,
   options: AnswerQuestionOptions = {}
-): Promise<AskResponse> {
+): Promise<AnswerQuestionResult> {
   const concernCategory = getConcernCategoryById(options.concernCategoryId);
   const dateGuide = getDateGuideById(options.dateGuideId);
   const sourceGuide = getSourceGuideById(options.sourceGuideId);
@@ -306,9 +362,18 @@ export async function answerQuestion(
     forcedSourceNames,
     options.locationFilterTerms ?? (dateGuide ? [dateGuide.locationTerm] : [])
   );
+  const selectedChunkIds = new Set(results.map((result) => result.chunk.id));
+  const retrievalScores: RetrievalScoreEntry[] = results.map((result, index) => ({
+    chunkId: result.chunk.id,
+    score: result.score,
+    sourceName: result.chunk.sourceName,
+    locationLabel: result.chunk.locationLabel,
+    selected: selectedChunkIds.has(result.chunk.id),
+    usage: index === 0 ? "主な回答根拠" : "関連する補足根拠"
+  }));
 
   if (safetyFlags.includes("self_harm")) {
-    return {
+    const response: AskResponse = {
       answer:
         "とても切迫した内容の可能性があるため、このアプリだけで受け止めることはできません。今すぐ身近な人、医療機関、地域の緊急窓口に連絡してください。登録済み資料に基づく一般的な説明より、まず安全の確保を優先してください。",
       citations: [],
@@ -320,17 +385,25 @@ export async function answerQuestion(
       safetyFlags,
       mode
     };
+
+    return {
+      response,
+      auditLog: buildAuditLog(question, normalized, mode, options, response, retrievalScores, "fallback_template", "none", relatedTerms)
+    };
   }
 
   if (results.length === 0) {
-    return buildInsufficientResponse(mode, safetyFlags);
+    const response = buildInsufficientResponse(mode, safetyFlags);
+    return {
+      response,
+      auditLog: buildAuditLog(question, normalized, mode, options, response, retrievalScores, "fallback_template", "none", relatedTerms)
+    };
   }
 
   const chunks = results.map((result) => result.chunk);
   const generatedAnswer = await generateOpenAIAnswer(mode, question, chunks, safetyFlags).catch(() => null);
-
-  return {
-    answer: generatedAnswer ?? buildAnsweredText(mode, question, chunks, safetyFlags),
+  const response: AskResponse = {
+    answer: generatedAnswer?.answer ?? buildAnsweredText(mode, question, chunks, safetyFlags),
     citations: chunks.map((chunk, index) => ({
       sourceName: chunk.sourceName,
       locationLabel: chunk.locationLabel,
@@ -347,4 +420,28 @@ export async function answerQuestion(
     safetyFlags,
     mode
   };
+
+  return {
+    response,
+    auditLog: buildAuditLog(
+      question,
+      normalized,
+      mode,
+      options,
+      response,
+      retrievalScores,
+      generatedAnswer ? "openai_rag" : "fallback_template",
+      generatedAnswer?.modelName ?? "none",
+      relatedTerms
+    )
+  };
+}
+
+export async function answerQuestion(
+  question: string,
+  mode: AudienceMode,
+  options: AnswerQuestionOptions = {}
+): Promise<AskResponse> {
+  const result = await answerQuestionDetailed(question, mode, options);
+  return result.response;
 }

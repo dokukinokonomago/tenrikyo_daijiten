@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { answerQuestion } from "@/lib/rag";
+import { persistAnswerAuditLog } from "@/lib/audit-log";
+import { answerQuestionDetailed } from "@/lib/rag";
 
 const requestSchema = z.object({
   question: z.string().min(1).max(1000),
@@ -29,11 +30,15 @@ export async function POST(request: Request) {
     );
   }
 
-  const response = await answerQuestion(parsed.data.question, parsed.data.mode, {
+  const result = await answerQuestionDetailed(parsed.data.question, parsed.data.mode, {
     concernCategoryId: parsed.data.concernCategoryId,
     sourceGuideId: parsed.data.sourceGuideId,
     dateGuideId: parsed.data.dateGuideId,
     locationFilterTerms: parsed.data.locationFilterTerms
   });
-  return NextResponse.json(response);
+  void persistAnswerAuditLog(result.auditLog).catch((error) => {
+    console.error("Failed to persist answer audit log", error);
+  });
+
+  return NextResponse.json(result.response);
 }

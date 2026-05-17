@@ -138,6 +138,35 @@
 - 残課題：
   - 年月別の導線は実装済み。次に進めるなら監査ログや保存系の実装。
 
+### 2026-05-17 監査ログと保存系の追加
+
+- 作業内容：
+  - `answerQuestionDetailed` を追加し、通常の回答に加えて `normalizedQuestion`、検索候補、採用チャンク、検索スコア、安全判定、生成方式を含む監査ログを組み立てるようにした。
+  - `lib/audit-log.ts` を追加し、監査ログを `data/runtime/answer-audit-logs.jsonl` へ追記保存するようにした。
+  - `/api/ask` で回答返却後に監査ログ保存を非同期実行するようにした。
+  - `scripts/test-audit-log.ts` を追加し、回答あり、根拠不足、高リスク遮断の3ケースで監査ログ構造を検証するようにした。
+  - `data/runtime/` を `.gitignore` へ追加し、監査ログ実データは Git 管理外にした。
+- 変更ファイル：
+  - `.gitignore`
+  - `lib/types.ts`
+  - `lib/openai-answer.ts`
+  - `lib/rag.ts`
+  - `lib/audit-log.ts`
+  - `app/api/ask/route.ts`
+  - `scripts/test-audit-log.ts`
+  - `package.json`
+  - `plans.md`
+- 確認結果：
+  - `npm run validate:sources` 成功。
+  - `npm run test:search` 成功。28件の退行テストが通過。
+  - `npm run test:audit-log` 成功。3件の監査ログ回帰が通過。
+  - `npm run test:openai-answer` 成功。6件のOpenAI応答ガードテストが通過。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `POST /api/ask` 実行後、`data/runtime/answer-audit-logs.jsonl` に検索候補、採用出典、検索スコア、回答状態、生成方式を含む1行が保存されることを確認。
+- 残課題：
+  - 監査ログ閲覧用の管理 UI や API は未実装。
+
 ### 2026-05-13
 
 - 作業内容：
