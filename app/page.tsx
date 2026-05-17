@@ -20,6 +20,7 @@ import {
   Sprout,
   UsersRound
 } from "lucide-react";
+import { concernCategories, getConcernCategoryById } from "@/lib/concern-categories";
 import type { AskResponse, AudienceMode } from "@/lib/types";
 
 type SelectedMode = AudienceMode | "";
@@ -28,62 +29,23 @@ type HistoryItem = {
   id: string;
   question: string;
   mode: AudienceMode;
+  concernCategoryId?: string;
   response: AskResponse;
   createdAt: string;
 };
 
 const examples = ["人間関係で悩んでいます", "にをいがけとは何ですか", "おぢばとは何ですか", "病気になって不安です"];
 
-const concernCategories = [
-  {
-    label: "家庭",
-    description: "家族・親子・暮らしの中の悩み",
-    question: "家庭や家族の事情について、天理教の教えから手がかりを探したいです",
-    icon: HomeIcon
-  },
-  {
-    label: "夫婦・親子",
-    description: "夫婦関係、親子関係、子育て",
-    question: "夫婦や親子の関係について、天理教の教えから手がかりを探したいです",
-    icon: UsersRound
-  },
-  {
-    label: "身上",
-    description: "病気や体調不安に関する受け止め",
-    question: "身上や体調の不安について、天理教の教えから手がかりを探したいです",
-    icon: HeartPulse
-  },
-  {
-    label: "教会事情",
-    description: "教会運営や教会生活の確認",
-    question: "教会事情や教会生活について、関連する教えを探したいです",
-    icon: Church
-  },
-  {
-    label: "祭儀",
-    description: "月次祭、年祭、祭儀の準備",
-    question: "祭儀や教会行事の準備について、関連する教えを探したいです",
-    icon: CalendarDays
-  },
-  {
-    label: "にをいがけ",
-    description: "声かけ、たすけ、布教の心構え",
-    question: "にをいがけやたすけについて、天理教の教えから手がかりを探したいです",
-    icon: HandHeart
-  },
-  {
-    label: "後継者",
-    description: "継承、育成、次世代への伝え方",
-    question: "後継者や次世代への伝え方について、関連する教えを探したいです",
-    icon: Sprout
-  },
-  {
-    label: "災害・世界の事情",
-    description: "災害、戦争、社会不安の受け止め",
-    question: "災害や世界の事情について、天理教の教えから手がかりを探したいです",
-    icon: Globe2
-  }
-];
+const concernCategoryIcons: Record<string, typeof HomeIcon> = {
+  family: HomeIcon,
+  "couple-parent-child": UsersRound,
+  "physical-condition": HeartPulse,
+  "church-matters": Church,
+  "services-rituals": CalendarDays,
+  nioigake: HandHeart,
+  successor: Sprout,
+  "disaster-world": Globe2
+};
 
 function modeLabel(mode: AudienceMode) {
   if (mode === "believer") {
@@ -121,6 +83,7 @@ function UmebachiMark() {
 export default function Home() {
   const [mode, setMode] = useState<SelectedMode>("");
   const [question, setQuestion] = useState("");
+  const [selectedConcernCategoryId, setSelectedConcernCategoryId] = useState<string>("");
   const [answer, setAnswer] = useState<AskResponse | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -149,7 +112,12 @@ export default function Home() {
     return "専門用語を日常語へ寄せ、勧誘感のない入口として説明します。";
   }, [mode]);
 
-  async function submitQuestion(nextQuestion = question) {
+  const selectedConcernCategory = useMemo(
+    () => getConcernCategoryById(selectedConcernCategoryId) ?? null,
+    [selectedConcernCategoryId]
+  );
+
+  async function submitQuestion(nextQuestion = question, nextConcernCategoryId = selectedConcernCategoryId) {
     const trimmed = nextQuestion.trim();
     if (!trimmed) {
       return;
@@ -168,7 +136,11 @@ export default function Home() {
       const response = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: trimmed, mode })
+        body: JSON.stringify({
+          question: trimmed,
+          mode,
+          concernCategoryId: nextConcernCategoryId || undefined
+        })
       });
 
       if (!response.ok) {
@@ -182,6 +154,7 @@ export default function Home() {
         id: crypto.randomUUID(),
         question: trimmed,
         mode,
+        concernCategoryId: nextConcernCategoryId || undefined,
         response: data,
         createdAt: new Date().toISOString()
       };
@@ -198,12 +171,20 @@ export default function Home() {
   function handleHistorySelect(item: HistoryItem) {
     setMode(item.mode);
     setQuestion(item.question);
+    setSelectedConcernCategoryId(item.concernCategoryId ?? "");
     setAnswer(item.response);
+    setError("");
   }
 
-  function handleConcernSelect(nextQuestion: string) {
-    setQuestion(nextQuestion);
-    void submitQuestion(nextQuestion);
+  function handleConcernSelect(concernCategoryId: string) {
+    const category = getConcernCategoryById(concernCategoryId);
+    if (!category) {
+      return;
+    }
+
+    setSelectedConcernCategoryId(category.id);
+    setQuestion(category.prompt);
+    void submitQuestion(category.prompt, category.id);
   }
 
   return (
@@ -279,9 +260,19 @@ export default function Home() {
             <textarea
               id="question"
               value={question}
-              onChange={(event) => setQuestion(event.target.value)}
+              onChange={(event) => {
+                setQuestion(event.target.value);
+                if (selectedConcernCategoryId) {
+                  setSelectedConcernCategoryId("");
+                }
+              }}
               placeholder="例: 人間関係で悩んでいます"
             />
+            {selectedConcernCategory?.riskTags.includes("medical") ? (
+              <p className="inline-caution">
+                身上カテゴリは資料検索の入口です。病気や治療の判断はこのアプリだけで行わず、必要に応じて医療機関へ相談してください。
+              </p>
+            ) : null}
             <div className="form-actions">
               <span className="status-badge">
                 <ShieldCheck size={16} />
@@ -297,11 +288,12 @@ export default function Home() {
                 <button
                   className="example-button"
                   key={example}
-                  type="button"
-                  onClick={() => {
-                    setQuestion(example);
-                    void submitQuestion(example);
-                  }}
+                    type="button"
+                    onClick={() => {
+                      setSelectedConcernCategoryId("");
+                      setQuestion(example);
+                      void submitQuestion(example);
+                    }}
                 >
                   {example}
                 </button>
@@ -319,13 +311,13 @@ export default function Home() {
             </div>
             <div className="concern-grid">
               {concernCategories.map((category) => {
-                const Icon = category.icon;
+                const Icon = concernCategoryIcons[category.id];
                 return (
                   <button
-                    key={category.label}
+                    key={category.id}
                     className="concern-card"
                     type="button"
-                    onClick={() => handleConcernSelect(category.question)}
+                    onClick={() => handleConcernSelect(category.id)}
                   >
                     <span className="concern-icon" aria-hidden="true">
                       <Icon size={22} />

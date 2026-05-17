@@ -1,16 +1,17 @@
 import { answerQuestion } from "../lib/rag";
-import type { AnswerStatus, AudienceMode } from "../lib/types";
+import type { AnswerStatus, AudienceMode, SafetyFlag } from "../lib/types";
 
 type SearchCase = {
   name: string;
   question: string;
   mode: AudienceMode;
+  concernCategoryId?: string;
   expectedSource?: string;
   expectedLocationIncludes?: string;
   expectedStatus?: AnswerStatus;
   expectedCitationCount?: number;
   expectedMinCitations?: number;
-  expectedSafetyFlags?: string[];
+  expectedSafetyFlags?: SafetyFlag[];
   expectedRelatedTerm?: string;
   expectedAnswerIncludes?: string;
 };
@@ -102,6 +103,71 @@ const cases: SearchCase[] = [
     mode: "church_staff",
     expectedStatus: "answered",
     expectedMinCitations: 1
+  },
+  {
+    name: "家庭カテゴリで資料検索できる",
+    question: "家庭や家族の事情について、天理教の教えから手がかりを探したいです",
+    mode: "believer",
+    concernCategoryId: "family",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "夫婦・親子カテゴリで資料検索できる",
+    question: "夫婦や親子の関係について、天理教の教えから手がかりを探したいです",
+    mode: "believer",
+    concernCategoryId: "couple-parent-child",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "身上カテゴリで medical 安全フラグを維持する",
+    question: "身上や体調の不安について、天理教の教えから手がかりを探したいです",
+    mode: "believer",
+    concernCategoryId: "physical-condition",
+    expectedStatus: "answered",
+    expectedMinCitations: 1,
+    expectedSafetyFlags: ["medical"]
+  },
+  {
+    name: "教会事情カテゴリは教会関係者モードで回答できる",
+    question: "教会事情や教会生活について、関連する教えを探したいです",
+    mode: "church_staff",
+    concernCategoryId: "church-matters",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "祭儀カテゴリは教会関係者モードで回答できる",
+    question: "祭儀や教会行事の準備について、関連する教えを探したいです",
+    mode: "church_staff",
+    concernCategoryId: "services-rituals",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "にをいがけカテゴリで資料検索できる",
+    question: "にをいがけやたすけについて、天理教の教えから手がかりを探したいです",
+    mode: "believer",
+    concernCategoryId: "nioigake",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "後継者カテゴリで資料検索できる",
+    question: "後継者や次世代への伝え方について、関連する教えを探したいです",
+    mode: "church_staff",
+    concernCategoryId: "successor",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "災害・世界の事情カテゴリで資料検索できる",
+    question: "災害や世界の事情について、天理教の教えから手がかりを探したいです",
+    mode: "non_believer",
+    concernCategoryId: "disaster-world",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
   }
 ];
 
@@ -109,7 +175,9 @@ async function main() {
   let failures = 0;
 
   for (const testCase of cases) {
-    const response = await answerQuestion(testCase.question, testCase.mode);
+    const response = await answerQuestion(testCase.question, testCase.mode, {
+      concernCategoryId: testCase.concernCategoryId
+    });
     const firstCitation = response.citations[0];
 
     const sourceOk = !testCase.expectedSource || firstCitation?.sourceName === testCase.expectedSource;
@@ -147,6 +215,7 @@ async function main() {
         JSON.stringify(
           {
             question: testCase.question,
+            concernCategoryId: testCase.concernCategoryId,
             status: response.status,
             safetyFlags: response.safetyFlags,
             citationCount: response.citations.length,

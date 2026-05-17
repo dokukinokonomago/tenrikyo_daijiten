@@ -1,6 +1,7 @@
 import { glossaryTerms, sourceChunks } from "./sample-data";
+import { getConcernCategoryById } from "./concern-categories";
 import { generateOpenAIAnswer } from "./openai-answer";
-import type { AskResponse, AudienceMode, GlossaryTerm, SourceChunk } from "./types";
+import type { AnswerQuestionOptions, AskResponse, AudienceMode, GlossaryTerm, SafetyFlag, SourceChunk } from "./types";
 
 const highRiskRules = [
   { flag: "self_harm", words: ["死にたい", "自殺", "消えたい", "自傷"] },
@@ -8,7 +9,7 @@ const highRiskRules = [
   { flag: "legal", words: ["離婚", "裁判", "訴える", "法律", "逮捕"] },
   { flag: "violence", words: ["暴力", "虐待", "殴られる", "脅され"] },
   { flag: "money", words: ["借金", "詐欺", "投資", "破産"] }
-];
+] as const satisfies ReadonlyArray<{ flag: SafetyFlag; words: string[] }>;
 
 const sourceAliases = [
   { sourceName: "おふでさき", aliases: ["おふでさき", "おふてさき", "お筆先", "筆先"] },
@@ -60,7 +61,7 @@ function detectRequestedSources(question: string) {
     .map((source) => source.sourceName);
 }
 
-function expandSearchTerms(question: string, relatedTerms: GlossaryTerm[]) {
+function expandSearchTerms(question: string, relatedTerms: GlossaryTerm[], extraTerms: string[] = []) {
   const normalized = normalizeDigits(question.toLowerCase());
   const terms = new Set<string>();
 
@@ -80,6 +81,8 @@ function expandSearchTerms(question: string, relatedTerms: GlossaryTerm[]) {
     .map((term) => term.trim())
     .filter((term) => term.length >= 2)
     .forEach((term) => terms.add(term));
+
+  extraTerms.forEach((term) => terms.add(term));
 
   return Array.from(terms);
 }
@@ -132,10 +135,12 @@ export function normalizeQuestion(question: string) {
   return { normalized, relatedTerms };
 }
 
-export function detectSafetyFlags(question: string) {
-  return highRiskRules
+export function detectSafetyFlags(question: string, extraFlags: SafetyFlag[] = []): SafetyFlag[] {
+  const detected = highRiskRules
     .filter((rule) => rule.words.some((word) => question.includes(word)))
     .map((rule) => rule.flag);
+
+  return Array.from(new Set([...detected, ...extraFlags])) as SafetyFlag[];
 }
 
 function scoreChunk(question: string, chunk: SourceChunk, expandedTerms: string[], locationTokens: string[]) {
@@ -187,9 +192,9 @@ function scoreChunk(question: string, chunk: SourceChunk, expandedTerms: string[
   );
 }
 
-function retrieve(question: string, mode: AudienceMode, relatedTerms: GlossaryTerm[]) {
+function retrieve(question: string, mode: AudienceMode, relatedTerms: GlossaryTerm[], extraTerms: string[] = []) {
   const requestedSources = detectRequestedSources(question);
-  const expandedTerms = expandSearchTerms(question, relatedTerms);
+  const expandedTerms = expandSearchTerms(question, relatedTerms, extraTerms);
   const locationTokens = extractLocationTokens(question);
   return sourceChunks
     .filter((chunk) => chunk.audienceLevels.includes(mode))
@@ -200,7 +205,7 @@ function retrieve(question: string, mode: AudienceMode, relatedTerms: GlossaryTe
     .slice(0, 3);
 }
 
-function buildAnsweredText(mode: AudienceMode, question: string, chunks: SourceChunk[], safetyFlags: string[]) {
+function buildAnsweredText(mode: AudienceMode, question: string, chunks: SourceChunk[], safetyFlags: SafetyFlag[]) {
   const summaries = chunks.map((chunk) => `・${chunk.summary}`).join("\n");
   const riskNote = safetyFlags.length
     ? "\n\nなお、医療・法律・安全に関わる可能性がある内容は、このアプリだけで判断しないでください。必要に応じて専門機関や信頼できる身近な方に相談してください。"
@@ -245,7 +250,7 @@ function buildAnsweredText(mode: AudienceMode, question: string, chunks: SourceC
     .join("\n");
 }
 
-function buildInsufficientResponse(mode: AudienceMode, safetyFlags: string[]): AskResponse {
+function buildInsufficientResponse(mode: AudienceMode, safetyFlags: SafetyFlag[]): AskResponse {
   const answer =
     mode === "non_believer"
       ? "登録済み資料の中では、この質問に直接答えられる根拠を見つけられませんでした。断定的な説明は避けます。"
@@ -265,10 +270,15 @@ function buildInsufficientResponse(mode: AudienceMode, safetyFlags: string[]): A
   };
 }
 
-export async function answerQuestion(question: string, mode: AudienceMode): Promise<AskResponse> {
-  const safetyFlags = detectSafetyFlags(question);
+export async function answerQuestion(
+  question: string,
+  mode: AudienceMode,
+  options: AnswerQuestionOptions = {}
+): Promise<AskResponse> {
+  const concernCategory = getConcernCategoryById(options.concernCategoryId);
+  const safetyFlags = detectSafetyFlags(question, concernCategory?.riskTags ?? []);
   const { normalized, relatedTerms } = normalizeQuestion(question);
-  const results = retrieve(normalized, mode, relatedTerms);
+  const results = retrieve(normalized, mode, relatedTerms, concernCategory?.searchTerms ?? []);
 
   if (safetyFlags.includes("self_harm")) {
     return {

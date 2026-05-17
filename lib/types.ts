@@ -2,6 +2,8 @@ export type AudienceMode = "believer" | "non_believer" | "church_staff";
 
 export type AnswerStatus = "answered" | "insufficient_sources" | "blocked_high_risk";
 
+export type SafetyFlag = "self_harm" | "medical" | "legal" | "violence" | "money";
+
 export type SourceChunk = {
   id: string;
   sourceName: string;
@@ -38,6 +40,20 @@ export type AskResponse = {
     description: string;
   }>;
   status: AnswerStatus;
-  safetyFlags: string[];
+  safetyFlags: SafetyFlag[];
   mode: AudienceMode;
+};
+
+export type ConcernCategory = {
+  id: string;
+  label: string;
+  description: string;
+  prompt: string;
+  searchTerms: string[];
+  riskTags: SafetyFlag[];
+  recommendedMode: AudienceMode;
+};
+
+export type AnswerQuestionOptions = {
+  concernCategoryId?: string;
 };

@@ -13,6 +13,34 @@
 - 確認結果：
 - 残課題：
 
+### 2026-05-17 Phase 5 事情別カテゴリ検索
+
+- 作業内容：
+  - `lib/concern-categories.ts` を追加し、事情別カテゴリ8件の `id`、`label`、`description`、`prompt`、`searchTerms`、`riskTags`、`recommendedMode` を定義。
+  - `app/api/ask/route.ts` と `lib/rag.ts` に `concernCategoryId` を追加し、カテゴリ選択時だけ検索補助語とカテゴリ由来の安全フラグを検索へ反映。
+  - `app/page.tsx` をカテゴリ定義ベースへ変更し、カテゴリ選択時の質問欄反映、API送信、履歴保持、身上カテゴリの注意表示を追加。
+  - `scripts/test-search.ts` に8カテゴリの退行テスト、身上の `medical` 安全フラグ確認、教会事情・祭儀の `church_staff` モード確認、無関係質問の足切り確認を追加。
+  - `automation_tasks.md` の Phase 5 チェックを完了状態へ更新。
+- 変更ファイル：
+  - `lib/concern-categories.ts`
+  - `lib/types.ts`
+  - `lib/rag.ts`
+  - `app/api/ask/route.ts`
+  - `app/page.tsx`
+  - `app/globals.css`
+  - `scripts/test-search.ts`
+  - `automation_tasks.md`
+  - `plans.md`
+- 確認結果：
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `node --import tsx scripts/test-search.ts` 成功。既存12件に加え、8カテゴリの検索回帰が通過。
+  - `node --import tsx scripts/test-openai-answer.ts` 成功。6件のOpenAI応答ガードテストが通過。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - ブラウザ自動確認は不可。実行環境の制約で `next dev` が `listen EPERM 0.0.0.0:3000` となり、Chrome 操作も承認拒否だった。
+- 残課題：
+  - この実行環境ではローカル待受ポートが禁止のため、実ブラウザでの画面確認は未実施。
+
 ### 2026-05-13
 
 - 作業内容：

@@ -273,6 +273,16 @@ button {
   outline-offset: 2px;
 }
 
+.inline-caution {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--warning), white 72%);
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 14px;
+}
+
 .form-actions {
   display: flex;
   align-items: center;

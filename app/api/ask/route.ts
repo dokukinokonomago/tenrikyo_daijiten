@@ -4,7 +4,8 @@ import { answerQuestion } from "@/lib/rag";
 
 const requestSchema = z.object({
   question: z.string().min(1).max(1000),
-  mode: z.enum(["believer", "non_believer", "church_staff"])
+  mode: z.enum(["believer", "non_believer", "church_staff"]),
+  concernCategoryId: z.string().min(1).max(100).optional()
 });
 
 export async function POST(request: Request) {
@@ -25,6 +26,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const response = await answerQuestion(parsed.data.question, parsed.data.mode);
+  const response = await answerQuestion(parsed.data.question, parsed.data.mode, {
+    concernCategoryId: parsed.data.concernCategoryId
+  });
   return NextResponse.json(response);
 }
