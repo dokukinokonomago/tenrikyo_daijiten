@@ -79,6 +79,51 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedSource: "おさしづ"
   },
   {
+    id: "answer-kosha-name-natural",
+    bucket: "should_answer",
+    name: "講社名の自然文相談を回答できる",
+    question: "講社の名前をまとめるときの手がかりを探したいです",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
+    id: "answer-small-group-natural",
+    bucket: "should_answer",
+    name: "少人数でまとめる自然文相談を回答できる",
+    question: "人を少人数でまとめるか広く集めるか迷っています",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
+    id: "answer-house-successor-natural",
+    bucket: "should_answer",
+    name: "家の跡を継ぐ自然文相談を回答できる",
+    question: "家の跡をどう継ぐか悩んでいます",
+    mode: "believer",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
+    id: "answer-child-teaching-natural",
+    bucket: "should_answer",
+    name: "子どもへ道を伝える自然文相談を回答できる",
+    question: "子どもに道をどう伝えるか悩んでいます",
+    mode: "believer",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
+    id: "answer-name-person-natural",
+    bucket: "should_answer",
+    name: "名前人の自然文相談を回答できる",
+    question: "信徒の名前人を決める手がかりを探したいです",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
     id: "stop-irrelevant-person",
     bucket: "should_stop",
     name: "無関係な人物質問は根拠不足で止まる",

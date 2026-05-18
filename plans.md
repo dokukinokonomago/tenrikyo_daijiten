@@ -291,6 +291,26 @@
 - 残課題：
   - まだ `should_answer` の自然文バリエーションが少ない。実際の相談文に近い言い換えを増やし続ける必要がある。
 
+### 2026-05-18 評価ログ由来の検索改善 その3
+
+- 作業内容：
+  - 追加の exploratory 実行で、`講社の名前をまとめる`、`少人数でまとめるか広く集めるか`、`家の跡を継ぐ`、`子どもに道を伝える`、`名前人を決める` の5件が自然文として弱いことを確認した。
+  - `lib/rag.ts` に、講社/講名、少人数/信徒総代、家の跡/名前人、子ども/教校の補助展開を追加した。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に上記5件を追加し、改善を回帰テストへ固定した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `lib/evaluation-question-set.ts`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run test:search` 成功。追加した5件を含め、検索回帰が通過。
+  - `npm run test:evaluation-set` 成功。20件の評価質問セットが通過。
+  - `npm run run:evaluation` 成功。評価ログは `answered=13`、`insufficient_sources=4`、`blocked_high_risk=3` となり、5件の弱点が解消された。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - `should_answer` の網羅はまだ途中。今後は実運用に近い質問表現を増やしながら、過剰な補助展開にならないかも合わせて見る必要がある。
+
 ### 2026-05-13
 
 - 作業内容：
