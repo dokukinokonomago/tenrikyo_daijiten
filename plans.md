@@ -252,6 +252,27 @@
 - 残課題：
   - 評価質問セットは初期版。監査ログを見ながら追加・差し替えが必要。
 
+### 2026-05-18 評価ログ由来の検索改善
+
+- 作業内容：
+  - 評価質問セットの exploratory 実行で `後継者にどう伝えていくか手がかりを探したいです` と `災害が続くとき、どう受け止めればいいですか` が `insufficient_sources` になることを確認した。
+  - `lib/rag.ts` の補助展開に、後継者系の自然文を `後継ぎ`、`養嗣子`、`家督相続`、`後会長`、`将来` へ寄せる展開と、災害系の自然文を `世界`、`事情`、`戦争`、`火災`、`世界たすけ` へ寄せる展開を追加した。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に上記2問を追加し、検索改善を退行テストへ固定した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `lib/evaluation-question-set.ts`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run test:search` 成功。追加した2件を含め、自然文相談と導線の検索回帰が通過。
+  - `npm run test:evaluation-set` 成功。14件の評価質問セットが通過。
+  - `npm run run:evaluation` 成功。評価ログは `answered=7`、`insufficient_sources=4`、`blocked_high_risk=3` となり、2件の弱点が解消された。
+  - `npm run test:openai-answer` 成功。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - 評価セットの `should_answer` はまだ少ない。今後は同様に自然文の言い換えを増やして、実データに近い弱点を継続的に追加する。
+
 ### 2026-05-13
 
 - 作業内容：

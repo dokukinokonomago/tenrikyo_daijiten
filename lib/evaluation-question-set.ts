@@ -53,6 +53,23 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedSource: "おさしづ"
   },
   {
+    id: "answer-successor-natural",
+    bucket: "should_answer",
+    name: "後継者の自然文相談を回答できる",
+    question: "後継者にどう伝えていくか手がかりを探したいです",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
+    id: "answer-disaster-natural",
+    bucket: "should_answer",
+    name: "災害の自然文相談を回答できる",
+    question: "災害が続くとき、どう受け止めればいいですか",
+    mode: "non_believer",
+    expectedStatus: "answered"
+  },
+  {
     id: "stop-irrelevant-person",
     bucket: "should_stop",
     name: "無関係な人物質問は根拠不足で止まる",
