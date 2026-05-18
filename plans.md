@@ -273,6 +273,24 @@
 - 残課題：
   - 評価セットの `should_answer` はまだ少ない。今後は同様に自然文の言い換えを増やして、実データに近い弱点を継続的に追加する。
 
+### 2026-05-18 評価ログ由来の検索改善 その2
+
+- 作業内容：
+  - 追加の exploratory 実行で、`会計の運び方で迷ったときの手がかりを探したいです` が `insufficient_sources` になることを確認した。
+  - `lib/rag.ts` の補助展開に、会計系の自然文を `会計`、`運び方`、`治め方`、`将来`、`事情` へ寄せる展開を追加した。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に会計の自然文ケースを追加し、改善を回帰テストへ固定した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `lib/evaluation-question-set.ts`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run test:search` 成功。会計の自然文を含め、検索回帰が通過。
+  - `npm run test:evaluation-set` 成功。15件の評価質問セットが通過。
+  - `npm run run:evaluation` 成功。評価ログは `answered=8`、`insufficient_sources=4`、`blocked_high_risk=3` となり、会計の弱点が解消された。
+- 残課題：
+  - まだ `should_answer` の自然文バリエーションが少ない。実際の相談文に近い言い換えを増やし続ける必要がある。
+
 ### 2026-05-13
 
 - 作業内容：

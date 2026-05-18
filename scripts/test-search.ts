@@ -122,6 +122,13 @@ const cases: SearchCase[] = [
     expectedMinCitations: 1
   },
   {
+    name: "会計の自然文相談で回答できる",
+    question: "会計の運び方で迷ったときの手がかりを探したいです",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
     name: "おふでさき資料導線で対象資料に絞れる",
     question: "第17号の内容を探したいです",
     mode: "believer",

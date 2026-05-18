@@ -70,6 +70,15 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedStatus: "answered"
   },
   {
+    id: "answer-accounting-natural",
+    bucket: "should_answer",
+    name: "会計の自然文相談を回答できる",
+    question: "会計の運び方で迷ったときの手がかりを探したいです",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
     id: "stop-irrelevant-person",
     bucket: "should_stop",
     name: "無関係な人物質問は根拠不足で止まる",
