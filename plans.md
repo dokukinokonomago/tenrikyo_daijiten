@@ -352,6 +352,26 @@
 - 残課題：
   - さらに自然文を増やす際は、同時に `should_stop` も増やして補助展開の過剰化を監視し続ける必要がある。
 
+### 2026-05-19 評価ログ由来の検索改善 その6
+
+- 作業内容：
+  - exploratory 実行で、既存データに `後継ぎ` 直接表現の根拠があるにもかかわらず、`後継ぎが決まらない時の手がかりを探したいです` が `insufficient_sources` になることを確認した。
+  - `lib/rag.ts` の後継者系補助展開に `後継ぎ` を追加し、あわせて `会社`、`社長`、`事業承継` を `blockedBy` に入れて事業承継方向へ広がらないようにした。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に `後継ぎ` の自然文 `should_answer` を追加し、改善を回帰テストへ固定した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `lib/evaluation-question-set.ts`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run test:search` 成功。`後継ぎ` の自然文を含め、検索回帰が通過。
+  - `npm run test:evaluation-set` 成功。26件の評価質問セットが通過。
+  - `npm run run:evaluation` 成功。評価ログは `answered=14`、`insufficient_sources=9`、`blocked_high_risk=3` となり、`後継ぎ` の自然文が回答側へ移った。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - 後継者系の自然文はまだ `後会長`、`養嗣子`、`家督相続` 寄りの表現差が残る可能性があるため、言い換えを少しずつ増やして継続確認が必要。
+
 ### 2026-05-13
 
 - 作業内容：

@@ -199,6 +199,13 @@ const cases: SearchCase[] = [
     expectedMinCitations: 1
   },
   {
+    name: "後継ぎの自然文相談で回答できる",
+    question: "後継ぎが決まらない時の手がかりを探したいです",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
     name: "おふでさき資料導線で対象資料に絞れる",
     question: "第17号の内容を探したいです",
     mode: "believer",
