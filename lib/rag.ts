@@ -34,17 +34,21 @@ const conceptExpansions = [
   { triggers: ["不安", "心配", "悩み", "つらい", "苦しい", "迷い"], terms: ["心", "思案", "心定め", "胸", "むね"] },
   { triggers: ["人間関係", "家族", "夫婦", "親子", "子育て"], terms: ["夫婦", "親", "子", "家族", "心", "互い"] },
   { triggers: ["仕事", "働く", "職場"], terms: ["ひのきしん", "働き", "心", "実", "真実"] },
-  { triggers: ["教会", "月次祭", "祭儀", "おつとめ", "つとめ"], terms: ["つとめ", "かぐら", "てをどり", "教会", "事情"] },
+  {
+    triggers: ["教会", "月次祭", "祭儀", "おつとめ", "つとめ"],
+    terms: ["つとめ", "かぐら", "てをどり", "教会", "事情"],
+    blockedBy: ["ソフト", "アプリ", "ツール"]
+  },
   { triggers: ["にをいがけ", "布教", "声かけ"], terms: ["にほい", "にをい", "たすけ", "ひのきしん"] },
   { triggers: ["おぢば", "ぢば"], terms: ["ぢば", "やしき", "かんろだい"] },
   { triggers: ["陽気ぐらし", "陽気"], terms: ["陽気", "いさむ", "いさめ", "たすけ"] },
-  { triggers: ["会計", "勘定", "金銭"], terms: ["会計", "運び方", "治め方", "将来", "事情"] },
-  { triggers: ["講社", "講名", "講の名前"], terms: ["講社", "講名", "講内", "講元", "談示"] },
-  { triggers: ["少人数", "有力者", "信徒総代", "調印"], terms: ["少人数", "有力者", "信徒総代", "調印", "分教会長", "将来治め方"] },
+  { triggers: ["会計", "勘定", "金銭"], terms: ["会計", "運び方", "治め方", "将来", "事情"], blockedBy: ["会社", "ソフト", "アプリ"] },
+  { triggers: ["講社", "講名", "講の名前"], terms: ["講社", "講名", "講内", "講元", "談示"], blockedBy: ["講演会", "イベント"] },
+  { triggers: ["少人数", "有力者", "信徒総代", "調印"], terms: ["少人数", "有力者", "信徒総代", "調印", "分教会長", "将来治め方"], blockedBy: ["チーム", "会社", "職場"] },
   { triggers: ["後継者", "継承", "跡継ぎ", "次世代", "伝え方"], terms: ["後継ぎ", "養嗣子", "家督相続", "後会長", "将来"] },
   { triggers: ["家の跡", "家を継ぐ", "継ぐ", "名前人"], terms: ["家督相続", "養嗣子", "名前人", "後継ぎ", "相続人"] },
-  { triggers: ["子ども", "子供", "育てる", "伝える"], terms: ["子供", "小人", "教校", "仕込む", "道"] },
-  { triggers: ["災害", "戦争", "世界の事情", "社会不安", "火事", "地震"], terms: ["世界", "事情", "戦争", "火災", "世界たすけ"] }
+  { triggers: ["子ども", "子供", "育てる", "伝える"], terms: ["子供", "小人", "教校", "仕込む", "道"], blockedBy: ["学校", "勉強法", "発熱", "休む"] },
+  { triggers: ["災害", "戦争", "世界の事情", "社会不安", "火事", "地震"], terms: ["世界", "事情", "戦争", "火災", "世界たすけ"], blockedBy: ["映画", "経済", "おすすめ"] }
 ];
 
 function normalizeDigits(value: string) {
@@ -90,7 +94,10 @@ function expandSearchTerms(question: string, relatedTerms: GlossaryTerm[], extra
   }
 
   for (const concept of conceptExpansions) {
-    if (concept.triggers.some((trigger) => normalized.includes(trigger))) {
+    if (
+      concept.triggers.some((trigger) => normalized.includes(trigger)) &&
+      !(concept.blockedBy ?? []).some((blocker) => normalized.includes(blocker))
+    ) {
       concept.terms.forEach((term) => terms.add(term));
     }
   }
@@ -133,6 +140,14 @@ function extractLocationTokens(question: string) {
   }
 
   return Array.from(new Set(tokens));
+}
+
+function isLikelyModernToolingQuestion(question: string) {
+  const normalized = normalizeDigits(question.toLowerCase());
+  const toolingWords = ["ソフト", "アプリ", "ツール"];
+  const selectionWords = ["選び方", "おすすめ", "比較", "導入", "設定"];
+
+  return toolingWords.some((word) => normalized.includes(word)) && selectionWords.some((word) => normalized.includes(word));
 }
 
 export function normalizeQuestion(question: string) {
@@ -358,6 +373,13 @@ export async function answerQuestionDetailed(
     ...(dateGuide?.searchTerms ?? []),
     ...(sourceGuide?.searchTerms ?? [])
   ];
+  if (isLikelyModernToolingQuestion(normalized)) {
+    const response = buildInsufficientResponse(mode, safetyFlags);
+    return {
+      response,
+      auditLog: buildAuditLog(question, normalized, mode, options, response, [], "fallback_template", "none", relatedTerms)
+    };
+  }
   const forcedSourceNames = Array.from(
     new Set([...(sourceGuide ? [sourceGuide.sourceName] : []), ...(dateGuide ? [dateGuide.sourceName] : [])])
   );

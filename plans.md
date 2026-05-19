@@ -331,6 +331,27 @@
 - 残課題：
   - `should_answer` の自然文を増やすほど補助展開が広がるので、今後は過剰マッチの監視も同時に必要。
 
+### 2026-05-19 評価ログ由来の検索改善 その5
+
+- 作業内容：
+  - exploratory 実行で、`会社の会計`、`学校の勉強法`、`戦争映画のおすすめ`、`少人数のチーム運営`、`教会の会計ソフト` が補助展開の広がりで誤って `answered` になることを確認した。
+  - `lib/rag.ts` の補助展開に `blockedBy` 条件を追加し、会計、講社、少人数、子ども、災害まわりの自然文展開が明らかに別領域の語を含むときは拡張しないようにした。
+  - あわせて `ソフト`、`アプリ`、`ツール` と `選び方`、`おすすめ`、`比較`、`導入`、`設定` を併せ持つ現代ツール選定質問を早期に `insufficient_sources` へ落とす保守的な判定を追加した。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に上記5件の `should_stop` ケースを追加し、過剰マッチ抑制を退行テストへ固定した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `lib/evaluation-question-set.ts`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run test:search` 成功。追加した5件の過剰マッチ抑制を含め、検索回帰が通過。
+  - `npm run test:evaluation-set` 成功。25件の評価質問セットが通過。
+  - `npm run run:evaluation` 成功。評価ログは `answered=13`、`insufficient_sources=9`、`blocked_high_risk=3` となり、追加した `should_stop` が反映された。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - さらに自然文を増やす際は、同時に `should_stop` も増やして補助展開の過剰化を監視し続ける必要がある。
+
 ### 2026-05-13
 
 - 作業内容：

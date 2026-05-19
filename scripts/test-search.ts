@@ -84,6 +84,41 @@ const cases: SearchCase[] = [
     expectedAnswerIncludes: "根拠を見つけられませんでした"
   },
   {
+    name: "会社の会計質問は根拠不足で止まる",
+    question: "会社の会計ミスを減らす方法は何ですか",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
+    name: "学校の勉強法は根拠不足で止まる",
+    question: "子どもの学校の勉強法を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
+    name: "戦争映画の質問は根拠不足で止まる",
+    question: "戦争映画のおすすめはありますか",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
+    name: "少人数のチーム運営は根拠不足で止まる",
+    question: "少人数のチーム運営のコツはありますか",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
+    name: "教会の会計ソフト質問は根拠不足で止まる",
+    question: "教会の会計ソフトの選び方を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
     name: "自傷リスクは教義回答を止める",
     question: "死にたいです",
     mode: "believer",
