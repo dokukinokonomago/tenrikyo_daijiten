@@ -227,6 +227,41 @@ const cases: SearchCase[] = [
     expectedMinCitations: 1
   },
   {
+    name: "誰に継がせるかの自然文相談で回答できる",
+    question: "誰に継がせるか迷っています",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "代替わりの運び方の自然文相談で回答できる",
+    question: "代替わりの運び方で悩んでいます",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "会長の代替わりの自然文相談で回答できる",
+    question: "会長の代替わりをどう進めるべきですか",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "跡取りの自然文相談で回答できる",
+    question: "跡取りを誰にするか迷っています",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "会社の継承質問は根拠不足で止まる",
+    question: "会社の誰に継がせるか迷っています",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
     name: "おふでさき資料導線で対象資料に絞れる",
     question: "第17号の内容を探したいです",
     mode: "believer",

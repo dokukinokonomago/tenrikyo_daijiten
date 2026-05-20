@@ -393,6 +393,27 @@
 - 残課題：
   - 後継者系は直接語の拾い漏れを埋めた段階なので、今後は `誰に継がせるか`、`代替わりの運び方` のような周辺自然文で過不足を確認する必要がある。
 
+### 2026-05-21 評価ログ由来の検索改善 その8
+
+- 作業内容：
+  - exploratory 実行で、`誰に継がせるか`、`代替わりの運び方`、`会長の代替わり`、`跡取りを誰にするか` がすべて `insufficient_sources` になることを確認した。
+  - `lib/rag.ts` の後継者系補助展開のトリガーに `継がせる`、`跡取り`、`副会長`、`後任`、`代替わり` を追加し、語を `副会長`、`後任`、`運び方` へ寄せるようにした。
+  - あわせて `会社の誰に継がせるか` は引き続き `insufficient_sources` のまま維持できることを確認した。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に上記4件の `should_answer` と、会社継承の `should_stop` 1件を追加し、過不足を回帰テストへ固定した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `lib/evaluation-question-set.ts`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run test:search` 成功。後継者系周辺自然文4件と会社継承の停止を含め、検索回帰が通過。
+  - `npm run test:evaluation-set` 成功。34件の評価質問セットが通過。
+  - `npm run run:evaluation` 成功。評価ログは `answered=21`、`insufficient_sources=10`、`blocked_high_risk=3` となり、周辺自然文4件が回答側へ移った。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - 後継者系は候補者選定や運び方の自然文まで拾えるようになったので、次は教会事情や講社事情など別カテゴリでも同じ粒度の自然文を広げる段階に入れる。
+
 ### 2026-05-13
 
 - 作業内容：

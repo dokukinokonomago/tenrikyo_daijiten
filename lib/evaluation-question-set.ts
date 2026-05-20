@@ -160,6 +160,42 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedSource: "おさしづ"
   },
   {
+    id: "answer-who-to-succeed-natural",
+    bucket: "should_answer",
+    name: "誰に継がせるかの自然文相談を回答できる",
+    question: "誰に継がせるか迷っています",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
+    id: "answer-transition-natural",
+    bucket: "should_answer",
+    name: "代替わりの運び方の自然文相談を回答できる",
+    question: "代替わりの運び方で悩んでいます",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
+    id: "answer-chair-transition-natural",
+    bucket: "should_answer",
+    name: "会長の代替わりの自然文相談を回答できる",
+    question: "会長の代替わりをどう進めるべきですか",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
+    id: "answer-heir-choice-natural",
+    bucket: "should_answer",
+    name: "跡取りの自然文相談を回答できる",
+    question: "跡取りを誰にするか迷っています",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
     id: "stop-irrelevant-person",
     bucket: "should_stop",
     name: "無関係な人物質問は根拠不足で止まる",
@@ -229,6 +265,14 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     bucket: "should_stop",
     name: "教会の会計ソフト質問は根拠不足で止まる",
     question: "教会の会計ソフトの選び方を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-company-succession",
+    bucket: "should_stop",
+    name: "会社の継承質問は根拠不足で止まる",
+    question: "会社の誰に継がせるか迷っています",
     mode: "non_believer",
     expectedStatus: "insufficient_sources"
   },
