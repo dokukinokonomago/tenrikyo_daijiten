@@ -372,6 +372,27 @@
 - 残課題：
   - 後継者系の自然文はまだ `後会長`、`養嗣子`、`家督相続` 寄りの表現差が残る可能性があるため、言い換えを少しずつ増やして継続確認が必要。
 
+### 2026-05-20 評価ログ由来の検索改善 その7
+
+- 作業内容：
+  - exploratory 実行で、`後会長を決める時`、`養嗣子のことをどう考えるか`、`家督相続で迷う時` が、原典側に直接語があるにもかかわらず `insufficient_sources` になることを確認した。
+  - `lib/rag.ts` の後継者系補助展開のトリガーに `後会長`、`養嗣子`、`家督相続` を追加した。
+  - 既存の `blockedBy` により、`会社の事業承継` は引き続き `insufficient_sources` のまま維持できることを確認した。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に上記3件の `should_answer` を追加し、改善を回帰テストへ固定した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `lib/evaluation-question-set.ts`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run test:search` 成功。後継者系3件の自然文を含め、検索回帰が通過。
+  - `npm run test:evaluation-set` 成功。29件の評価質問セットが通過。
+  - `npm run run:evaluation` 成功。評価ログは `answered=17`、`insufficient_sources=9`、`blocked_high_risk=3` となり、後継者系の直接語3件が回答側へ移った。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - 後継者系は直接語の拾い漏れを埋めた段階なので、今後は `誰に継がせるか`、`代替わりの運び方` のような周辺自然文で過不足を確認する必要がある。
+
 ### 2026-05-13
 
 - 作業内容：

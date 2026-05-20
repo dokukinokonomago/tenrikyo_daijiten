@@ -133,6 +133,33 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedSource: "おさしづ"
   },
   {
+    id: "answer-successor-chair-natural",
+    bucket: "should_answer",
+    name: "後会長の自然文相談を回答できる",
+    question: "後会長を決める時の手がかりを探したいです",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
+    id: "answer-yoshishi-natural",
+    bucket: "should_answer",
+    name: "養嗣子の自然文相談を回答できる",
+    question: "養嗣子のことをどう考えればよいですか",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
+    id: "answer-katoku-natural",
+    bucket: "should_answer",
+    name: "家督相続の自然文相談を回答できる",
+    question: "家督相続で迷う時の手がかりを探したいです",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
     id: "stop-irrelevant-person",
     bucket: "should_stop",
     name: "無関係な人物質問は根拠不足で止まる",
