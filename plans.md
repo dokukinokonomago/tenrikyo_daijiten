@@ -454,6 +454,25 @@
 - 残課題：
   - 次は講社事情やにをいがけ系でも、同じ粒度の周辺自然文を点検する段階。
 
+### 2026-05-23 評価ログ由来の検索改善 その11
+
+- 作業内容：
+  - exploratory 実行で、講社事情寄りの候補を確認し、`講元どうしの話し合いがまとまらず困っています`、`講内の人が割れそうでまとめ方に困っています`、`講の立て直しをどう進めるか悩んでいます` の3件だけが `insufficient_sources` になることを確認した。
+  - `lib/rag.ts` の講社系補助展開のトリガーに `講元`、`講内`、`講の立て直し`、`講を立て直す` を追加し、語を `講社`、`講元`、`講内`、`談示`、`治め方` へ寄せるようにした。
+  - 同時に `会社`、`部署`、`イベント` を `blockedBy` に含め、`イベントの立て直し` などへ広がらないようにした。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に上記3件の `should_answer` と、`イベントの立て直し` の `should_stop` 1件を追加し、過不足を回帰テストへ固定した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `lib/evaluation-question-set.ts`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run test:search` 成功。講社系3件の自然文とイベント立て直しの停止を含め、検索回帰が通過。
+  - `npm run test:evaluation-set` 成功。44件の評価質問セットが通過。
+  - `npm run run:evaluation` 成功。評価ログは `answered=28`、`insufficient_sources=13`、`blocked_high_risk=3` となり、講社系3件が回答側へ移った。
+- 残課題：
+  - 次は、にをいがけ系や布教系の周辺自然文を同じ粒度で点検する段階。
+
 ### 2026-05-13
 
 - 作業内容：

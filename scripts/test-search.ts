@@ -304,6 +304,34 @@ const cases: SearchCase[] = [
     expectedCitationCount: 0
   },
   {
+    name: "講元どうしの自然文相談で回答できる",
+    question: "講元どうしの話し合いがまとまらず困っています",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "講内の自然文相談で回答できる",
+    question: "講内の人が割れそうでまとめ方に困っています",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "講の立て直しの自然文相談で回答できる",
+    question: "講の立て直しをどう進めるか悩んでいます",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "イベントの立て直しは根拠不足で止まる",
+    question: "イベントの立て直しをどう進めるか悩んでいます",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
     name: "おふでさき資料導線で対象資料に絞れる",
     question: "第17号の内容を探したいです",
     mode: "believer",

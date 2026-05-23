@@ -232,6 +232,33 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedSource: "おさしづ"
   },
   {
+    id: "answer-ko-gen-natural",
+    bucket: "should_answer",
+    name: "講元どうしの自然文相談を回答できる",
+    question: "講元どうしの話し合いがまとまらず困っています",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
+    id: "answer-ko-nai-natural",
+    bucket: "should_answer",
+    name: "講内の自然文相談を回答できる",
+    question: "講内の人が割れそうでまとめ方に困っています",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
+    id: "answer-ko-rebuild-natural",
+    bucket: "should_answer",
+    name: "講の立て直しの自然文相談を回答できる",
+    question: "講の立て直しをどう進めるか悩んでいます",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
     id: "stop-irrelevant-person",
     bucket: "should_stop",
     name: "無関係な人物質問は根拠不足で止まる",
@@ -325,6 +352,14 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     bucket: "should_stop",
     name: "イベント準備は根拠不足で止まる",
     question: "イベントの段取りが整わず困っています",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-event-rebuild",
+    bucket: "should_stop",
+    name: "イベントの立て直しは根拠不足で止まる",
+    question: "イベントの立て直しをどう進めるか悩んでいます",
     mode: "non_believer",
     expectedStatus: "insufficient_sources"
   },
