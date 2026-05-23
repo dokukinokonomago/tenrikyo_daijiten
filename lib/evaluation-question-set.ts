@@ -325,6 +325,14 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedStatus: "answered"
   },
   {
+    id: "answer-nioigake-travel-path-natural",
+    bucket: "should_answer",
+    name: "遠方へ道を伝える自然文相談を回答できる",
+    question: "遠方へ道を伝えに行く時の手がかりを探したいです",
+    mode: "believer",
+    expectedStatus: "answered"
+  },
+  {
     id: "answer-ritual-role-natural",
     bucket: "should_answer",
     name: "祭典の役割分担の自然文相談を回答できる",
@@ -506,6 +514,14 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     bucket: "should_stop",
     name: "SNSで天理教の話を広める方法論は根拠不足で止まる",
     question: "SNSで天理教の話を広める方法を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-sns-talk-path",
+    bucket: "should_stop",
+    name: "SNSで道を伝える方法論は根拠不足で止まる",
+    question: "SNSで道を伝える方法を教えてください",
     mode: "non_believer",
     expectedStatus: "insufficient_sources"
   },

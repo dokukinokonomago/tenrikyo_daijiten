@@ -853,6 +853,8 @@
   - `node --import tsx scripts/test-hybrid-search.ts` 成功。
   - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` 成功。
   - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
   - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts` 成功。評価質問セット 54件で `answered=32`、`insufficient_sources=19`、`blocked_high_risk=3`。
   - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-audit-log.ts` 成功。
   - `node --import tsx scripts/test-openai-answer.ts` 成功。
@@ -973,4 +975,31 @@
   - `npm run build` 成功。
 - 残課題：
   - 次回は監査ログまたは評価ログで実際に `insufficient_sources` が多い未固定自然文を1〜2件だけ確認する。
+  - OpenAI live 検証は今回の語彙展開変更では未実施。必要時に runtime embeddings と `.env.local` の設定が揃う環境で確認する。
+
+### 2026-05-24 遠方へのにをいがけ自然文の検索改善
+
+- 作業内容：
+  - にをいがけ / 布教系の追加自然文として、`遠方へ道を伝えに行く時の手がかりを探したいです` と `SNSで道を伝える方法を教えてください` を確認。
+  - `lib/rag.ts` のにをいがけ系補助展開に `道を伝え`、`派出`、`出越す` を追加し、遠方へ出向いて道を伝える文脈を既存のおさしづ検索へ寄せるようにした。
+  - SNS 文脈で `道を伝える` を方法論として尋ねるケースは、範囲外判定で根拠不足に止めるようにした。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に should_answer 1件と should_stop 1件を固定した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `scripts/test-search.ts`
+  - `lib/evaluation-question-set.ts`
+  - `plans.md`
+- 確認結果：
+  - exploratory 再実行で、`遠方へ道を伝えに行く時の手がかりを探したいです` が `answered`、`SNSで道を伝える方法を教えてください` が `insufficient_sources` になることを確認。
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `node --import tsx scripts/test-hybrid-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts` 成功。評価質問セット 66件で `answered=38`、`insufficient_sources=25`、`blocked_high_risk=3`。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-audit-log.ts` 成功。
+  - `node --import tsx scripts/test-openai-answer.ts` 成功。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - にをいがけ / おたすけ系は十分に広がってきたため、次回は通常監査ログを優先確認し、新しい実利用由来の弱点がなければ残課題なし判定を検討する。
   - OpenAI live 検証は今回の語彙展開変更では未実施。必要時に runtime embeddings と `.env.local` の設定が揃う環境で確認する。
