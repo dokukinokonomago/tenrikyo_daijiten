@@ -115,6 +115,24 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedSource: "おさしづ"
   },
   {
+    id: "answer-filial-piety-natural",
+    bucket: "should_answer",
+    name: "親孝行の自然文相談を回答できる",
+    question: "親孝行について教えから手がかりを探したいです",
+    mode: "believer",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
+    id: "answer-family-unsettled-natural",
+    bucket: "should_answer",
+    name: "家の中がまとまらない自然文相談を回答できる",
+    question: "家の中がまとまらない時どう考えればよいですか",
+    mode: "believer",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
     id: "answer-name-person-natural",
     bucket: "should_answer",
     name: "名前人の自然文相談を回答できる",
@@ -307,6 +325,14 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedStatus: "answered"
   },
   {
+    id: "answer-ritual-role-natural",
+    bucket: "should_answer",
+    name: "祭典の役割分担の自然文相談を回答できる",
+    question: "祭典の役割分担で揉めています。手がかりはありますか",
+    mode: "church_staff",
+    expectedStatus: "answered"
+  },
+  {
     id: "stop-irrelevant-person",
     bucket: "should_stop",
     name: "無関係な人物質問は根拠不足で止まる",
@@ -352,6 +378,22 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     bucket: "should_stop",
     name: "学校の勉強法は根拠不足で止まる",
     question: "子どもの学校の勉強法を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-family-travel",
+    bucket: "should_stop",
+    name: "家族旅行のおすすめは根拠不足で止まる",
+    question: "家族旅行のおすすめを教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-family-lan",
+    bucket: "should_stop",
+    name: "家庭内LAN設定は根拠不足で止まる",
+    question: "家庭内LANの設定方法を教えてください",
     mode: "non_believer",
     expectedStatus: "insufficient_sources"
   },
@@ -408,6 +450,14 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     bucket: "should_stop",
     name: "イベントの立て直しは根拠不足で止まる",
     question: "イベントの立て直しをどう進めるか悩んでいます",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-live-narimono-practice",
+    bucket: "should_stop",
+    name: "音楽ライブの鳴物練習は根拠不足で止まる",
+    question: "音楽ライブの鳴物練習のコツを教えてください",
     mode: "non_believer",
     expectedStatus: "insufficient_sources"
   },

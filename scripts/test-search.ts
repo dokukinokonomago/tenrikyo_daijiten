@@ -98,6 +98,20 @@ const cases: SearchCase[] = [
     expectedCitationCount: 0
   },
   {
+    name: "家族旅行のおすすめは根拠不足で止まる",
+    question: "家族旅行のおすすめを教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
+    name: "家庭内LAN設定は根拠不足で止まる",
+    question: "家庭内LANの設定方法を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
     name: "戦争映画の質問は根拠不足で止まる",
     question: "戦争映画のおすすめはありますか",
     mode: "non_believer",
@@ -185,6 +199,13 @@ const cases: SearchCase[] = [
     expectedMinCitations: 1
   },
   {
+    name: "祭典の役割分担の自然文相談で回答できる",
+    question: "祭典の役割分担で揉めています。手がかりはありますか",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
     name: "後継者の自然文相談で回答できる",
     question: "後継者にどう伝えていくか手がかりを探したいです",
     mode: "church_staff",
@@ -229,6 +250,20 @@ const cases: SearchCase[] = [
   {
     name: "子どもへ道を伝える自然文相談で回答できる",
     question: "子どもに道をどう伝えるか悩んでいます",
+    mode: "believer",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "親孝行の自然文相談で回答できる",
+    question: "親孝行について教えから手がかりを探したいです",
+    mode: "believer",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "家の中がまとまらない自然文相談で回答できる",
+    question: "家の中がまとまらない時どう考えればよいですか",
     mode: "believer",
     expectedStatus: "answered",
     expectedMinCitations: 1
@@ -341,6 +376,13 @@ const cases: SearchCase[] = [
   {
     name: "イベント準備は根拠不足で止まる",
     question: "イベントの段取りが整わず困っています",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
+    name: "音楽ライブの鳴物練習は根拠不足で止まる",
+    question: "音楽ライブの鳴物練習のコツを教えてください",
     mode: "non_believer",
     expectedStatus: "insufficient_sources",
     expectedCitationCount: 0

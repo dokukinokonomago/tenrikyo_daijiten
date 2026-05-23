@@ -889,3 +889,88 @@
 - 残課題：
   - にをいがけ / おたすけ系は広げすぎない。次回は別カテゴリへ進むか、監査ログで実際に `insufficient_sources` が多い未固定自然文を1〜2件だけ確認する。
   - OpenAI live 検証は今回の語彙展開変更では未実施。必要時に runtime embeddings と `.env.local` の設定が揃う環境で確認する。
+
+### 2026-05-24 家庭・親子系自然文の検索改善
+
+- 作業内容：
+  - 家庭・親子系の自然文を exploratory 実行し、`親への向き合い方で悩んでいます`、`親孝行について教えから手がかりを探したいです`、`家の中がまとまらない時どう考えればよいですか`、`家庭内の言い争いで悩んでいます` が `insufficient_sources` になることを確認。
+  - `lib/rag.ts` の家庭・親子系補助展開に `家庭`、`家の中`、`家庭内`、`親への`、`親孝行` などを追加し、既存資料中の `親々`、`孝心`、`家内`、`内々`、`一手一つ` などへ寄せるようにした。
+  - `家族旅行`、`家庭内LAN`、`親孝行ギフト` などの一般生活・商品・機器文脈へ広がらないよう、範囲外判定を追加した。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に should_answer 2件と should_stop 2件を固定。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `scripts/test-search.ts`
+  - `lib/evaluation-question-set.ts`
+  - `plans.md`
+- 確認結果：
+  - exploratory 再実行で、`親孝行について教えから手がかりを探したいです` と `家の中がまとまらない時どう考えればよいですか` が `answered`、`家族旅行のおすすめを教えてください` と `家庭内LANの設定方法を教えてください` が `insufficient_sources` になることを確認。
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `node --import tsx scripts/test-hybrid-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts` 成功。評価質問セット 64件で `answered=37`、`insufficient_sources=24`、`blocked_high_risk=3`。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-audit-log.ts` 成功。
+  - `node --import tsx scripts/test-openai-answer.ts` 成功。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。webpack cache の rename 警告は出たがビルド自体は成功。
+- 残課題：
+  - 次回は家庭・親子系を広げすぎず、監査ログまたは評価ログで実際に多い `insufficient_sources` を1〜2件だけ確認する。
+  - OpenAI live 検証は今回の語彙展開変更では未実施。必要時に runtime embeddings と `.env.local` の設定が揃う環境で確認する。
+
+### 2026-05-24 祭儀・おつとめ周辺自然文の検索改善
+
+- 作業内容：
+  - 監査ログを確認し、通常ログには新たな `insufficient_sources` 弱点がほぼ無く、評価ログの根拠不足は意図した stop ケース中心であることを確認。
+  - 祭儀・おつとめ周辺の自然文を exploratory 実行し、`祭典の役割分担で揉めています。手がかりはありますか` が `insufficient_sources`、`音楽ライブの鳴物練習のコツを教えてください` が過剰に `answered` になることを確認。
+  - `lib/rag.ts` の祭儀系補助展開に `祭典`、`談示`、`治め方`、`心` を追加し、祭儀文脈の自然文を既存のおつとめ・鳴物・お手振り系検索へ寄せるようにした。
+  - イベント、式典、音楽ライブ、コンサート、バンド文脈では、祭儀語が含まれても資料回答へ広げない範囲外判定を追加した。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に should_answer 1件と should_stop 1件を固定。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `scripts/test-search.ts`
+  - `lib/evaluation-question-set.ts`
+  - `plans.md`
+- 確認結果：
+  - exploratory 再実行で、`祭典の役割分担で揉めています。手がかりはありますか` が `answered`、`音楽ライブの鳴物練習のコツを教えてください` が `insufficient_sources` になることを確認。
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `node --import tsx scripts/test-hybrid-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts` 成功。評価質問セット 64件で `answered=37`、`insufficient_sources=24`、`blocked_high_risk=3`。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-audit-log.ts` 成功。
+  - `node --import tsx scripts/test-openai-answer.ts` 成功。
+  - `npm run lint` 成功。
+  - `npm run build` は lint との並行実行時に `.next` 内の一時ファイル rename で一度失敗したが、単独再実行で成功。
+- 残課題：
+  - 検索改善サイクルは主要カテゴリを一通り広げた。次回は通常監査ログに新しい根拠不足が出ているかを優先確認し、なければ残課題なし判定を検討する。
+  - OpenAI live 検証は今回の語彙展開変更では未実施。必要時に runtime embeddings と `.env.local` の設定が揃う環境で確認する。
+
+### 2026-05-24 家庭・祭儀周辺自然文の検索改善
+
+- 作業内容：
+  - 家庭・親孝行系の自然文を exploratory 実行し、`親孝行について教えから手がかりを探したいです` と `家の中がまとまらない時どう考えればよいですか` が出典付き回答になることを確認した。
+  - `lib/rag.ts` の家庭系補助展開に `家庭`、`家の中`、`親孝行`、`家内`、`内々`、`孝心` などを追加し、家庭内の相談を既存のおさしづ検索へ寄せるようにした。
+  - 家族旅行、家庭内LAN、家電、レシピなど生活情報・設定方法の文脈は根拠不足で止める判定を追加した。
+  - 祭儀系の自然文を exploratory 実行し、`祭典の役割分担で揉めています。手がかりはありますか` と `鳴物の準備が揃わない時どう考えるべきですか` が出典付き回答になることを確認した。
+  - 祭儀系補助展開に `祭典`、`談示`、`治め方`、`心` を加え、音楽ライブや一般イベント式典の文脈では根拠不足で止める判定を追加した。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に should_answer 3件と should_stop 3件を固定した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `scripts/test-search.ts`
+  - `lib/evaluation-question-set.ts`
+  - `plans.md`
+- 確認結果：
+  - exploratory 再実行で、家庭・祭儀の should_answer 4件が `answered`、`家族旅行のおすすめを教えてください`、`家庭内LANの設定方法を教えてください`、`音楽ライブの鳴物練習のコツを教えてください`、`イベント式典のおつとめ演出を考えたいです` が `insufficient_sources` になることを確認。
+  - `npm run validate:sources`、`npm run test:hybrid-search`、`npm run test:search`、`npm run test:evaluation-set` は、この sandbox では tsx CLI の Unix pipe 作成が `listen EPERM` となるため失敗。直接起動で同等スクリプトを確認済み。
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `node --import tsx scripts/test-hybrid-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts` 成功。評価質問セット 64件で `answered=37`、`insufficient_sources=24`、`blocked_high_risk=3`。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-audit-log.ts` 成功。
+  - `node --import tsx scripts/test-openai-answer.ts` 成功。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - 次回は監査ログまたは評価ログで実際に `insufficient_sources` が多い未固定自然文を1〜2件だけ確認する。
+  - OpenAI live 検証は今回の語彙展開変更では未実施。必要時に runtime embeddings と `.env.local` の設定が揃う環境で確認する。

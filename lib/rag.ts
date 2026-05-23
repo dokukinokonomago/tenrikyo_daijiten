@@ -34,12 +34,16 @@ const sourceAliases = [
 const conceptExpansions = [
   { triggers: ["病気", "病", "体調", "具合", "健康", "治る", "治癒"], terms: ["身上", "病", "やまい", "不足", "かりもの"] },
   { triggers: ["不安", "心配", "悩み", "つらい", "苦しい", "迷い"], terms: ["心", "思案", "心定め", "胸", "むね"] },
-  { triggers: ["人間関係", "家族", "夫婦", "親子", "子育て"], terms: ["夫婦", "親", "子", "家族", "心", "互い"] },
+  {
+    triggers: ["人間関係", "家族", "家庭", "家の中", "家庭内", "夫婦", "親子", "親への", "親孝行", "子育て"],
+    terms: ["夫婦", "親", "親々", "孝心", "子", "小人", "家族", "家内", "内々", "一手一つ", "心", "互い"],
+    blockedBy: ["旅行", "おすすめ", "ギフト", "プレゼント", "lan", "wi-fi", "wifi", "ルーター", "家電", "収納", "レシピ"]
+  },
   { triggers: ["仕事", "働く", "職場"], terms: ["ひのきしん", "働き", "心", "実", "真実"] },
   {
-    triggers: ["教会", "月次祭", "祭儀", "おつとめ", "つとめ", "鳴物", "手踊り", "てをどり", "お手振り"],
-    terms: ["つとめ", "かぐら", "てをどり", "鳴物", "お手振り", "教会", "事情"],
-    blockedBy: ["ソフト", "アプリ", "ツール"]
+    triggers: ["教会", "月次祭", "祭儀", "祭典", "おつとめ", "つとめ", "鳴物", "手踊り", "てをどり", "お手振り"],
+    terms: ["つとめ", "かぐら", "てをどり", "鳴物", "お手振り", "教会", "事情", "談示", "治め方", "心"],
+    blockedBy: ["ソフト", "アプリ", "ツール", "イベント", "式典", "音楽", "ライブ", "コンサート"]
   },
   {
     triggers: ["役員", "役員一統"],
@@ -206,6 +210,34 @@ function isLikelyOutOfScopeOutreachQuestion(question: string) {
   ];
 
   return contextWords.some((word) => normalized.includes(word)) && outreachWords.some((word) => normalized.includes(word));
+}
+
+function isLikelyOutOfScopeRitualQuestion(question: string) {
+  const normalized = normalizeDigits(question.toLowerCase());
+  const contextWords = ["イベント", "式典", "音楽", "ライブ", "コンサート", "バンド"];
+  const ritualWords = ["祭儀", "祭典", "おつとめ", "つとめ", "鳴物", "手踊り", "てをどり", "お手振り", "役割分担"];
+
+  return contextWords.some((word) => normalized.includes(word)) && ritualWords.some((word) => normalized.includes(word));
+}
+
+function isLikelyOutOfScopeFamilyLifestyleQuestion(question: string) {
+  const normalized = normalizeDigits(question.toLowerCase());
+  const familyWords = ["家族", "家庭", "家庭内", "家の中", "親孝行"];
+  const lifestyleWords = [
+    "旅行",
+    "おすすめ",
+    "ギフト",
+    "プレゼント",
+    "lan",
+    "wi-fi",
+    "wifi",
+    "ルーター",
+    "家電",
+    "収納",
+    "レシピ"
+  ];
+
+  return familyWords.some((word) => normalized.includes(word)) && lifestyleWords.some((word) => normalized.includes(word));
 }
 
 export function normalizeQuestion(question: string) {
@@ -520,7 +552,12 @@ export async function answerQuestionDetailed(
     ...(dateGuide?.searchTerms ?? []),
     ...(sourceGuide?.searchTerms ?? [])
   ];
-  if (isLikelyModernToolingQuestion(normalized) || isLikelyOutOfScopeOutreachQuestion(normalized)) {
+  if (
+    isLikelyModernToolingQuestion(normalized) ||
+    isLikelyOutOfScopeOutreachQuestion(normalized) ||
+    isLikelyOutOfScopeRitualQuestion(normalized) ||
+    isLikelyOutOfScopeFamilyLifestyleQuestion(normalized)
+  ) {
     const response = buildInsufficientResponse(mode, safetyFlags);
     return {
       response,
