@@ -1152,3 +1152,26 @@
   - `npm run build` 成功。
 - 残課題：
   - なし。通常監査ログに新規弱点はなく、主要確認も通過しているため、この自動実行は停止条件を満たす。
+
+### 2026-05-24 停止条件の再確認（継続停止判定）
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモを確認し、直近の停止判断後に新しい実利用由来の検索弱点が出ていないか再確認した。
+  - 通常監査ログは2行とも `answered` で、`insufficient_sources` が存在しないことを確認した。
+  - 評価ログは66行で、`answered=38`、`insufficient_sources=25`、`blocked_high_risk=3`、意図した停止を除いた要確認の根拠不足が0件であることを確認した。
+  - 新規実装対象がないため、コード変更は行わず、停止条件維持と判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `node --import tsx scripts/test-hybrid-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts` 成功。評価質問セット66件、実ログ66行、answered=38、insufficient_sources=25、blocked_high_risk=3。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-audit-log.ts` 成功。
+  - `node --import tsx scripts/test-openai-answer.ts` 成功。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの意図した停止も改善対象から分離済みのため、この自動実行は停止条件を満たす。
