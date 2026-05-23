@@ -705,3 +705,44 @@
   - 文書追加のみ。コード変更なし。
 - 残課題：
   - 次回、このプロンプトを単発オートメーションに投入してPhase 5を実行する。
+
+### 2026-05-23 OpenAI embedding + hybrid検索導入
+
+- 作業内容：
+  - `lib/openai-config.ts` を追加し、OpenAI回答モデルの既定値を `gpt-4.1-mini`、embedding モデルの既定値を `text-embedding-3-small`、次元数の既定値を `512` として扱えるようにした。
+  - `lib/openai-embeddings.ts`、`lib/embedding-store.ts`、`scripts/create-embeddings.ts` を追加し、`data/runtime/source-embeddings.json` に runtime embeddings を生成・再利用できるようにした。
+  - `lib/rag.ts` に embedding 読み出し、質問ベクトル生成、語彙検索スコアと cosine 類似度の合成を追加し、JSON検索を残したまま hybrid 検索へ拡張した。
+  - 回帰テストが実APIに依存しないよう、`test:search`、`test:evaluation-set`、`test:audit-log`、`run:evaluation` は `ENABLE_OPENAI_RAG=false` で固定した。
+  - `scripts/test-hybrid-search.ts` を追加し、hybrid の閾値とスコア合成が崩れていないことを確認できるようにした。
+  - `scripts/test-openai-live.ts` を追加し、runtime embeddings を前提に `openai_rag` と hybrid 検索の end-to-end を実APIで確認できるようにした。
+  - `README.md` と `docs/SEARCH_STRATEGY.md` を現在の実装に合わせて更新した。
+  - OpenAI API を使って全 6964 チャンクの embeddings を生成し、`data/runtime/source-embeddings.json` を作成した。
+- 変更ファイル：
+  - `lib/openai-config.ts`
+  - `lib/openai-embeddings.ts`
+  - `lib/embedding-store.ts`
+  - `lib/openai-answer.ts`
+  - `lib/rag.ts`
+  - `lib/types.ts`
+  - `scripts/create-embeddings.ts`
+  - `scripts/test-hybrid-search.ts`
+  - `scripts/test-openai-live.ts`
+  - `package.json`
+  - `README.md`
+  - `docs/SEARCH_STRATEGY.md`
+  - `plans.md`
+- 確認結果：
+  - `npm run create:embeddings` 成功。`data/runtime/source-embeddings.json` を生成。
+  - `npm run validate:sources` 成功。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run test:search` 成功。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run run:evaluation` 成功。評価質問セット 37件で `answered=23`、`insufficient_sources=11`、`blocked_high_risk=3`。
+  - `npm run test:openai-live` 成功。3件の実APIケースで `generationType=openai_rag` と hybrid retrieval 記録を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - `data/runtime/source-embeddings.json` は runtime 生成物であり git 管理しない。
+  - ローカル実行で OpenAI 回答を常時使うには、`.env.local` 側でも `ENABLE_OPENAI_RAG=true` を維持する必要がある。

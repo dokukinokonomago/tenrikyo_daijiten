@@ -1,8 +1,10 @@
 import { glossaryTerms, sourceChunks } from "./sample-data";
 import { getConcernCategoryById } from "./concern-categories";
 import { getDateGuideById } from "./date-guides";
+import { loadSourceEmbeddingStore } from "./embedding-store";
 import { getSourceGuideById } from "./source-guides";
 import { generateOpenAIAnswer } from "./openai-answer";
+import { createSingleEmbedding, isOpenAIEmbeddingEnabled } from "./openai-embeddings";
 import type {
   AnswerAuditLog,
   AnswerQuestionOptions,
@@ -235,7 +237,56 @@ function scoreChunk(question: string, chunk: SourceChunk, expandedTerms: string[
   );
 }
 
-function retrieve(
+type RetrievalCandidate = {
+  chunk: SourceChunk;
+  score: number;
+  lexicalScore: number;
+  embeddingScore: number | null;
+  retrievalMethod: "lexical" | "hybrid";
+};
+
+function cosineSimilarity(left: number[], right: number[]) {
+  let dot = 0;
+  let leftMagnitude = 0;
+  let rightMagnitude = 0;
+
+  for (let index = 0; index < left.length; index += 1) {
+    const leftValue = left[index] ?? 0;
+    const rightValue = right[index] ?? 0;
+    dot += leftValue * rightValue;
+    leftMagnitude += leftValue * leftValue;
+    rightMagnitude += rightValue * rightValue;
+  }
+
+  if (leftMagnitude === 0 || rightMagnitude === 0) {
+    return 0;
+  }
+
+  return dot / (Math.sqrt(leftMagnitude) * Math.sqrt(rightMagnitude));
+}
+
+function buildQueryEmbeddingInput(question: string, expandedTerms: string[], locationTokens: string[]) {
+  const additions = [
+    expandedTerms.length > 0 ? `関連語: ${expandedTerms.join("、")}` : null,
+    locationTokens.length > 0 ? `位置語: ${locationTokens.join("、")}` : null
+  ].filter(Boolean);
+
+  return additions.length > 0 ? `${question}\n${additions.join("\n")}` : question;
+}
+
+export function combineRetrievalScores(lexicalScore: number, embeddingScore: number | null) {
+  if (embeddingScore === null) {
+    return lexicalScore;
+  }
+
+  return lexicalScore + embeddingScore * 10;
+}
+
+export function shouldIncludeRetrievalCandidate(lexicalScore: number, embeddingScore: number | null, finalScore: number) {
+  return lexicalScore >= 4 || (embeddingScore ?? 0) >= 0.55 || finalScore >= 8;
+}
+
+async function retrieve(
   question: string,
   mode: AudienceMode,
   relatedTerms: GlossaryTerm[],
@@ -246,13 +297,53 @@ function retrieve(
   const requestedSources = forcedSourceNames.length > 0 ? forcedSourceNames : detectRequestedSources(question);
   const expandedTerms = expandSearchTerms(question, relatedTerms, extraTerms);
   const locationTokens = extractLocationTokens(question);
-  return sourceChunks
+  const filteredChunks = sourceChunks
     .filter((chunk) => chunk.audienceLevels.includes(mode))
     .filter((chunk) => requestedSources.length === 0 || requestedSources.includes(chunk.sourceName))
-    .filter((chunk) => requiredLocationTerms.every((term) => compact(chunk.locationLabel).includes(compact(term))))
-    .map((chunk) => ({ chunk, score: scoreChunk(question, chunk, expandedTerms, locationTokens) }))
-    .filter((item) => item.score >= 4)
-    .sort((a, b) => b.score - a.score)
+    .filter((chunk) => requiredLocationTerms.every((term) => compact(chunk.locationLabel).includes(compact(term))));
+
+  const lexicalCandidates = filteredChunks.map((chunk) => ({
+    chunk,
+    lexicalScore: scoreChunk(question, chunk, expandedTerms, locationTokens)
+  }));
+
+  let embeddingScoresByChunkId: Map<string, number> | null = null;
+  const embeddingStore = await loadSourceEmbeddingStore();
+
+  if (embeddingStore && isOpenAIEmbeddingEnabled()) {
+    try {
+      const queryEmbedding = await createSingleEmbedding(buildQueryEmbeddingInput(question, expandedTerms, locationTokens), {
+        model: embeddingStore.model,
+        dimensions: embeddingStore.dimensions
+      });
+      const vectorsByChunkId = new Map(embeddingStore.items.map((item) => [item.chunkId, item.values]));
+      embeddingScoresByChunkId = new Map(
+        filteredChunks
+          .map((chunk) => {
+            const vector = vectorsByChunkId.get(chunk.id);
+            return vector ? [chunk.id, cosineSimilarity(queryEmbedding.vector, vector)] : null;
+          })
+          .filter((entry): entry is [string, number] => entry !== null)
+      );
+    } catch {
+      embeddingScoresByChunkId = null;
+    }
+  }
+
+  return lexicalCandidates
+    .map<RetrievalCandidate>((candidate) => {
+      const embeddingScore = embeddingScoresByChunkId?.get(candidate.chunk.id) ?? null;
+      const score = combineRetrievalScores(candidate.lexicalScore, embeddingScore);
+      return {
+        chunk: candidate.chunk,
+        score,
+        lexicalScore: candidate.lexicalScore,
+        embeddingScore,
+        retrievalMethod: embeddingScore === null ? "lexical" : "hybrid"
+      };
+    })
+    .filter((candidate) => shouldIncludeRetrievalCandidate(candidate.lexicalScore, candidate.embeddingScore, candidate.score))
+    .sort((left, right) => right.score - left.score)
     .slice(0, 3);
 }
 
@@ -392,7 +483,7 @@ export async function answerQuestionDetailed(
   const forcedSourceNames = Array.from(
     new Set([...(sourceGuide ? [sourceGuide.sourceName] : []), ...(dateGuide ? [dateGuide.sourceName] : [])])
   );
-  const results = retrieve(
+  const results = await retrieve(
     normalized,
     mode,
     relatedTerms,
@@ -404,6 +495,9 @@ export async function answerQuestionDetailed(
   const retrievalScores: RetrievalScoreEntry[] = results.map((result, index) => ({
     chunkId: result.chunk.id,
     score: result.score,
+    lexicalScore: result.lexicalScore,
+    embeddingScore: result.embeddingScore,
+    retrievalMethod: result.retrievalMethod,
     sourceName: result.chunk.sourceName,
     locationLabel: result.chunk.locationLabel,
     selected: selectedChunkIds.has(result.chunk.id),

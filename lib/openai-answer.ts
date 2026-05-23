@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { getOpenAIAnswerModel, isOpenAIAnswerEnabled } from "./openai-config";
 import type { AudienceMode, SourceChunk } from "./types";
 
 type ModelAnswer = {
@@ -12,14 +13,6 @@ export type OpenAIGenerationResult = {
 };
 
 const forbiddenAnswerPatterns = [/おやさまなら/, /必ず.{0,12}治/, /必ず.{0,12}救/, /奇跡.{0,12}起/];
-
-function isOpenAIEnabled() {
-  return Boolean(
-    process.env.ENABLE_OPENAI_RAG === "true" &&
-      process.env.OPENAI_API_KEY &&
-      process.env.OPENAI_ANSWER_MODEL
-  );
-}
 
 function buildPrompt(mode: AudienceMode, question: string, chunks: SourceChunk[], safetyFlags: string[]) {
   const context = chunks
@@ -105,13 +98,14 @@ export async function generateOpenAIAnswer(
   chunks: SourceChunk[],
   safetyFlags: string[]
 ): Promise<OpenAIGenerationResult | null> {
-  if (!isOpenAIEnabled()) {
+  if (!isOpenAIAnswerEnabled()) {
     return null;
   }
 
   const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  const model = getOpenAIAnswerModel();
   const completion = await client.chat.completions.create({
-    model: process.env.OPENAI_ANSWER_MODEL as string,
+    model,
     messages: [
       {
         role: "user",
@@ -133,6 +127,6 @@ export async function generateOpenAIAnswer(
 
   return {
     answer: parsed.answer,
-    modelName: process.env.OPENAI_ANSWER_MODEL as string
+    modelName: model
   };
 }

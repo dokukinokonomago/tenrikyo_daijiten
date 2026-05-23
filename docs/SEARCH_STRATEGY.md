@@ -4,7 +4,7 @@
 
 ## 方針
 
-現在のMVPは、PostgreSQL + pgvectorへ移行する前のJSON検索で動いている。
+現在のMVPは、PostgreSQL + pgvectorへ移行する前段階として、JSON検索と OpenAI embeddings を使った hybrid 検索で動いている。
 
 そのため、次の3種類を優先して検索精度を上げる。
 
@@ -21,6 +21,7 @@
 - 質問語を原典側の語へ補助展開する
 - 用語辞書の表記ゆれを検索語へ追加する
 - 本文、要約、キーワード、位置情報を合わせてスコアリングする
+- `data/runtime/source-embeddings.json` が存在する場合は、OpenAI embeddings で質問ベクトルを生成し、語彙検索スコアと再合成する
 - Unicode正規化により、濁点分離や全角数字の入力ゆれを吸収する
 - みかぐらうたの節・下り目指定では、算用数字を漢数字の位置表記へ補助変換する
 
@@ -36,6 +37,7 @@
 検索を変更したら、次を実行する。
 
 ```bash
+npm run test:hybrid-search
 npm run test:search
 ```
 
@@ -52,10 +54,10 @@ npm run test:search
 
 ## 今後
 
-JSON検索はMVP用である。次の段階では、PostgreSQL + pgvectorで以下を実装する。
+runtime hybrid 検索はMVP用である。次の段階では、PostgreSQL + pgvectorで以下を実装する。
 
-- キーワード検索
-- ベクトル検索
-- ハイブリッド再ランキング
+- DB上のキーワード検索
+- DB上のベクトル検索
+- DB上のハイブリッド再ランキング
 - 出典単位の絞り込み
 - 回答ログへの検索スコア保存

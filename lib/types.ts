@@ -85,6 +85,9 @@ export type AnswerQuestionOptions = {
 export type RetrievalScoreEntry = {
   chunkId: string;
   score: number;
+  lexicalScore?: number;
+  embeddingScore?: number | null;
+  retrievalMethod?: "lexical" | "hybrid";
   sourceName: string;
   locationLabel: string;
   selected: boolean;
@@ -145,4 +148,18 @@ export type EvaluationQuestionCase = {
   expectedLocationIncludes?: string;
   expectedSafetyFlags?: SafetyFlag[];
   expectedRelatedTerm?: string;
+};
+
+export type SourceEmbeddingRecord = {
+  chunkId: string;
+  contentHash: string;
+  values: number[];
+};
+
+export type SourceEmbeddingStore = {
+  model: string;
+  dimensions: number;
+  generatedAt: string;
+  chunkCount: number;
+  items: SourceEmbeddingRecord[];
 };

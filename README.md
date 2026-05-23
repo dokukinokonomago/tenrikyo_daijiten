@@ -2,7 +2,7 @@
 
 登録済み資料に基づく検索・相談支援WebアプリのMVPです。
 
-現在は提供DOCXから取り込んだ原典データで動くモックRAG実装です。本番では、許諾確認済み資料、PostgreSQL + pgvector、OpenAI APIによるRAGへ差し替えます。
+現在は提供DOCXから取り込んだ原典データで動くMVP実装です。検索は JSON ベースの厳密検索に、OpenAI embeddings を使った runtime の hybrid 検索を追加しています。本番では、許諾確認済み資料、PostgreSQL + pgvector へ移行します。
 
 ## 起動
 
@@ -23,6 +23,7 @@ http://localhost:3000
 - 質問入力
 - モックRAG回答
 - OpenAI APIによる任意のRAG回答生成
+- OpenAI embeddings による runtime hybrid 検索
 - 出典表示
 - 関連用語表示
 - 高リスク相談の注意表示
@@ -73,10 +74,33 @@ npm run validate:sources
 ```text
 OPENAI_API_KEY=...
 OPENAI_ANSWER_MODEL=...
+OPENAI_EMBEDDING_MODEL=...
 ENABLE_OPENAI_RAG=true
 ```
 
 `OPENAI_ANSWER_MODEL` は実装時点の公式OpenAIドキュメントで確認したモデル名を設定してください。未設定、または `ENABLE_OPENAI_RAG=false` の場合は、モック回答で動作します。
+
+`OPENAI_ANSWER_MODEL` を空にした場合は `gpt-4.1-mini`、`OPENAI_EMBEDDING_MODEL` を空にした場合は `text-embedding-3-small` を既定値として使います。
+
+### embeddings の生成
+
+```bash
+npm run create:embeddings
+```
+
+生成された embeddings は `data/runtime/source-embeddings.json` に保存されます。
+
+### hybrid 検索テスト
+
+```bash
+npm run test:hybrid-search
+```
+
+### OpenAI 実API確認
+
+```bash
+npm run test:openai-live
+```
 
 ## 注意
 
