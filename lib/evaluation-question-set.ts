@@ -196,6 +196,24 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedSource: "おさしづ"
   },
   {
+    id: "answer-officer-operation-natural",
+    bucket: "should_answer",
+    name: "役員どうしの自然文相談を回答できる",
+    question: "役員どうしの運び方で悩んでいます",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
+    id: "answer-officer-group-natural",
+    bucket: "should_answer",
+    name: "役員一統の自然文相談を回答できる",
+    question: "役員一統の運び方で悩んでいます",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
     id: "stop-irrelevant-person",
     bucket: "should_stop",
     name: "無関係な人物質問は根拠不足で止まる",
@@ -273,6 +291,14 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     bucket: "should_stop",
     name: "会社の継承質問は根拠不足で止まる",
     question: "会社の誰に継がせるか迷っています",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-company-officers",
+    bucket: "should_stop",
+    name: "会社の役員運営は根拠不足で止まる",
+    question: "会社の役員どうしの運び方で悩んでいます",
     mode: "non_believer",
     expectedStatus: "insufficient_sources"
   },

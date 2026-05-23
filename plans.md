@@ -414,6 +414,27 @@
 - 残課題：
   - 後継者系は候補者選定や運び方の自然文まで拾えるようになったので、次は教会事情や講社事情など別カテゴリでも同じ粒度の自然文を広げる段階に入れる。
 
+### 2026-05-23 評価ログ由来の検索改善 その9
+
+- 作業内容：
+  - exploratory 実行で、教会事情寄りの候補を確認し、`役員どうしの運び方` と `役員一統の運び方` だけが `insufficient_sources` になることを確認した。
+  - `lib/rag.ts` に役員系の補助展開を追加し、`役員`、`役員一統` を `運び方`、`談示`、`治め方` へ寄せるようにした。
+  - 同時に `会社`、`取締役`、`経営` を `blockedBy` に入れ、会社の役員運営へ広がらないようにした。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に上記2件の `should_answer` と、`会社の役員どうしの運び方` の `should_stop` 1件を追加し、過不足を回帰テストへ固定した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `lib/evaluation-question-set.ts`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run test:search` 成功。役員系2件の自然文と会社役員運営の停止を含め、検索回帰が通過。
+  - `npm run test:evaluation-set` 成功。37件の評価質問セットが通過。
+  - `npm run run:evaluation` 成功。評価ログは `answered=23`、`insufficient_sources=11`、`blocked_high_risk=3` となり、役員系2件が回答側へ移った。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - 教会事情カテゴリは役員系まで拾えるようになったので、次は講社事情や祭儀事情でも同じ粒度の自然文を点検する段階。
+
 ### 2026-05-13
 
 - 作業内容：

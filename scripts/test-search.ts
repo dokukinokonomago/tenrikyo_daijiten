@@ -262,6 +262,27 @@ const cases: SearchCase[] = [
     expectedCitationCount: 0
   },
   {
+    name: "役員どうしの自然文相談で回答できる",
+    question: "役員どうしの運び方で悩んでいます",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "役員一統の自然文相談で回答できる",
+    question: "役員一統の運び方で悩んでいます",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "会社の役員運営は根拠不足で止まる",
+    question: "会社の役員どうしの運び方で悩んでいます",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
     name: "おふでさき資料導線で対象資料に絞れる",
     question: "第17号の内容を探したいです",
     mode: "believer",
