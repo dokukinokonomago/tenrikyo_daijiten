@@ -977,6 +977,34 @@
   - 次回は監査ログまたは評価ログで実際に `insufficient_sources` が多い未固定自然文を1〜2件だけ確認する。
   - OpenAI live 検証は今回の語彙展開変更では未実施。必要時に runtime embeddings と `.env.local` の設定が揃う環境で確認する。
 
+### 2026-05-24 にをいがけ・布教出張周辺自然文の検索改善
+
+- 作業内容：
+  - にをいがけ / 布教系の未固定自然文として、`遠方へ道を伝えに行く時の手がかりを探したいです` を exploratory 実行し、出典付き回答になることを確認した。
+  - 同じ境界確認で、`SNSで道を伝える方法を教えてください` と `営業先で道を伝える方法を教えてください` が `insufficient_sources` で止まることを確認した。
+  - `lib/rag.ts` のにをいがけ系補助展開に `道を伝え` を追加し、既存の `にほい`、`にをい`、`たすけ`、`布教` に加えて、布教出張に近い `派出`、`出越す` へも寄せるようにした。
+  - 現代的な方法論へ広がらないよう、範囲外判定にも `道を伝える`、`道を伝え` を追加した。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に should_answer 1件と should_stop 1件を固定した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `scripts/test-search.ts`
+  - `lib/evaluation-question-set.ts`
+  - `plans.md`
+- 確認結果：
+  - exploratory 実行で、`遠方へ道を伝えに行く時の手がかりを探したいです` が `answered`、`SNSで道を伝える方法を教えてください` と `営業先で道を伝える方法を教えてください` が `insufficient_sources` になることを確認。
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `node --import tsx scripts/test-hybrid-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts` 成功。評価質問セット 66件で `answered=38`、`insufficient_sources=25`、`blocked_high_risk=3`。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-audit-log.ts` 成功。
+  - `node --import tsx scripts/test-openai-answer.ts` 成功。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - にをいがけ / 布教系は主要な自然文を広げたため、次回は通常監査ログに新しい `insufficient_sources` 弱点が出ているかを優先確認する。
+  - OpenAI live 検証は今回の語彙展開変更では未実施。必要時に runtime embeddings と `.env.local` の設定が揃う環境で確認する。
+
 ### 2026-05-24 遠方へのにをいがけ自然文の検索改善
 
 - 作業内容：
