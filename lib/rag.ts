@@ -47,8 +47,17 @@ const conceptExpansions = [
     blockedBy: ["会社", "取締役", "経営"]
   },
   {
-    triggers: ["にをいがけ", "布教", "声かけ", "おたすけ", "信仰を人に勧める", "教えを伝える", "道を伝える"],
-    terms: ["にほい", "にをい", "たすけ", "ひのきしん"],
+    triggers: [
+      "にをいがけ",
+      "布教",
+      "声かけ",
+      "おたすけ",
+      "信仰を人に勧める",
+      "教えを伝える",
+      "道を伝える",
+      "道を広める"
+    ],
+    terms: ["にほい", "にをい", "たすけ", "ひのきしん", "布教"],
     blockedBy: ["営業", "販売", "マーケティング", "広告", "sns"]
   },
   { triggers: ["おぢば", "ぢば"], terms: ["ぢば", "やしき", "かんろだい"] },
@@ -172,7 +181,7 @@ function isLikelyModernToolingQuestion(question: string) {
 function isLikelyOutOfScopeOutreachQuestion(question: string) {
   const normalized = normalizeDigits(question.toLowerCase());
   const contextWords = ["営業", "販売", "マーケティング", "広告", "sns"];
-  const outreachWords = ["声かけ", "布教", "勧誘", "勧める"];
+  const outreachWords = ["声かけ", "布教", "勧誘", "勧める", "おたすけ", "にをいがけ"];
 
   return contextWords.some((word) => normalized.includes(word)) && outreachWords.some((word) => normalized.includes(word));
 }

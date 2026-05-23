@@ -496,6 +496,33 @@
   - にをいがけ / 布教系は今回1件だけ改善したため、次回は `布教先でどう声をかけるか`、`おたすけに向かう時` など、直接語に近いが出典の寄り方に差が出る自然文を継続確認する。
   - `tsx` CLI がこのサンドボックスでは IPC ソケット作成で失敗するため、同環境では `node --import tsx ...` で検証する。
 
+### 2026-05-23 評価ログ由来の検索改善 その13
+
+- 作業内容：
+  - exploratory 実行で、`布教先でどう声をかけるか悩んでいます`、`おたすけに向かう時に大切なことは何ですか`、`にをいがけで相手にどう話せばよいですか` は既に回答できることを確認した。
+  - 同じ探索で、原典に近い `人に道を広める時の手がかりを探したいです` が `insufficient_sources` になる一方、`SNSでおたすけを広げる方法を教えてください` と `マーケティングでおたすけを広げる方法を教えてください` が過剰に回答側へ漏れることを確認した。
+  - `lib/rag.ts` のにをいがけ系補助展開に `道を広める` と `布教` を追加し、直接語に近い自然文だけを資料語へ寄せるようにした。
+  - 資料外の現代的な方法論へ広がらないよう、営業・販売・マーケティング・広告・SNS 文脈の早期停止判定に `おたすけ` と `にをいがけ` を追加した。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に、上記1件の `should_answer` と SNS/マーケティング系2件の `should_stop` を追加した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `lib/evaluation-question-set.ts`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` 成功。追加したにをいがけ系1件と停止2件を含め、検索回帰が通過。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。評価質問セット一括実行と改善用集計が通過。
+  - `node --import tsx scripts/test-hybrid-search.ts` 成功。hybrid retrieval のスコア規則が通過。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-audit-log.ts` 成功。監査ログ構築・読み取り・集計が通過。
+  - `node --import tsx scripts/test-openai-answer.ts` 成功。OpenAI 応答ガード6件が通過。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts` 成功。評価ログは `answered=30`、`insufficient_sources=17`、`blocked_high_risk=3` となった。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - にをいがけ / 布教系は、直接語に近い自然文と現代的な方法論の境界を引き続き監査ログで確認する。
+  - 次に進めるなら、布教「願」「心組」「出張」など、おさしづ内の布教事情に近い自然文を少数だけ追加探索する。
+
 ### 2026-05-13
 
 - 作業内容：

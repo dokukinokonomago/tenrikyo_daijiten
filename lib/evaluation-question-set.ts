@@ -267,6 +267,14 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedStatus: "answered"
   },
   {
+    id: "answer-nioigake-spread-path-natural",
+    bucket: "should_answer",
+    name: "人に道を広める自然文相談を回答できる",
+    question: "人に道を広める時の手がかりを探したいです",
+    mode: "believer",
+    expectedStatus: "answered"
+  },
+  {
     id: "stop-irrelevant-person",
     bucket: "should_stop",
     name: "無関係な人物質問は根拠不足で止まる",
@@ -384,6 +392,22 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     bucket: "should_stop",
     name: "SNS布教の方法論は根拠不足で止まる",
     question: "SNSで布教する方法を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-sns-otasuke",
+    bucket: "should_stop",
+    name: "SNSおたすけの方法論は根拠不足で止まる",
+    question: "SNSでおたすけを広げる方法を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-marketing-otasuke",
+    bucket: "should_stop",
+    name: "マーケティングのおたすけ方法論は根拠不足で止まる",
+    question: "マーケティングでおたすけを広げる方法を教えてください",
     mode: "non_believer",
     expectedStatus: "insufficient_sources"
   },

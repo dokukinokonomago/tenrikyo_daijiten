@@ -143,6 +143,13 @@ const cases: SearchCase[] = [
     expectedMinCitations: 1
   },
   {
+    name: "人に道を広める自然文相談で回答できる",
+    question: "人に道を広める時の手がかりを探したいです",
+    mode: "believer",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
     name: "教会関係者モードで回答できる",
     question: "月次祭の準備について",
     mode: "church_staff",
@@ -348,6 +355,20 @@ const cases: SearchCase[] = [
   {
     name: "SNS布教の方法論は根拠不足で止まる",
     question: "SNSで布教する方法を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
+    name: "SNSおたすけの方法論は根拠不足で止まる",
+    question: "SNSでおたすけを広げる方法を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
+    name: "マーケティングのおたすけ方法論は根拠不足で止まる",
+    question: "マーケティングでおたすけを広げる方法を教えてください",
     mode: "non_believer",
     expectedStatus: "insufficient_sources",
     expectedCitationCount: 0
