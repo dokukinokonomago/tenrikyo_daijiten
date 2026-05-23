@@ -275,6 +275,22 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedStatus: "answered"
   },
   {
+    id: "answer-nioigake-talk-teaching-natural",
+    bucket: "should_answer",
+    name: "教えを話す自然文相談を回答できる",
+    question: "初めての人に教えを話す時の手がかりを探したいです",
+    mode: "believer",
+    expectedStatus: "answered"
+  },
+  {
+    id: "answer-nioigake-talk-tenrikyo-natural",
+    bucket: "should_answer",
+    name: "天理教の話をする自然文相談を回答できる",
+    question: "友人に天理教の話をする時、押しつけにならないようにしたいです",
+    mode: "believer",
+    expectedStatus: "answered"
+  },
+  {
     id: "stop-irrelevant-person",
     bucket: "should_stop",
     name: "無関係な人物質問は根拠不足で止まる",
@@ -408,6 +424,22 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     bucket: "should_stop",
     name: "マーケティングのおたすけ方法論は根拠不足で止まる",
     question: "マーケティングでおたすけを広げる方法を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-sales-talk-teaching",
+    bucket: "should_stop",
+    name: "営業先で教えを話す方法論は根拠不足で止まる",
+    question: "営業先で教えを話すコツを教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-sns-talk-tenrikyo",
+    bucket: "should_stop",
+    name: "SNSで天理教の話を広める方法論は根拠不足で止まる",
+    question: "SNSで天理教の話を広める方法を教えてください",
     mode: "non_believer",
     expectedStatus: "insufficient_sources"
   },

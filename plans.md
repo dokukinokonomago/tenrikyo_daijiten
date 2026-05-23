@@ -834,3 +834,31 @@
 - 残課題：
   - `data/runtime/source-embeddings.json` は runtime 生成物であり git 管理しない。
   - ローカル実行で OpenAI 回答を常時使うには、`.env.local` 側でも `ENABLE_OPENAI_RAG=true` を維持する必要がある。
+
+### 2026-05-23 にをいがけ周辺自然文の検索改善
+
+- 作業内容：
+  - にをいがけ / 布教系の周辺自然文を exploratory 実行し、`初めての人に教えを話す時の手がかりを探したいです` と `友人に天理教の話をする時、押しつけにならないようにしたいです` が `insufficient_sources` になることを確認。
+  - `lib/rag.ts` のにをいがけ系補助展開に `教えを話す`、`天理教の話`、`道を話す` を追加し、原典寄りの自然文を既存の `にほい`、`たすけ`、`ひのきしん` 系検索へ寄せるようにした。
+  - 営業、販売、マーケティング、広告、SNS 文脈では、同じ表現を方法論質問として扱わないように範囲外判定にも追加。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に should_answer 2件と should_stop 2件を固定。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `scripts/test-search.ts`
+  - `lib/evaluation-question-set.ts`
+  - `plans.md`
+- 確認結果：
+  - exploratory 再実行で、上記 should_answer 2件が `answered`、`営業先で教えを話すコツを教えてください` と `SNSで天理教の話を広める方法を教えてください` が `insufficient_sources` になることを確認。
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `node --import tsx scripts/test-hybrid-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts` 成功。評価質問セット 54件で `answered=32`、`insufficient_sources=19`、`blocked_high_risk=3`。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-audit-log.ts` 成功。
+  - `node --import tsx scripts/test-openai-answer.ts` 成功。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `npm run validate:sources`、`npm run test:hybrid-search`、`npm run test:search` は、この sandbox では tsx CLI の Unix pipe 作成が `listen EPERM` となるため失敗。直接起動で同等スクリプトを確認済み。
+- 残課題：
+  - 次回は、にをいがけ系をさらに広げすぎず、身近な人への声かけ / おたすけ系の未固定自然文を数件だけ探索する。
+  - OpenAI live 検証は今回の語彙展開変更では未実施。必要時に runtime embeddings と `.env.local` の設定が揃う環境で確認する。

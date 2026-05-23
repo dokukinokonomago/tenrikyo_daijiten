@@ -54,6 +54,9 @@ const conceptExpansions = [
       "おたすけ",
       "信仰を人に勧める",
       "教えを伝える",
+      "教えを話す",
+      "天理教の話",
+      "道を話す",
       "道を伝える",
       "道を広める"
     ],
@@ -181,7 +184,18 @@ function isLikelyModernToolingQuestion(question: string) {
 function isLikelyOutOfScopeOutreachQuestion(question: string) {
   const normalized = normalizeDigits(question.toLowerCase());
   const contextWords = ["営業", "販売", "マーケティング", "広告", "sns"];
-  const outreachWords = ["声かけ", "布教", "勧誘", "勧める", "おたすけ", "にをいがけ"];
+  const outreachWords = [
+    "声かけ",
+    "布教",
+    "勧誘",
+    "勧める",
+    "おたすけ",
+    "にをいがけ",
+    "教えを話す",
+    "天理教の話",
+    "道を話す",
+    "道を広める"
+  ];
 
   return contextWords.some((word) => normalized.includes(word)) && outreachWords.some((word) => normalized.includes(word));
 }
