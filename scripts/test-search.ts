@@ -164,6 +164,20 @@ const cases: SearchCase[] = [
     expectedMinCitations: 1
   },
   {
+    name: "友人への声かけ自然文相談で回答できる",
+    question: "困っている友人にどう声をかければよいか、教えから手がかりを探したいです",
+    mode: "believer",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "悩む人に寄り添う自然文相談で回答できる",
+    question: "悩んでいる人に寄り添う時の手がかりを探したいです",
+    mode: "believer",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
     name: "教会関係者モードで回答できる",
     question: "月次祭の準備について",
     mode: "church_staff",
@@ -397,6 +411,20 @@ const cases: SearchCase[] = [
   {
     name: "SNSで天理教の話を広める方法論は根拠不足で止まる",
     question: "SNSで天理教の話を広める方法を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
+    name: "営業先で声をかける方法論は根拠不足で止まる",
+    question: "営業先で困っている人に声をかける方法を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
+    name: "広告で寄り添う表現を作る方法論は根拠不足で止まる",
+    question: "広告で悩んでいる人に寄り添う表現を作る方法を教えてください",
     mode: "non_believer",
     expectedStatus: "insufficient_sources",
     expectedCitationCount: 0

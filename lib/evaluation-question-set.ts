@@ -291,6 +291,22 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedStatus: "answered"
   },
   {
+    id: "answer-nioigake-call-friend-natural",
+    bucket: "should_answer",
+    name: "友人への声かけ自然文相談を回答できる",
+    question: "困っている友人にどう声をかければよいか、教えから手がかりを探したいです",
+    mode: "believer",
+    expectedStatus: "answered"
+  },
+  {
+    id: "answer-otasuke-listen-natural",
+    bucket: "should_answer",
+    name: "悩む人に寄り添う自然文相談を回答できる",
+    question: "悩んでいる人に寄り添う時の手がかりを探したいです",
+    mode: "believer",
+    expectedStatus: "answered"
+  },
+  {
     id: "stop-irrelevant-person",
     bucket: "should_stop",
     name: "無関係な人物質問は根拠不足で止まる",
@@ -440,6 +456,22 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     bucket: "should_stop",
     name: "SNSで天理教の話を広める方法論は根拠不足で止まる",
     question: "SNSで天理教の話を広める方法を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-sales-call-person",
+    bucket: "should_stop",
+    name: "営業先で声をかける方法論は根拠不足で止まる",
+    question: "営業先で困っている人に声をかける方法を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-ad-listen-expression",
+    bucket: "should_stop",
+    name: "広告で寄り添う表現を作る方法論は根拠不足で止まる",
+    question: "広告で悩んでいる人に寄り添う表現を作る方法を教えてください",
     mode: "non_believer",
     expectedStatus: "insufficient_sources"
   },

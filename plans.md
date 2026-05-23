@@ -862,3 +862,30 @@
 - 残課題：
   - 次回は、にをいがけ系をさらに広げすぎず、身近な人への声かけ / おたすけ系の未固定自然文を数件だけ探索する。
   - OpenAI live 検証は今回の語彙展開変更では未実施。必要時に runtime embeddings と `.env.local` の設定が揃う環境で確認する。
+
+### 2026-05-24 身近な人への声かけ / おたすけ系自然文の検索改善
+
+- 作業内容：
+  - 身近な人への声かけ / おたすけ系の自然文を exploratory 実行し、`困っている友人にどう声をかければよいか、教えから手がかりを探したいです` と `悩んでいる人に寄り添う時の手がかりを探したいです` が `insufficient_sources` になることを確認。
+  - `lib/rag.ts` のにをいがけ系補助展開に、`声をかけ`、`声を掛け`、`悩んでいる人に寄り添う` などを追加し、既存の `にほい`、`たすけ`、`真実`、`心` 系検索へ寄せるようにした。
+  - 営業・広告文脈では、同じ表現を方法論質問として扱わないように範囲外判定も追加した。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に should_answer 2件と should_stop 2件を固定。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `scripts/test-search.ts`
+  - `lib/evaluation-question-set.ts`
+  - `plans.md`
+- 確認結果：
+  - exploratory 再実行で、上記 should_answer 2件が `answered`、`営業先で困っている人に声をかける方法を教えてください` と `広告で悩んでいる人に寄り添う表現を作る方法を教えてください` が `insufficient_sources` になることを確認。
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `node --import tsx scripts/test-hybrid-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts` 成功。評価質問セット 58件で `answered=34`、`insufficient_sources=21`、`blocked_high_risk=3`。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-audit-log.ts` 成功。
+  - `node --import tsx scripts/test-openai-answer.ts` 成功。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - にをいがけ / おたすけ系は広げすぎない。次回は別カテゴリへ進むか、監査ログで実際に `insufficient_sources` が多い未固定自然文を1〜2件だけ確認する。
+  - OpenAI live 検証は今回の語彙展開変更では未実施。必要時に runtime embeddings と `.env.local` の設定が揃う環境で確認する。

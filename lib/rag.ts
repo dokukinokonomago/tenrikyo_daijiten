@@ -51,6 +51,8 @@ const conceptExpansions = [
       "にをいがけ",
       "布教",
       "声かけ",
+      "声をかけ",
+      "声を掛け",
       "おたすけ",
       "信仰を人に勧める",
       "教えを伝える",
@@ -58,9 +60,12 @@ const conceptExpansions = [
       "天理教の話",
       "道を話す",
       "道を伝える",
-      "道を広める"
+      "道を広める",
+      "悩んでいる人に寄り添う",
+      "人に寄り添う",
+      "友人に寄り添う"
     ],
-    terms: ["にほい", "にをい", "たすけ", "ひのきしん", "布教"],
+    terms: ["にほい", "にをい", "たすけ", "ひのきしん", "布教", "真実", "心"],
     blockedBy: ["営業", "販売", "マーケティング", "広告", "sns"]
   },
   { triggers: ["おぢば", "ぢば"], terms: ["ぢば", "やしき", "かんろだい"] },
@@ -191,10 +196,13 @@ function isLikelyOutOfScopeOutreachQuestion(question: string) {
     "勧める",
     "おたすけ",
     "にをいがけ",
+    "声をかけ",
+    "声を掛け",
     "教えを話す",
     "天理教の話",
     "道を話す",
-    "道を広める"
+    "道を広める",
+    "寄り添う"
   ];
 
   return contextWords.some((word) => normalized.includes(word)) && outreachWords.some((word) => normalized.includes(word));
