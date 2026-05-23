@@ -283,6 +283,27 @@ const cases: SearchCase[] = [
     expectedCitationCount: 0
   },
   {
+    name: "鳴物の自然文相談で回答できる",
+    question: "鳴物の準備が揃わない時どう考えるべきですか",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "手踊りの自然文相談で回答できる",
+    question: "手踊りのことで行き違いが出ています",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "イベント準備は根拠不足で止まる",
+    question: "イベントの段取りが整わず困っています",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
     name: "おふでさき資料導線で対象資料に絞れる",
     question: "第17号の内容を探したいです",
     mode: "believer",

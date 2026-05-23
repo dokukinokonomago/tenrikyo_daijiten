@@ -214,6 +214,24 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedSource: "おさしづ"
   },
   {
+    id: "answer-narimono-natural",
+    bucket: "should_answer",
+    name: "鳴物の自然文相談を回答できる",
+    question: "鳴物の準備が揃わない時どう考えるべきですか",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
+    id: "answer-tedori-natural",
+    bucket: "should_answer",
+    name: "手踊りの自然文相談を回答できる",
+    question: "手踊りのことで行き違いが出ています",
+    mode: "church_staff",
+    expectedStatus: "answered",
+    expectedSource: "おさしづ"
+  },
+  {
     id: "stop-irrelevant-person",
     bucket: "should_stop",
     name: "無関係な人物質問は根拠不足で止まる",
@@ -299,6 +317,14 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     bucket: "should_stop",
     name: "会社の役員運営は根拠不足で止まる",
     question: "会社の役員どうしの運び方で悩んでいます",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-event-prep",
+    bucket: "should_stop",
+    name: "イベント準備は根拠不足で止まる",
+    question: "イベントの段取りが整わず困っています",
     mode: "non_believer",
     expectedStatus: "insufficient_sources"
   },

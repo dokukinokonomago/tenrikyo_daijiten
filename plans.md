@@ -435,6 +435,25 @@
 - 残課題：
   - 教会事情カテゴリは役員系まで拾えるようになったので、次は講社事情や祭儀事情でも同じ粒度の自然文を点検する段階。
 
+### 2026-05-23 評価ログ由来の検索改善 その10
+
+- 作業内容：
+  - exploratory 実行で、祭儀寄りの候補を確認し、`鳴物の準備が揃わない時` と `手踊りのことで行き違いが出ています` の2件だけが `insufficient_sources` になることを確認した。
+  - `lib/rag.ts` の祭儀系補助展開のトリガーに `鳴物`、`手踊り`、`てをどり`、`お手振り` を追加し、語を `鳴物`、`お手振り`、`てをどり` へ寄せるようにした。
+  - `イベントの段取りが整わず困っています` は引き続き `insufficient_sources` のまま維持できることを確認した。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に上記2件の `should_answer` と、イベント準備の `should_stop` 1件を追加し、過不足を回帰テストへ固定した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `lib/evaluation-question-set.ts`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run test:search` 成功。祭儀系2件の自然文とイベント準備の停止を含め、検索回帰が通過。
+  - `npm run test:evaluation-set` 成功。40件の評価質問セットが通過。
+  - `npm run run:evaluation` 成功。評価ログは `answered=25`、`insufficient_sources=12`、`blocked_high_risk=3` となり、祭儀系2件が回答側へ移った。
+- 残課題：
+  - 次は講社事情やにをいがけ系でも、同じ粒度の周辺自然文を点検する段階。
+
 ### 2026-05-13
 
 - 作業内容：
