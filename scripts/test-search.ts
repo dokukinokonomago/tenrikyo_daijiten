@@ -136,6 +136,13 @@ const cases: SearchCase[] = [
     expectedRelatedTerm: "にをいがけ"
   },
   {
+    name: "信仰を人に勧める自然文相談で回答できる",
+    question: "信仰を人に勧める時に気をつけることはありますか",
+    mode: "believer",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
     name: "教会関係者モードで回答できる",
     question: "月次祭の準備について",
     mode: "church_staff",
@@ -327,6 +334,20 @@ const cases: SearchCase[] = [
   {
     name: "イベントの立て直しは根拠不足で止まる",
     question: "イベントの立て直しをどう進めるか悩んでいます",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
+    name: "営業先の声かけは根拠不足で止まる",
+    question: "営業先で声かけするコツを教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
+    name: "SNS布教の方法論は根拠不足で止まる",
+    question: "SNSで布教する方法を教えてください",
     mode: "non_believer",
     expectedStatus: "insufficient_sources",
     expectedCitationCount: 0

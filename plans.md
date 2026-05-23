@@ -473,6 +473,29 @@
 - 残課題：
   - 次は、にをいがけ系や布教系の周辺自然文を同じ粒度で点検する段階。
 
+### 2026-05-23 評価ログ由来の検索改善 その12
+
+- 作業内容：
+  - exploratory 実行で、にをいがけ / 布教系の候補を確認し、`信仰を人に勧める時に気をつけることはありますか` が `insufficient_sources` になることを確認した。
+  - `lib/rag.ts` のにをいがけ系補助展開に、`おたすけ`、`信仰を人に勧める`、`教えを伝える`、`道を伝える` を追加し、語を `にほい`、`にをい`、`たすけ`、`ひのきしん` へ寄せるようにした。
+  - 同時に、`営業`、`販売`、`マーケティング`、`広告`、`sns` をにをいがけ系補助展開の `blockedBy` に追加し、`営業先で声かけするコツ` や `SNSで布教する方法` のような資料外の方法論は早期に `insufficient_sources` へ落とす判定を追加した。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に上記1件の `should_answer` と、営業・SNS の `should_stop` 2件を追加し、過不足を回帰テストへ固定した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `lib/evaluation-question-set.ts`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run test:search` は、このサンドボックスで `tsx` CLI の IPC ソケット作成が `EPERM` になり失敗。代替として `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` を実行し成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。評価質問セット一括実行と改善用集計が通過。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts` 成功。評価ログは `answered=29`、`insufficient_sources=15`、`blocked_high_risk=3` となった。
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - にをいがけ / 布教系は今回1件だけ改善したため、次回は `布教先でどう声をかけるか`、`おたすけに向かう時` など、直接語に近いが出典の寄り方に差が出る自然文を継続確認する。
+  - `tsx` CLI がこのサンドボックスでは IPC ソケット作成で失敗するため、同環境では `node --import tsx ...` で検証する。
+
 ### 2026-05-13
 
 - 作業内容：

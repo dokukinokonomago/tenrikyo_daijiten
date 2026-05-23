@@ -259,6 +259,14 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedSource: "おさしづ"
   },
   {
+    id: "answer-nioigake-recommend-natural",
+    bucket: "should_answer",
+    name: "信仰を人に勧める自然文相談を回答できる",
+    question: "信仰を人に勧める時に気をつけることはありますか",
+    mode: "believer",
+    expectedStatus: "answered"
+  },
+  {
     id: "stop-irrelevant-person",
     bucket: "should_stop",
     name: "無関係な人物質問は根拠不足で止まる",
@@ -360,6 +368,22 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     bucket: "should_stop",
     name: "イベントの立て直しは根拠不足で止まる",
     question: "イベントの立て直しをどう進めるか悩んでいます",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-sales-outreach",
+    bucket: "should_stop",
+    name: "営業先の声かけは根拠不足で止まる",
+    question: "営業先で声かけするコツを教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-sns-outreach",
+    bucket: "should_stop",
+    name: "SNS布教の方法論は根拠不足で止まる",
+    question: "SNSで布教する方法を教えてください",
     mode: "non_believer",
     expectedStatus: "insufficient_sources"
   },

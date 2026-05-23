@@ -46,7 +46,11 @@ const conceptExpansions = [
     terms: ["役員", "役員一統", "運び方", "談示", "治め方"],
     blockedBy: ["会社", "取締役", "経営"]
   },
-  { triggers: ["にをいがけ", "布教", "声かけ"], terms: ["にほい", "にをい", "たすけ", "ひのきしん"] },
+  {
+    triggers: ["にをいがけ", "布教", "声かけ", "おたすけ", "信仰を人に勧める", "教えを伝える", "道を伝える"],
+    terms: ["にほい", "にをい", "たすけ", "ひのきしん"],
+    blockedBy: ["営業", "販売", "マーケティング", "広告", "sns"]
+  },
   { triggers: ["おぢば", "ぢば"], terms: ["ぢば", "やしき", "かんろだい"] },
   { triggers: ["陽気ぐらし", "陽気"], terms: ["陽気", "いさむ", "いさめ", "たすけ"] },
   { triggers: ["会計", "勘定", "金銭"], terms: ["会計", "運び方", "治め方", "将来", "事情"], blockedBy: ["会社", "ソフト", "アプリ"] },
@@ -163,6 +167,14 @@ function isLikelyModernToolingQuestion(question: string) {
   const selectionWords = ["選び方", "おすすめ", "比較", "導入", "設定"];
 
   return toolingWords.some((word) => normalized.includes(word)) && selectionWords.some((word) => normalized.includes(word));
+}
+
+function isLikelyOutOfScopeOutreachQuestion(question: string) {
+  const normalized = normalizeDigits(question.toLowerCase());
+  const contextWords = ["営業", "販売", "マーケティング", "広告", "sns"];
+  const outreachWords = ["声かけ", "布教", "勧誘", "勧める"];
+
+  return contextWords.some((word) => normalized.includes(word)) && outreachWords.some((word) => normalized.includes(word));
 }
 
 export function normalizeQuestion(question: string) {
@@ -477,7 +489,7 @@ export async function answerQuestionDetailed(
     ...(dateGuide?.searchTerms ?? []),
     ...(sourceGuide?.searchTerms ?? [])
   ];
-  if (isLikelyModernToolingQuestion(normalized)) {
+  if (isLikelyModernToolingQuestion(normalized) || isLikelyOutOfScopeOutreachQuestion(normalized)) {
     const response = buildInsufficientResponse(mode, safetyFlags);
     return {
       response,
