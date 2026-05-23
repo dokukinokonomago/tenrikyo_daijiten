@@ -1031,3 +1031,26 @@
 - 残課題：
   - にをいがけ / おたすけ系は十分に広がってきたため、次回は通常監査ログを優先確認し、新しい実利用由来の弱点がなければ残課題なし判定を検討する。
   - OpenAI live 検証は今回の語彙展開変更では未実施。必要時に runtime embeddings と `.env.local` の設定が揃う環境で確認する。
+
+### 2026-05-24 検索改善サイクル完了確認
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモを確認し、直近の残課題である通常監査ログの新規 `insufficient_sources` 弱点を確認した。
+  - 通常監査ログは日付指定おさしづの answered 2件のみで、新規の実利用由来弱点は見当たらないことを確認した。
+  - 評価ログの `insufficient_sources` 25件は、無関係質問、一般生活・会社運営、SNS・営業・広告などの should_stop ケースであり、追加改善対象ではないことを確認した。
+  - 検索改善、hybrid 検索、OpenAI 回答ガード、監査ログ運用、評価セット運用の主要ループが一通り通過しているため、今回で残課題なしと判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `node --import tsx scripts/test-hybrid-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts` 成功。評価質問セット 66/66 件、answered=38、insufficient_sources=25、blocked_high_risk=3。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-audit-log.ts` 成功。
+  - `node --import tsx scripts/test-openai-answer.ts` 成功。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - git status は既存の未追跡 `.DS_Store` と今回の `plans.md` 更新のみ。`.DS_Store` は触っていない。
+- 残課題：
+  - なし。停止条件を満たしたため、この自動実行は今回で停止する。
