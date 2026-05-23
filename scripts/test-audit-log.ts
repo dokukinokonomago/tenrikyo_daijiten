@@ -70,6 +70,7 @@ async function main() {
     if (
       insights.totalLogs !== 3 ||
       insights.topInsufficientQuestions[0]?.normalizedQuestion !== insufficient.auditLog.normalizedQuestion ||
+      insights.topInsufficientQuestionsNeedingReview[0]?.normalizedQuestion !== insufficient.auditLog.normalizedQuestion ||
       insights.topBlockedQuestions[0]?.normalizedQuestion !== blocked.auditLog.normalizedQuestion ||
       insights.modeSummaries.find((entry) => entry.mode === "church_staff")?.total !== 1
     ) {

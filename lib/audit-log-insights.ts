@@ -31,6 +31,7 @@ export type AuditLogInsights = {
   modeSummaries: AuditLogModeSummary[];
   generationSummaries: AuditLogGenerationSummary[];
   topInsufficientQuestions: AuditLogQuestionSummary[];
+  topInsufficientQuestionsNeedingReview: AuditLogQuestionSummary[];
   topBlockedQuestions: AuditLogQuestionSummary[];
   flagSummaries: AuditLogFlagSummary[];
 };
@@ -59,6 +60,10 @@ export function buildAuditLogInsights(logs: AnswerAuditLog[]): AuditLogInsights 
       count: logs.filter((log) => log.generationType === generationType).length
     })),
     topInsufficientQuestions: summarizeQuestions(logs, "insufficient_sources"),
+    topInsufficientQuestionsNeedingReview: summarizeQuestions(
+      logs.filter((log) => log.reviewerStatus !== "blocked_pattern"),
+      "insufficient_sources"
+    ),
     topBlockedQuestions: summarizeQuestions(logs, "blocked_high_risk"),
     flagSummaries: safetyFlags
       .map((flag) => ({

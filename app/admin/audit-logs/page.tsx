@@ -219,6 +219,22 @@ export default async function AuditLogsPage({ searchParams }: AuditLogPageProps)
           </article>
 
           <article className="admin-insight-card">
+            <h2>要確認の根拠不足</h2>
+            <p>評価ログで意図した停止として固定済みの質問を除いて見ます。</p>
+            {insights.topInsufficientQuestionsNeedingReview.length === 0 ? (
+              <p className="admin-empty-copy">追加で確認すべき根拠不足はありません。</p>
+            ) : (
+              <ul className="admin-inline-list">
+                {insights.topInsufficientQuestionsNeedingReview.map((entry) => (
+                  <li key={entry.normalizedQuestion}>
+                    {entry.normalizedQuestion} ({entry.count}件)
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+
+          <article className="admin-insight-card">
             <h2>高リスク遮断の確認</h2>
             <p>安全フラグと質問傾向を見て、遮断動作が適切かを確認します。</p>
             {insights.topBlockedQuestions.length === 0 ? (

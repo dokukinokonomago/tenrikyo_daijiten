@@ -9,6 +9,10 @@ async function main() {
   const logs = await readAnswerAuditLogs({ filePath: logPath });
   const insights = buildAuditLogInsights(logs);
 
+  if (logs.length !== summary.total) {
+    throw new Error(`evaluation log count mismatch: summary=${summary.total}, logs=${logs.length}`);
+  }
+
   console.log(`PASS: 評価質問セット ${summary.passed}/${summary.total} 件`);
   console.log(`保存先: ${logPath}`);
   console.log(

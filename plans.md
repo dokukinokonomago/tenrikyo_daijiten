@@ -1054,3 +1054,32 @@
   - git status は既存の未追跡 `.DS_Store` と今回の `plans.md` 更新のみ。`.DS_Store` は触っていない。
 - 残課題：
   - なし。停止条件を満たしたため、この自動実行は今回で停止する。
+
+### 2026-05-24 評価ログ保存と改善対象集計の整合性修正
+
+- 作業内容：
+  - 通常監査ログを再確認し、answered 2件のみで新規の実利用由来 `insufficient_sources` がないことを確認した。
+  - `run:evaluation` の実行中に、サマリは66件なのに `data/runtime/evaluation-audit-logs.jsonl` が123行へ増える不整合を検出した。
+  - 評価ランナーを1件ずつ append する方式から、評価ログをメモリ上で組み立てて最後に一括で置換する方式へ変更し、実ログ件数と評価サマリが一致するようにした。
+  - 評価ログでは should_answer を `approved`、should_stop / should_block を `blocked_pattern`、失敗ケースを `needs_fix` として reviewerStatus に反映し、意図した停止を改善対象から除外できるようにした。
+  - 監査ログ集計と管理画面に、意図した停止を除いた「要確認の根拠不足」を追加した。
+- 変更ファイル：
+  - `lib/evaluation-runner.ts`
+  - `scripts/run-evaluation-set.ts`
+  - `lib/audit-log-insights.ts`
+  - `app/admin/audit-logs/page.tsx`
+  - `scripts/test-audit-log.ts`
+  - `scripts/test-evaluation-set.ts`
+  - `plans.md`
+- 確認結果：
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `node --import tsx scripts/test-hybrid-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts && wc -l data/runtime/evaluation-audit-logs.jsonl` 成功。評価質問セット 66/66 件、answered=38、insufficient_sources=25、blocked_high_risk=3、実ログ66行。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-audit-log.ts` 成功。
+  - `node --import tsx scripts/test-openai-answer.ts` 成功。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの意図した停止も改善対象から分離できているため、この自動実行は停止条件を満たす。

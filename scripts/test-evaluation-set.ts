@@ -18,17 +18,25 @@ async function main() {
 
     const logs = await readAnswerAuditLogs({ filePath: tempLogPath });
     const insights = buildAuditLogInsights(logs);
+    const expectedStopQuestions = new Set(
+      evaluationQuestionSet.filter((item) => item.bucket === "should_stop").map((item) => item.question)
+    );
+    const intentionalStops = logs.filter(
+      (log) => log.answerStatus === "insufficient_sources" && expectedStopQuestions.has(log.question)
+    );
 
     if (
       logs.length !== evaluationQuestionSet.length ||
       insights.topInsufficientQuestions.length === 0 ||
-      insights.topBlockedQuestions.length === 0
+      insights.topBlockedQuestions.length === 0 ||
+      insights.topInsufficientQuestionsNeedingReview.length !== 0 ||
+      intentionalStops.some((log) => log.reviewerStatus !== "blocked_pattern")
     ) {
       throw new Error(`evaluation insights are invalid: ${JSON.stringify(insights, null, 2)}`);
     }
 
     console.log("PASS: 評価質問セットを一括実行できる");
-    console.log("PASS: 評価ログから改善用集計を作れる");
+    console.log("PASS: 評価ログから意図した停止を除いた改善用集計を作れる");
   } finally {
     await rm(tempDirectory, { recursive: true, force: true });
   }

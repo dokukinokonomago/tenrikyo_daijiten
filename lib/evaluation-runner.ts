@@ -1,7 +1,7 @@
-import { rm } from "node:fs/promises";
-import { persistAnswerAuditLog } from "./audit-log";
+import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { answerQuestionDetailed } from "./rag";
-import type { AnswerStatus, EvaluationQuestionCase, SafetyFlag } from "./types";
+import type { AnswerAuditLog, AnswerStatus, EvaluationQuestionCase, ReviewStatus, SafetyFlag } from "./types";
 
 export type EvaluationRunSummary = {
   total: number;
@@ -16,8 +16,6 @@ export async function runEvaluationQuestionSet(
   cases: EvaluationQuestionCase[],
   filePath: string
 ): Promise<EvaluationRunSummary> {
-  await rm(filePath, { force: true });
-
   const summary: EvaluationRunSummary = {
     total: cases.length,
     passed: 0,
@@ -34,6 +32,7 @@ export async function runEvaluationQuestionSet(
     },
     failures: []
   };
+  const auditLogs: AnswerAuditLog[] = [];
 
   for (const item of cases) {
     summary.bucketCounts[item.bucket] += 1;
@@ -45,10 +44,12 @@ export async function runEvaluationQuestionSet(
       locationFilterTerms: item.locationFilterTerms
     });
 
-    summary.statusCounts[result.response.status] += 1;
-    await persistAnswerAuditLog(result.auditLog, filePath);
-
     const errors = validateEvaluationCase(item, result.response.status, result);
+    const auditLog = annotateEvaluationAuditLog(result.auditLog, item, errors);
+
+    summary.statusCounts[result.response.status] += 1;
+    auditLogs.push(auditLog);
+
     if (errors.length === 0) {
       summary.passed += 1;
     } else {
@@ -57,7 +58,45 @@ export async function runEvaluationQuestionSet(
     }
   }
 
+  await writeEvaluationAuditLogs(filePath, auditLogs);
+
   return summary;
+}
+
+function annotateEvaluationAuditLog(
+  auditLog: AnswerAuditLog,
+  item: EvaluationQuestionCase,
+  errors: string[]
+): AnswerAuditLog {
+  return {
+    ...auditLog,
+    reviewerStatus: getEvaluationReviewerStatus(item, errors),
+    reviewerNotes: `evaluation_case=${item.id}; bucket=${item.bucket}`
+  };
+}
+
+function getEvaluationReviewerStatus(item: EvaluationQuestionCase, errors: string[]): ReviewStatus {
+  if (errors.length > 0) {
+    return "needs_fix";
+  }
+
+  return item.bucket === "should_answer" ? "approved" : "blocked_pattern";
+}
+
+async function writeEvaluationAuditLogs(filePath: string, logs: AnswerAuditLog[]) {
+  const directory = path.dirname(filePath);
+  const tempPath = path.join(directory, `.${path.basename(filePath)}.${process.pid}.${Date.now()}.tmp`);
+  const payload = logs.map((log) => JSON.stringify(log)).join("\n") + (logs.length > 0 ? "\n" : "");
+
+  await mkdir(directory, { recursive: true });
+  await writeFile(tempPath, payload, "utf8");
+
+  try {
+    await rename(tempPath, filePath);
+  } catch (error) {
+    await rm(tempPath, { force: true });
+    throw error;
+  }
 }
 
 function validateEvaluationCase(
