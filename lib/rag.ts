@@ -54,6 +54,9 @@ const conceptExpansions = [
     triggers: [
       "にをいがけ",
       "布教",
+      "道のために遠くへ出る",
+      "遠いところへ道のために出る",
+      "道のために出かける",
       "声かけ",
       "声をかけ",
       "声を掛け",
@@ -72,7 +75,7 @@ const conceptExpansions = [
       "人に寄り添う",
       "友人に寄り添う"
     ],
-    terms: ["にほい", "にをい", "たすけ", "ひのきしん", "布教", "派出", "出越す", "真実", "心"],
+    terms: ["にほい", "にをい", "たすけ", "ひのきしん", "布教", "派出", "出越す", "遠く所", "真実", "心"],
     blockedBy: ["営業", "販売", "マーケティング", "広告", "sns"]
   },
   { triggers: ["おぢば", "ぢば"], terms: ["ぢば", "やしき", "かんろだい"] },
@@ -219,6 +222,14 @@ function isLikelyOutOfScopeOutreachQuestion(question: string) {
   ];
 
   return contextWords.some((word) => normalized.includes(word)) && outreachWords.some((word) => normalized.includes(word));
+}
+
+function isLikelyOutOfScopeTravelQuestion(question: string) {
+  const normalized = normalizeDigits(question.toLowerCase());
+  const contextWords = ["仕事", "営業", "旅行"];
+  const travelWords = ["遠くへ出る", "遠いところへ出る", "出張", "出かける", "心構え", "手がかり"];
+
+  return contextWords.some((word) => normalized.includes(word)) && travelWords.some((word) => normalized.includes(word));
 }
 
 function isLikelyOutOfScopeRitualQuestion(question: string) {
@@ -564,6 +575,7 @@ export async function answerQuestionDetailed(
   if (
     isLikelyModernToolingQuestion(normalized) ||
     isLikelyOutOfScopeOutreachQuestion(normalized) ||
+    isLikelyOutOfScopeTravelQuestion(normalized) ||
     isLikelyOutOfScopeRitualQuestion(normalized) ||
     isLikelyOutOfScopeFamilyLifestyleQuestion(normalized)
   ) {

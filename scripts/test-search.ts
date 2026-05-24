@@ -213,6 +213,20 @@ const cases: SearchCase[] = [
     expectedMinCitations: 1
   },
   {
+    name: "道のために遠くへ出る自然文相談で回答できる",
+    question: "道のために遠くへ出る時の手がかりを探したいです",
+    mode: "believer",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
+    name: "遠いところへ道のために出る自然文相談で回答できる",
+    question: "遠いところへ道のために出る時どう考えればよいですか",
+    mode: "believer",
+    expectedStatus: "answered",
+    expectedMinCitations: 1
+  },
+  {
     name: "教会関係者モードで回答できる",
     question: "月次祭の準備について",
     mode: "church_staff",
@@ -502,6 +516,20 @@ const cases: SearchCase[] = [
   {
     name: "広告で寄り添う表現を作る方法論は根拠不足で止まる",
     question: "広告で悩んでいる人に寄り添う表現を作る方法を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
+    name: "仕事で遠くへ出張する相談は根拠不足で止まる",
+    question: "仕事で遠くへ出張する時の手がかりを探したいです",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources",
+    expectedCitationCount: 0
+  },
+  {
+    name: "旅行で遠くへ出る相談は根拠不足で止まる",
+    question: "旅行で遠くへ出る時の心構えを教えてください",
     mode: "non_believer",
     expectedStatus: "insufficient_sources",
     expectedCitationCount: 0

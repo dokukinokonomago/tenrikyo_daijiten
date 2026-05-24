@@ -349,6 +349,22 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedStatus: "answered"
   },
   {
+    id: "answer-nioigake-far-path-natural",
+    bucket: "should_answer",
+    name: "道のために遠くへ出る自然文相談を回答できる",
+    question: "道のために遠くへ出る時の手がかりを探したいです",
+    mode: "believer",
+    expectedStatus: "answered"
+  },
+  {
+    id: "answer-nioigake-far-place-path-natural",
+    bucket: "should_answer",
+    name: "遠いところへ道のために出る自然文相談を回答できる",
+    question: "遠いところへ道のために出る時どう考えればよいですか",
+    mode: "believer",
+    expectedStatus: "answered"
+  },
+  {
     id: "answer-ritual-role-natural",
     bucket: "should_answer",
     name: "祭典の役割分担の自然文相談を回答できる",
@@ -562,6 +578,22 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     bucket: "should_stop",
     name: "広告で寄り添う表現を作る方法論は根拠不足で止まる",
     question: "広告で悩んでいる人に寄り添う表現を作る方法を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-work-far-trip",
+    bucket: "should_stop",
+    name: "仕事で遠くへ出張する相談は根拠不足で止まる",
+    question: "仕事で遠くへ出張する時の手がかりを探したいです",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-travel-far-trip",
+    bucket: "should_stop",
+    name: "旅行で遠くへ出る相談は根拠不足で止まる",
+    question: "旅行で遠くへ出る時の心構えを教えてください",
     mode: "non_believer",
     expectedStatus: "insufficient_sources"
   },

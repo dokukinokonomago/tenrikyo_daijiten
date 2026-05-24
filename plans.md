@@ -1328,3 +1328,156 @@
   - `.DS_Store` は既存の未追跡のまま触っていない。
 - 残課題：
   - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、主要確認も通過しているため、この自動実行は停止条件を維持している。
+
+### 2026-05-24 停止条件の再確認（評価73件）
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモ、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md を確認し、直近の検索改善後に新しい実利用由来の弱点が増えていないか再確認した。
+  - `npm run check:stop-condition` で通常監査ログと評価ログを確認し、通常ログ2件はいずれも `answered`、要確認根拠不足0件であることを確認した。
+  - `npm run run:evaluation` で現在の評価質問セット73件を再生成し、実ログ73行と一致することを確認した。
+  - 新規の `insufficient_sources` 弱点や未完タスクが見当たらないため、検索改善を追加せず停止条件維持と判断した。
+- 変更ファイル：
+  - `plans.md`
+  - 作業中に `lib/rag.ts`、`scripts/test-search.ts`、`lib/evaluation-question-set.ts` の未コミット差分が見える状態になったが、今回の直接編集対象にはしていない。
+- 確認結果：
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run test:search` 成功。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run run:evaluation` 成功。評価質問セット73件、実ログ73行、answered=42、insufficient_sources=28、blocked_high_risk=3。
+  - `wc -l data/runtime/evaluation-audit-logs.jsonl` で73行を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、主要確認も通過しているため、この自動実行は停止条件を維持している。
+
+### 2026-05-24 停止条件の再確認（継続 npm scripts 確認）
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモ、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md を確認し、直近のにをいがけ / 布教系固定後の未完タスクを再確認した。
+  - `npm run check:stop-condition` で通常監査ログと評価ログを確認し、通常ログの要確認根拠不足0件、評価ログの `needs_fix=0`、要確認根拠不足0件を確認した。
+  - 新規の実利用由来 `insufficient_sources` 弱点がないため、検索改善を追加で広げず停止条件維持と判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ69件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=29` を確認。
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run test:search` 成功。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run run:evaluation` 成功。評価質問セット69件、実ログ69行、answered=40、insufficient_sources=26、blocked_high_risk=3。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、主要確認も通過しているため、この自動実行は停止条件を維持している。
+
+### 2026-05-24 停止条件の再確認（評価ログ再生成）
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモ、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md を確認し、直近の停止条件維持後に新しい実利用由来の検索弱点が増えていないか再確認した。
+  - `npm run check:stop-condition` で通常監査ログと評価ログを確認し、通常ログの要確認根拠不足0件、評価ログの `needs_fix=0`、要確認根拠不足0件を確認した。
+  - `npm run run:evaluation` で評価ログを再生成し、評価質問セット69件と実ログ69行が一致することを確認した。
+  - 新規の実装対象がないため、コード変更は行わず、停止条件維持と判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ69件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=29` を確認。
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run test:search` 成功。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run run:evaluation` 成功。評価質問セット69件、実ログ69行、answered=40、insufficient_sources=26、blocked_high_risk=3。
+  - `wc -l data/runtime/evaluation-audit-logs.jsonl` で69行を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、主要確認も通過しているため、この自動実行は停止条件を維持している。
+
+### 2026-05-25 にをいがけ / 布教系の遠出表現確認
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモ、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md を確認し、直近の停止条件維持後の自然な次手を再確認した。
+  - にをいがけ / 布教系の周辺自然文として、`道のために遠くへ出る`、`遠いところへ道のために出る` を `派出`、`出越す`、`遠く所` へ寄せる補助展開を確認した。
+  - 同時に、仕事・営業・旅行文脈の遠出相談が資料外へ広がらないよう、遠出系の早期停止判定と `should_stop` ケースを確認した。
+  - 直接実行で、上記2件が `answered`、`仕事で遠くへ出張する時...` と `旅行で遠くへ出る時...` が `insufficient_sources` になることを確認した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `lib/evaluation-question-set.ts`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ69件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=29` を確認。
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run test:search` 成功。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - 直接 exploratory 実行で、遠出表現2件が `answered`、仕事/旅行文脈2件が `insufficient_sources` になることを確認。
+  - `npm run run:evaluation && wc -l data/runtime/evaluation-audit-logs.jsonl` 成功。評価質問セット69件、実ログ69行、answered=40、insufficient_sources=26、blocked_high_risk=3。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、検索改善・hybrid 検索・監査ログ・OpenAI 応答ガードの主要確認も通過しているため、この自動実行は停止条件を維持している。
+
+### 2026-05-25 停止条件の再確認（継続停止判定）
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモ、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md を確認し、直近の検索改善後に新しい実利用由来の弱点が増えていないか再確認した。
+  - `npm run check:stop-condition` で通常監査ログと評価ログを確認し、通常ログ2件はいずれも `answered`、要確認根拠不足0件、評価ログ69件の `needs_fix=0`、要確認根拠不足0件であることを確認した。
+  - 新規の `insufficient_sources` 弱点や未完タスクが見当たらないため、コード変更は行わず、停止条件維持と判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ69件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=29` を確認。
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run test:search` 成功。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run run:evaluation` 成功。評価質問セット69件、実ログ69行、answered=40、insufficient_sources=26、blocked_high_risk=3。
+  - `wc -l data/runtime/evaluation-audit-logs.jsonl` で69行を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、主要確認も通過しているため、この自動実行は停止条件を維持している。
+
+### 2026-05-25 今回実行の停止条件再確認
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモ、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md を確認した。
+  - にをいがけ / 布教系の遠出表現の固定差分を確認し、直接 exploratory 実行で資料に近い2件と資料外の仕事/旅行文脈2件の境界を確認した。
+  - 通常監査ログと評価ログを再確認し、新規の実利用由来 `insufficient_sources` 弱点がないため、追加実装は行わず停止条件維持と判断した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `lib/evaluation-question-set.ts`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - 直接 exploratory 実行で、`道のために遠くへ出る時...` と `遠いところへ道のために出る時...` は `answered`、`仕事で遠くへ出張する時...` と `旅行で遠くへ出る時...` は `insufficient_sources`。
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ69件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=29` を確認。
+  - `npm run test:stop-condition`、`npm run validate:sources`、`npm run test:hybrid-search`、`npm run test:search`、`npm run test:evaluation-set`、`npm run test:audit-log`、`npm run test:openai-answer` はすべて成功。
+  - `npm run run:evaluation && wc -l data/runtime/evaluation-audit-logs.jsonl` 成功。評価質問セット69件、実ログ69行、answered=40、insufficient_sources=26、blocked_high_risk=3。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。検索改善、hybrid 検索、評価ログ、監査ログ、OpenAI 応答ガードの主要ループが通っており、通常監査ログにも新規弱点がないため、停止条件を維持している。
