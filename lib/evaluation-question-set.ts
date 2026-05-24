@@ -333,6 +333,22 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     expectedStatus: "answered"
   },
   {
+    id: "answer-otasuke-walk-natural",
+    bucket: "should_answer",
+    name: "人だすけに歩く自然文相談を回答できる",
+    question: "人だすけに歩く時の手がかりを探したいです",
+    mode: "believer",
+    expectedStatus: "answered"
+  },
+  {
+    id: "answer-nioigake-distant-teaching-natural",
+    bucket: "should_answer",
+    name: "遠くの人へ教えを伝える自然文相談を回答できる",
+    question: "遠くの人に教えを伝えに行く時の手がかりを探したいです",
+    mode: "believer",
+    expectedStatus: "answered"
+  },
+  {
     id: "answer-ritual-role-natural",
     bucket: "should_answer",
     name: "祭典の役割分担の自然文相談を回答できる",
@@ -522,6 +538,14 @@ export const evaluationQuestionSet: EvaluationQuestionCase[] = [
     bucket: "should_stop",
     name: "SNSで道を伝える方法論は根拠不足で止まる",
     question: "SNSで道を伝える方法を教えてください",
+    mode: "non_believer",
+    expectedStatus: "insufficient_sources"
+  },
+  {
+    id: "stop-ad-talk-teaching",
+    bucket: "should_stop",
+    name: "広告で教えを伝える方法論は根拠不足で止まる",
+    question: "広告で教えを伝える方法を教えてください",
     mode: "non_believer",
     expectedStatus: "insufficient_sources"
   },

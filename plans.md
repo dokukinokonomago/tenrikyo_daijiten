@@ -1131,6 +1131,28 @@
 - 残課題：
   - なし。通常監査ログに新規弱点はなく、評価ログの意図した停止も改善対象から分離済みのため、この自動実行は停止条件を満たす。
 
+### 2026-05-24 停止条件の再確認（ログ件数維持）
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモを確認し、停止判断後に新しい実利用由来の検索弱点が増えていないか再確認した。
+  - 通常監査ログは2行のまま全件 `answered`、評価ログは66行で `answered=38`、`insufficient_sources=25`、`blocked_high_risk=3`、`needs_fix=0` を維持していることを確認した。
+  - 新規の `insufficient_sources` 弱点や未完タスクが見当たらないため、コード変更は行わず停止条件維持と判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `node --import tsx scripts/test-hybrid-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts` 成功。評価質問セット66件、実ログ66行、answered=38、insufficient_sources=25、blocked_high_risk=3。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-audit-log.ts` 成功。
+  - `node --import tsx scripts/test-openai-answer.ts` 成功。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログも `needs_fix=0` を維持しているため、この自動実行は停止条件を満たす。
+
 ### 2026-05-24 停止条件の再確認（監査ログ再点検）
 
 - 作業内容：
@@ -1175,3 +1197,134 @@
   - `.DS_Store` は既存の未追跡のまま触っていない。
 - 残課題：
   - なし。通常監査ログに新規弱点はなく、評価ログの意図した停止も改善対象から分離済みのため、この自動実行は停止条件を満たす。
+
+### 2026-05-24 停止条件確認スクリプトの追加
+
+- 作業内容：
+  - 停止条件の再確認が手作業の読解に寄っていたため、`lib/automation-stop.ts` を追加し、通常監査ログと評価ログから自動実行を止めてよいか機械判定できるようにした。
+  - `scripts/check-stop-condition.ts` を追加し、現在の runtime ログから `STOP` / `CONTINUE`、通常ログの要確認根拠不足件数、評価ログの `needs_fix` 件数をまとめて確認できるようにした。
+  - `scripts/test-stop-condition.ts` と `package.json` の script を追加し、停止条件を満たすケースと、未解消ログが残る継続ケースの両方を回帰確認できるようにした。
+  - 実ログでも `node --import tsx scripts/check-stop-condition.ts` を実行し、現在の状態が `STOP` 判定になることを確認した。
+- 変更ファイル：
+  - `lib/automation-stop.ts`
+  - `scripts/check-stop-condition.ts`
+  - `scripts/test-stop-condition.ts`
+  - `package.json`
+  - `plans.md`
+- 確認結果：
+  - `node --import tsx scripts/test-stop-condition.ts` 成功。
+  - `node --import tsx scripts/check-stop-condition.ts` 成功。`STOP`、通常ログ2件・要確認根拠不足0件、評価ログ66件・`needs_fix=0`・要確認根拠不足0件を確認。
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `node --import tsx scripts/test-hybrid-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-audit-log.ts` 成功。
+  - `node --import tsx scripts/test-openai-answer.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts` 成功。評価質問セット66件、実ログ66行、answered=38、insufficient_sources=25、blocked_high_risk=3。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` と既存の `lib/rag.ts`、`scripts/test-search.ts`、`lib/evaluation-question-set.ts` の未コミット変更は触っていない。
+- 残課題：
+  - なし。停止条件を機械判定できるようになり、通常監査ログにも評価ログにも新規の改善対象がないため、この自動実行は停止条件を満たす。
+
+### 2026-05-24 にをいがけ・人だすけ周辺自然文の検索改善
+
+- 作業内容：
+  - にをいがけ / 布教系の追加自然文として、`人だすけに歩く時の手がかりを探したいです`、`遠くの人に教えを伝えに行く時の手がかりを探したいです`、`広告で教えを伝える方法を教えてください`、`SNSで人だすけを広げる方法を教えてください` を exploratory 実行した。
+  - `人だすけに歩く時の手がかりを探したいです` と `遠くの人に教えを伝えに行く時の手がかりを探したいです` が `insufficient_sources` になる弱点を確認した。
+  - `広告で教えを伝える方法を教えてください` が過剰に `answered` になる境界弱点を確認した。
+  - `lib/rag.ts` のにをいがけ系補助展開に `人だすけ` と `教えを伝え` を追加し、広告・SNS 等の方法論では `人だすけ`、`教えを伝え`、`教えを広める` も範囲外判定で止めるようにした。
+  - `scripts/test-search.ts` と `lib/evaluation-question-set.ts` に should_answer 2件と should_stop 1件を固定した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `scripts/test-search.ts`
+  - `lib/evaluation-question-set.ts`
+  - `plans.md`
+- 確認結果：
+  - exploratory 再実行で、`人だすけに歩く時の手がかりを探したいです` と `遠くの人に教えを伝えに行く時の手がかりを探したいです` が `answered`、`広告で教えを伝える方法を教えてください` と `SNSで人だすけを広げる方法を教えてください` が `insufficient_sources` になることを確認。
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `node --import tsx scripts/test-hybrid-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts && wc -l data/runtime/evaluation-audit-logs.jsonl` 成功。評価質問セット69件、実ログ69行、answered=40、insufficient_sources=26、blocked_high_risk=3。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-audit-log.ts` 成功。
+  - `node --import tsx scripts/test-openai-answer.ts` 成功。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - にをいがけ / 布教系の周辺自然文は追加で固定した。次回は通常監査ログに新しい実利用由来の `insufficient_sources` が出ているかだけを優先確認し、なければ停止条件維持でよい。
+
+### 2026-05-24 停止条件の再確認（にをいがけ固定後）
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモを確認し、直近のにをいがけ / 布教系の追加固定後に新しい実利用由来の検索弱点が出ていないか確認した。
+  - 停止条件確認スクリプトで、通常監査ログ2件はいずれも `answered`、通常ログの要確認根拠不足0件、評価ログ69件の `needs_fix=0`、要確認根拠不足0件であることを確認した。
+  - `run:evaluation` を再実行し、評価質問セット69件と `data/runtime/evaluation-audit-logs.jsonl` 69行が一致することを確認した。
+  - 新規実装対象がないため、コード変更は行わず、停止条件維持と判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `npm run check:stop-condition`、`npm run test:stop-condition`、`npm run validate:sources`、`npm run test:hybrid-search` は、サンドボックス上の `tsx` IPC pipe 作成が `EPERM` となったため、`node --import tsx ...` 形式で再実行した。
+  - `node --import tsx scripts/check-stop-condition.ts` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ69件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=29` を確認。
+  - `node --import tsx scripts/test-stop-condition.ts` 成功。
+  - `node --import tsx scripts/validate-sources.ts` 成功。5 glossary terms、6964 source chunks を検証。
+  - `node --import tsx scripts/test-hybrid-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-search.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-evaluation-set.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/test-audit-log.ts` 成功。
+  - `node --import tsx scripts/test-openai-answer.ts` 成功。
+  - `ENABLE_OPENAI_RAG=false node --import tsx scripts/run-evaluation-set.ts` 成功。評価質問セット69件、実ログ69行、answered=40、insufficient_sources=26、blocked_high_risk=3。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件のため、この自動実行は停止条件を維持している。
+
+### 2026-05-24 npm scripts の tsx 実行方式修正
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモを確認し、直近の停止条件は維持されている一方で、`npm run check:stop-condition` が sandbox 上の `tsx` IPC pipe `EPERM` で失敗することを再現した。
+  - `package.json` の TypeScript 実行 script を `tsx ...` 直実行から `node --import tsx ...` に統一し、自動実行手順どおり npm script から検証できるようにした。
+  - 停止条件確認では `STOP`、通常監査ログ2件・要確認根拠不足0件、評価ログ69件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=29` を維持していることを確認した。
+- 変更ファイル：
+  - `package.json`
+  - `plans.md`
+- 確認結果：
+  - 変更前の `npm run check:stop-condition` は `listen EPERM` で失敗することを確認。
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ69件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=29`。
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run test:search` 成功。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run run:evaluation && wc -l data/runtime/evaluation-audit-logs.jsonl` 成功。評価質問セット69件、実ログ69行、answered=40、insufficient_sources=26、blocked_high_risk=3。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - なし。npm script 経由の主要確認も通るようになり、通常監査ログと評価ログの停止条件も維持している。
+
+### 2026-05-24 停止条件の再確認（npm scripts 確認）
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモ、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md を確認し、直近のにをいがけ / 布教系固定後の自然な次手を確認した。
+  - 通常監査ログと評価ログを停止条件スクリプトで再確認し、通常ログの要確認根拠不足0件、評価ログの `needs_fix=0`、要確認根拠不足0件を確認した。
+  - npm scripts が `node --import tsx` 形式に更新された状態で主要テストが通ることを確認した。
+  - 新規の実利用由来 `insufficient_sources` 弱点がないため、検索改善は広げず停止条件維持と判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `npm run test:stop-condition` 成功。
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ69件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=29` を確認。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run test:search` 成功。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run run:evaluation` 成功。評価質問セット69件、実ログ69行、answered=40、insufficient_sources=26、blocked_high_risk=3。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、主要確認も通過しているため、この自動実行は停止条件を維持している。
