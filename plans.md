@@ -1589,6 +1589,32 @@
 - 残課題：
   - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、検索改善、hybrid 検索、評価ログ、監査ログ、OpenAI 応答ガード、lint、build の主要確認が通過しているため、停止条件を維持している。
 
+### 2026-05-25 停止条件の再確認（評価73件・build確認）
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモ、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md を確認し、直近のにをいがけ / 布教系「遠くへ出る」改善後の状態を再確認した。
+  - 通常監査ログと評価ログを停止条件スクリプトで確認し、通常ログの要確認根拠不足0件、評価ログの `needs_fix=0`、要確認根拠不足0件を確認した。
+  - `npm run run:evaluation` で現在の評価質問セット73件を再生成し、実ログ73行と一致することを確認した。
+  - 新規の実利用由来 `insufficient_sources` 弱点や未完タスクが見当たらないため、追加実装は行わず停止条件維持と判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run test:search` 成功。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run run:evaluation` 成功。評価質問セット73件、実ログ73行、answered=42、insufficient_sources=28、blocked_high_risk=3。
+  - `wc -l data/runtime/evaluation-audit-logs.jsonl` で73行を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、検索改善、hybrid 検索、評価ログ、監査ログ、OpenAI 応答ガード、lint、build の主要確認が通過しているため、停止条件を維持している。
+
 ### 2026-05-24 布教系「遠くへ出る」自然文の検索改善
 
 - 作業内容：
