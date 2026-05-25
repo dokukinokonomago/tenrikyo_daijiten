@@ -6,6 +6,72 @@
 
 ## 進捗ログ
 
+### 2026-05-25 Phase 6A 運用・監修ドキュメント整備
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモの有無、README.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md、docs/UI_UX_REFERENCE.md、docs/SPEC.md、docs/DATABASE_DESIGN.md、docs/SAFETY_BASELINE.md を確認した。
+  - Phase 5 の検索精度改善サイクルは停止条件到達済みで、Phase 6A の主要ドキュメントが未作成だったため、運用・監修手順の文書化を今回の作業対象にした。
+  - `docs/OPERATIONS_REVIEW.md` を追加し、現状棚卸し、監修フロー、監査ログレビュー手順、`reviewer_status` の使い分け、`needs_fix` から検索改善へ戻す手順、高リスク・根拠不足・出典不備の確認手順、管理画面運用メモ、小規模リハーサル手順を整理した。
+  - `docs/EVALUATION_WORKFLOW.md` を追加し、評価質問セットの `should_answer` / `should_stop` / `should_block` 追加基準、`needs_fix` の処理ルール、評価ログ確認方法を整理した。
+  - `docs/PRE_RELEASE_CHECKLIST.md` を追加し、資料・出典、回答安全性、評価質問セット、監査ログ、ビルド、管理画面、小規模リハーサル、人間判断が必要な公開前残課題をチェックリスト化した。
+  - `docs/PHASE6B_REQUIREMENTS.md` を追加し、Phase 6B に渡す認証、DB移行、監修UI、本番ログ運用、資料・引用・公開可否、公開前リハーサルの未決事項を整理した。
+  - README.md の主要資料一覧に Phase 6A の追加文書を追記した。
+- 変更ファイル：
+  - `docs/OPERATIONS_REVIEW.md`
+  - `docs/EVALUATION_WORKFLOW.md`
+  - `docs/PRE_RELEASE_CHECKLIST.md`
+  - `docs/PHASE6B_REQUIREMENTS.md`
+  - `README.md`
+  - `plans.md`
+- 確認結果：
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - Phase 6A の主要ドキュメントは揃い、停止条件で求められた監査ログ手順、`reviewer_status`、`needs_fix` 復帰手順、評価質問追加基準、公開前チェックリスト、Phase 6B 未決事項を明文化できたため、Phase 6A は完了と判断する。
+  - 次回以降の自動実行は Phase 6B の承認待ちとして止める。着手する場合は、管理画面認証、DB移行、監修UI、本番ログ運用の優先順位を人間が決める。
+
+### 2026-05-25 Phase 6A 完了判定の再確認
+
+- 作業内容：
+  - AGENTS.md、plans.md、README.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md、docs/UI_UX_REFERENCE.md、docs/SPEC.md、docs/SAFETY_BASELINE.md、Phase 6A 追加文書を確認した。
+  - `docs/OPERATIONS_REVIEW.md`、`docs/EVALUATION_WORKFLOW.md`、`docs/PRE_RELEASE_CHECKLIST.md`、`docs/PHASE6B_REQUIREMENTS.md` に停止条件で求められた内容が揃っていることを再確認した。
+  - `docs/PHASE6B_REQUIREMENTS.md` に、Phase 6A 完了後は Phase 6B の着手承認待ちとして扱い、認証・DB移行・監修UI・本番ログ方針を人間が優先順位決定するまで実装で決めない旨を追記した。
+- 変更ファイル：
+  - `docs/PHASE6B_REQUIREMENTS.md`
+  - `plans.md`
+- 確認結果：
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - Phase 6A は完了状態を維持している。次回以降は Phase 6B の着手承認があるまで、管理画面認証、DB移行、監修UI、本番ログ運用には進まない。
+  - `phase-6a-ops-review` 用の自動実行メモディレクトリは sandbox 外で作成できなかったため、既存の `/Users/dinho/.codex/automations/phase6/memory.md` に今回の判断を記録する。
+
+### 2026-05-26 Phase 6A 承認待ち状態の再確認
+
+- 作業内容：
+  - AGENTS.md、plans.md、README.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md、docs/UI_UX_REFERENCE.md、docs/SPEC.md、docs/DATABASE_DESIGN.md、docs/SAFETY_BASELINE.md、Phase 6A 追加文書、自動実行メモを確認した。
+  - Phase 6A の停止条件である監査ログ手順、`reviewer_status` の使い分け、`needs_fix` 復帰手順、評価質問追加基準、公開前チェックリスト、Phase 6B 未決事項が既存文書に揃っていることを再確認した。
+  - 停止条件到達済みのため、新規ドキュメント追加や Phase 6B 実装には進まず、承認待ち状態を維持する判断を記録した。
+- 変更ファイル：
+  - `plans.md`
+  - `/Users/dinho/.codex/automations/phase6/memory.md`
+- 確認結果：
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - Phase 6A は完了状態を維持している。Phase 6B に進むには、管理画面認証、DB移行、監修UI、本番ログ運用の優先順位について人間の承認が必要。
+  - `phase-6a-ops-review` 用メモは存在しないため、今回も既存の `/Users/dinho/.codex/automations/phase6/memory.md` を durable note として使う。
+
 ### YYYY-MM-DD
 
 - 作業内容：
@@ -1666,3 +1732,200 @@
   - `.DS_Store` は既存の未追跡のまま触っていない。
 - 残課題：
   - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、検索改善、hybrid 検索、評価ログ、監査ログ、OpenAI 応答ガード、lint、build の主要確認が通過しているため、停止条件を維持している。
+
+### 2026-05-25 停止条件の再確認（評価73件・主要確認再実行）
+
+- 作業内容：
+  - AGENTS.md、plans.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md を確認し、直近の残課題と検索改善サイクルの完了状態を再確認した。
+  - `npm run check:stop-condition` と `npm run run:evaluation` を再実行し、通常監査ログ・評価ログともに新規弱点が増えていないことを確認した。
+  - 追加実装よりも停止条件維持の確認を優先し、今回も新規の実利用由来 `insufficient_sources` 弱点や自然な未完タスクが見当たらないと判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run test:search` 成功。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run run:evaluation` 成功。評価質問セット73件、実ログ73行、answered=42、insufficient_sources=28、blocked_high_risk=3。
+  - `wc -l data/runtime/evaluation-audit-logs.jsonl` で73行を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、主要確認も再度通過しているため、この自動実行は停止条件を維持している。
+
+### 2026-05-25 停止条件の再確認（評価73件・現状維持）
+
+- 作業内容：
+  - AGENTS.md、plans.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md を確認し、直近の残課題が「なし」であることを確認した。
+  - `npm run check:stop-condition` を起点に、通常監査ログと評価ログの改善対象が増えていないかを確認した。
+  - 評価ログを再生成し、評価質問セット73件と実ログ73行が一致することを確認した。
+  - 新規の実利用由来 `insufficient_sources` 弱点や自然な未完タスクが見当たらないため、追加実装は行わず停止条件維持と判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `npm run check:stop-condition` 成功。初回・評価ログ再生成後とも `STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run test:search` 成功。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run run:evaluation && wc -l data/runtime/evaluation-audit-logs.jsonl && npm run check:stop-condition` 成功。評価質問セット73件、実ログ73行、answered=42、insufficient_sources=28、blocked_high_risk=3。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、検索改善、hybrid 検索、評価ログ、監査ログ、OpenAI 応答ガード、lint、build の主要確認が通過しているため、停止条件を維持している。
+
+### 2026-05-25 停止条件の再確認（評価73件・通常ログ確認）
+
+- 作業内容：
+  - AGENTS.md、plans.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md、自動実行メモの有無を確認した。
+  - 直近のにをいがけ / 布教系「遠くへ出る」改善は既に検索回帰と評価セットへ固定済みで、残課題が「なし」の状態であることを確認した。
+  - 通常監査ログと評価ログを再確認し、新規の実利用由来 `insufficient_sources` 弱点や自然な未完タスクが見当たらないため、追加実装は行わず停止条件維持と判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run test:search` 成功。遠方派出系の should_answer と仕事・旅行文脈の should_stop を含めて通過。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run run:evaluation` 成功。評価質問セット73件、実ログ73行、answered=42、insufficient_sources=28、blocked_high_risk=3。
+  - `wc -l data/runtime/evaluation-audit-logs.jsonl` で73行を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、検索改善、hybrid 検索、評価ログ、監査ログ、OpenAI 応答ガード、lint、build の主要確認が通過しているため、この自動実行は停止条件を維持している。
+
+### 2026-05-25 停止条件の再確認（評価73件・19:14 JST）
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモ、README.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md を確認した。
+  - 作業開始時点で `plans.md` に既存の未コミット追記、`.DS_Store` に既存の未追跡状態があることを確認し、`.DS_Store` には触れなかった。
+  - 直近の残課題は「なし」で、にをいがけ / 布教系「遠くへ出る」自然文改善も検索回帰と評価セットへ固定済みであることを確認した。
+  - 通常監査ログと評価ログを再確認し、新規の実利用由来 `insufficient_sources` 弱点や自然な未完タスクが見当たらないため、追加実装は行わず停止条件維持と判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `npm run check:stop-condition` 成功。初回・評価ログ再生成後とも `STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run test:search` 成功。にをいがけ / 布教系自然文と仕事・旅行文脈の停止を含めて通過。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run run:evaluation` 成功。評価質問セット73件、実ログ73行、answered=42、insufficient_sources=28、blocked_high_risk=3。
+  - `wc -l data/runtime/evaluation-audit-logs.jsonl` で73行を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、検索改善、hybrid 検索、評価ログ、監査ログ、OpenAI 応答ガード、lint、build の主要確認が通過しているため、この自動実行は停止条件を維持している。
+
+### 2026-05-25 停止条件の再確認（評価73件・19:05 JST）
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモ、README.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md を確認した。
+  - 作業開始時点で `plans.md` に既存の未コミット追記、`.DS_Store` に既存の未追跡状態があることを確認し、`.DS_Store` には触れなかった。
+  - 直近の残課題は「なし」で、にをいがけ / 布教系「遠くへ出る」自然文改善も検索回帰と評価セットへ固定済みであることを再確認した。
+  - 通常監査ログと評価ログを再確認し、新規の実利用由来 `insufficient_sources` 弱点や自然な未完タスクが見当たらないため、追加実装は行わず停止条件維持と判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run run:evaluation` 成功。評価質問セット73件、実ログ73行、answered=42、insufficient_sources=28、blocked_high_risk=3。
+  - `wc -l data/runtime/evaluation-audit-logs.jsonl` で73行を確認。
+  - `npm run test:stop-condition` 成功。
+  - `npm run test:search` 成功。にをいがけ / 布教系自然文と仕事・旅行文脈の停止を含めて通過。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、主要確認も通過しているため、この自動実行は停止条件を維持している。
+
+### 2026-05-25 停止条件の再確認（評価73件・14:50 JST）
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモ、README.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md を確認した。
+  - 直近のにをいがけ / 布教系「遠くへ出る」改善は既に検索回帰と評価セットへ固定済みで、残課題が「なし」の状態であることを確認した。
+  - 通常監査ログと評価ログを再生成後の停止条件で確認し、新規の実利用由来 `insufficient_sources` 弱点や自然な未完タスクが見当たらないため、追加実装は行わず停止条件維持と判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `npm run check:stop-condition` 成功。初回・評価ログ再生成後とも `STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run run:evaluation && wc -l data/runtime/evaluation-audit-logs.jsonl && npm run check:stop-condition` 成功。評価質問セット73件、実ログ73行、answered=42、insufficient_sources=28、blocked_high_risk=3。
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run test:search` 成功。にをいがけ / 布教系自然文と仕事・旅行文脈の停止を含めて通過。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、検索改善、hybrid 検索、評価ログ、監査ログ、OpenAI 応答ガード、lint、build の主要確認が通過しているため、この自動実行は停止条件を維持している。
+
+### 2026-05-25 停止条件の再確認（評価73件・18:45 JST）
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモ、README.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md を確認した。
+  - 作業開始時点で `plans.md` に既存の未コミット追記、`.DS_Store` に既存の未追跡状態があることを確認し、`.DS_Store` には触れなかった。
+  - 直近の残課題は「なし」で、にをいがけ / 布教系「遠くへ出る」自然文改善も検索回帰と評価セットへ固定済みであることを確認した。
+  - 通常監査ログと評価ログを再確認し、新規の実利用由来 `insufficient_sources` 弱点や自然な未完タスクが見当たらないため、追加実装は行わず停止条件維持と判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `npm run check:stop-condition` 成功。初回・評価ログ再生成後とも `STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run test:search` 成功。にをいがけ / 布教系自然文と仕事・旅行文脈の停止を含めて通過。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run run:evaluation` 成功。評価質問セット73件、実ログ73行、answered=42、insufficient_sources=28、blocked_high_risk=3。
+  - `wc -l data/runtime/evaluation-audit-logs.jsonl` で73行を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、検索改善、hybrid 検索、評価ログ、監査ログ、OpenAI 応答ガード、lint、build の主要確認が通過しているため、この自動実行は停止条件を維持している。
+
+### 2026-05-25 停止条件の再確認（評価73件・19:18 JST）
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモ、README.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md を確認した。
+  - 直近の残課題が「なし」で、にをいがけ / 布教系「遠くへ出る」自然文改善も検索回帰と評価セットへ固定済みであることを確認した。
+  - 通常監査ログと評価ログを再生成後の停止条件で確認し、新規の実利用由来 `insufficient_sources` 弱点や自然な未完タスクが見当たらないため、追加実装は行わず停止条件維持と判断した。
+- 変更ファイル：
+  - `plans.md`
+- 確認結果：
+  - `npm run check:stop-condition` 成功。初回・評価ログ再生成後とも `STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run test:search` 成功。にをいがけ / 布教系自然文と仕事・旅行文脈の停止を含めて通過。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run run:evaluation && wc -l data/runtime/evaluation-audit-logs.jsonl && npm run check:stop-condition` 成功。評価質問セット73件、実ログ73行、answered=42、insufficient_sources=28、blocked_high_risk=3。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、検索改善、hybrid 検索、評価ログ、監査ログ、OpenAI 応答ガード、lint、build の主要確認が通過しているため、この自動実行は停止条件を維持している。

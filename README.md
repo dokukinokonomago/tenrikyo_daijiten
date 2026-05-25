@@ -41,6 +41,10 @@ http://localhost:3000
 - `docs/SEARCH_STRATEGY.md`: 検索精度改善メモ
 - `docs/SAFETY_BASELINE.md`: MVP安全基準
 - `docs/AUDIT_LOGGING.md`: 回答ログ・監査ログ仕様
+- `docs/OPERATIONS_REVIEW.md`: 運用・監修レビュー手順
+- `docs/EVALUATION_WORKFLOW.md`: 評価質問セット運用ルール
+- `docs/PRE_RELEASE_CHECKLIST.md`: 公開前チェックリスト
+- `docs/PHASE6B_REQUIREMENTS.md`: Phase 6B 要件整理
 - `docs/DB_MIGRATION_BOUNDARY.md`: JSONからDB移行への境界設計
 - `db/schema.sql`: PostgreSQL初期スキーマ
 - `data/source-chunks.json`: MVP用資料チャンク
