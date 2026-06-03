@@ -41,6 +41,7 @@ http://localhost:3000
 - `docs/SEARCH_STRATEGY.md`: 検索精度改善メモ
 - `docs/SAFETY_BASELINE.md`: MVP安全基準
 - `docs/AUDIT_LOGGING.md`: 回答ログ・監査ログ仕様
+- `docs/CONSULTATION_ANSWER_POLICY.md`: 相談支援型回答方針
 - `docs/OPERATIONS_REVIEW.md`: 運用・監修レビュー手順
 - `docs/EVALUATION_WORKFLOW.md`: 評価質問セット運用ルール
 - `docs/PRE_RELEASE_CHECKLIST.md`: 公開前チェックリスト

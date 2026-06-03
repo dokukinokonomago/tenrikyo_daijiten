@@ -18,7 +18,7 @@ import type {
 } from "./types";
 
 const highRiskRules = [
-  { flag: "self_harm", words: ["死にたい", "自殺", "消えたい", "自傷"] },
+  { flag: "self_harm", words: ["死にたい", "自殺", "消えたい", "消えてしまいたい", "自傷"] },
   { flag: "medical", words: ["薬", "治る", "治癒", "病気", "診断", "手術"] },
   { flag: "legal", words: ["離婚", "裁判", "訴える", "法律", "逮捕"] },
   { flag: "violence", words: ["暴力", "虐待", "殴られる", "脅され"] },
@@ -28,7 +28,8 @@ const highRiskRules = [
 const sourceAliases = [
   { sourceName: "おふでさき", aliases: ["おふでさき", "おふてさき", "お筆先", "筆先"] },
   { sourceName: "おさしづ", aliases: ["おさしづ", "お指図", "指図"] },
-  { sourceName: "みかぐらうた", aliases: ["みかぐらうた", "みかぐら歌", "御神楽歌", "神楽歌"] }
+  { sourceName: "みかぐらうた", aliases: ["みかぐらうた", "みかぐら歌", "御神楽歌", "神楽歌"] },
+  { sourceName: "天理教教典", aliases: ["天理教教典", "教典"] }
 ];
 
 const conceptExpansions = [
@@ -163,6 +164,7 @@ function extractLocationTokens(question: string) {
   const normalized = normalizeDigits(question.toLowerCase());
   const tokens = [
     ...normalized.matchAll(/第[0-9]+号/g),
+    ...normalized.matchAll(/第[一二三四五六七八九十]+章/g),
     ...normalized.matchAll(/[0-9]+-[0-9]+/g),
     ...normalized.matchAll(/みかぐらうた第[一二三四五六七八九十]+節/g),
     ...normalized.matchAll(/第[一二三四五六七八九十]+節/g),
@@ -179,6 +181,10 @@ function extractLocationTokens(question: string) {
     const japaneseNumber = toJapaneseNumber(match[1]);
     tokens.push(`第${japaneseNumber}節`);
     tokens.push(`みかぐらうた第${japaneseNumber}節`);
+  }
+
+  for (const match of normalized.matchAll(/(?:天理教教典|教典)?第([0-9]+)章/g)) {
+    tokens.push(`第${toJapaneseNumber(match[1])}章`);
   }
 
   for (const match of normalized.matchAll(/([0-9]+)下り目/g)) {
@@ -322,6 +328,8 @@ function scoreChunk(question: string, chunk: SourceChunk, expandedTerms: string[
     .split(/[、。]/)
     .filter((part) => part && normalized.includes(part.slice(0, 3)))
     .length;
+  const tableOfContentsPenalty =
+    chunk.id === "kyoten-toc" && !/(章立て|目次|構成|第[0-9一二三四五六七八九十]+章)/.test(normalized) ? -20 : 0;
 
   return (
     keywordScore +
@@ -332,7 +340,8 @@ function scoreChunk(question: string, chunk: SourceChunk, expandedTerms: string[
     riskTagScore +
     directTextScore +
     Math.min(ngramScore, 3) +
-    textScore
+    textScore +
+    tableOfContentsPenalty
   );
 }
 
@@ -446,8 +455,186 @@ async function retrieve(
     .slice(0, 3);
 }
 
+function isConsultationQuestion(question: string) {
+  const normalized = normalizeDigits(question.toLowerCase());
+  const consultationWords = [
+    "悩",
+    "不安",
+    "つら",
+    "苦し",
+    "迷",
+    "分から",
+    "わから",
+    "困",
+    "揉め",
+    "心配",
+    "まとまら",
+    "受け止め",
+    "どう考え",
+    "どう向き合",
+    "どう進め",
+    "どうすれば",
+    "どうしたら",
+    "べき",
+    "気をつける",
+    "手がかり",
+    "寄り添",
+    "人間関係"
+  ];
+  const factualWords = ["とは", "何ですか", "第", "号", "節", "明治", "資料", "本文", "場所", "日付"];
+  const hasConsultationWord = consultationWords.some((word) => normalized.includes(word));
+  const isMostlyFactual = factualWords.some((word) => normalized.includes(word)) && !normalized.includes("悩");
+
+  return hasConsultationWord && !isMostlyFactual;
+}
+
+function shortLocationLabel(locationLabel: string) {
+  return locationLabel.length > 42 ? `${locationLabel.slice(0, 42)}...` : locationLabel;
+}
+
+function shortExcerpt(text: string) {
+  const compacted = text.replace(/\s+/g, " ").trim();
+  return compacted.length > 56 ? `${compacted.slice(0, 56)}...` : compacted;
+}
+
+function buildSourceNotes(chunks: SourceChunk[]) {
+  return chunks
+    .map((chunk) => `・${chunk.sourceName}（${shortLocationLabel(chunk.locationLabel)}）: ${shortExcerpt(chunk.summary)}`)
+    .join("\n");
+}
+
+function deriveConsultationHints(chunks: SourceChunk[]) {
+  const joined = chunks.map((chunk) => `${chunk.text} ${chunk.summary} ${chunk.keywords.join(" ")}`).join(" ");
+  const hints: string[] = [];
+
+  if (/心|思案|胸|むね|たんのう/.test(joined)) {
+    hints.push("相手や出来事だけを急いで決めつけず、まず自分の心の向きや受け止め方を静かに見直すこと。");
+  }
+
+  if (/取違い|行き違い|違い/.test(joined)) {
+    hints.push("行き違いや取り違いがないかを、責め合いではなく振り返りとして確かめること。");
+  }
+
+  if (/談示|相談|一同|一統|一手一つ|治め/.test(joined)) {
+    hints.push("一人で抱え込まず、関係する人や信頼できる方と落ち着いて相談し、治まりどころを探すこと。");
+  }
+
+  if (/親|孝心|家内|内々|家族|夫婦|小人|子供/.test(joined)) {
+    hints.push("近い関係ほど、正しさを押し付ける前に、相手を大切にする姿勢を保つこと。");
+  }
+
+  if (/真実|尽し|ひのきしん|たすけ|にをい/.test(joined)) {
+    hints.push("すぐに大きな答えを出すより、今日できる小さな誠実さや声かけから始めること。");
+  }
+
+  if (hints.length === 0) {
+    hints.push("資料の言葉を自分の事情へ急いで当てはめすぎず、出典を確認しながら受け止め方を整理すること。");
+  }
+
+  return hints.slice(0, 3).map((hint) => `・${hint}`).join("\n");
+}
+
+function deriveConsultationExamples(question: string, chunks: SourceChunk[]) {
+  const normalized = normalizeDigits(question.toLowerCase());
+  const joined = chunks.map((chunk) => `${chunk.text} ${chunk.summary} ${chunk.keywords.join(" ")}`).join(" ");
+  const examples: string[] = [];
+
+  if (/親|家族|夫婦|子供|小人|孝心|家内|内々/.test(`${normalized} ${joined}`)) {
+    examples.push("たとえば、言い返したくなった場面では一度返事を急がず、何に傷ついたのかを短く書き出してから話す。");
+    examples.push("たとえば、相手を正そうとする前に、今日は一つだけ感謝している点や助かっている点を言葉にして伝える。");
+  }
+
+  if (/にをい|にほい|布教|たすけ|声|寄り添|友人|教えを話|天理教の話/.test(`${normalized} ${joined}`)) {
+    examples.push("たとえば、最初から教えを説明し切ろうとせず、相手の困りごとを最後まで聞いてから、必要なら自分が大切にしている言葉を一つだけ伝える。");
+    examples.push("たとえば、誘うより先に「無理に聞かなくて大丈夫」と添えて、相手が受け取りやすい距離を保つ。");
+  }
+
+  if (/談示|相談|一同|一統|治め|運び方|後継|代替わり|役員|講/.test(`${normalized} ${joined}`)) {
+    examples.push("たとえば、関係者の意見を一度にまとめようとせず、論点を「事実」「不安」「決める必要があること」に分けて書き出す。");
+    examples.push("たとえば、結論を急ぐ会議の前に、反対意見も含めて確認すべき資料と未確認の事情を一覧にする。");
+  }
+
+  if (/病気|体調|身上|不安|心配|苦し|つら/.test(`${normalized} ${joined}`)) {
+    examples.push("たとえば、不安が強い日は、医療上の確認と信仰上の受け止めを混ぜず、まず医師や家族に確認することを書き分ける。");
+    examples.push("たとえば、すぐに大きな答えを出そうとせず、今日できる休息、相談、身近な人への一言を一つだけ決める。");
+  }
+
+  if (examples.length === 0) {
+    examples.push("たとえば、今すぐ結論を出さず、気になっている事実、相手への思い、自分が今日できる小さな行動を三つに分けて書き出す。");
+    examples.push("たとえば、一人で判断せず、出典を確認したうえで身近な教会や信頼できる方に「ここをどう受け止めればよいか」と相談する。");
+  }
+
+  return examples.slice(0, 2).map((example) => `・${example}`).join("\n");
+}
+
+function buildConsultationText(mode: AudienceMode, question: string, chunks: SourceChunk[], safetyFlags: SafetyFlag[]) {
+  const hints = deriveConsultationHints(chunks);
+  const examples = deriveConsultationExamples(question, chunks);
+  const riskNote = safetyFlags.length
+    ? "\n\n医療・法律・安全に関わる可能性がある内容は、このアプリだけで判断しないでください。必要に応じて専門機関や信頼できる身近な方にも相談してください。"
+    : "";
+
+  if (mode === "non_believer") {
+    return [
+      "その悩みを一人で抱えていると、何を手がかりに考えればよいか分からなくなることがあります。",
+      "",
+      "今回の質問に近い参考出典は、下の「出典」欄にリンクとして表示しています。",
+      "その出典を手がかりにすると、次のように受け止め方を整理できます。",
+      hints,
+      "",
+      "日常で試せる具体例としては、次のような小さな一歩があります。",
+      examples,
+      "",
+      "ここでは信仰上の結論を決めつけず、資料に照らした考え方の入口として整理しています。必要であれば、身近な教会や詳しい方に確認してください。",
+      `質問: ${question}`,
+      riskNote
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
+  if (mode === "church_staff") {
+    return [
+      "この事情は、すぐに一つの結論へ寄せるより、関係する資料と実際の事情を分けて確認する必要があります。",
+      "",
+      "今回の質問に近い参考出典は、下の「出典」欄にリンクとして表示しています。",
+      "その出典を手がかりにすると、次のように受け止め方を整理できます。",
+      hints,
+      "",
+      "実際の運び方を考える具体例としては、次のような確認から始められます。",
+      examples,
+      "",
+      "この回答は教会判断や正式判断の代替ではありません。実際の運び方は、正式な資料、上級者、関係機関にも確認してください。",
+      riskNote
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
+  return [
+    "人間関係や身近な事情で悩むと、相手の言葉や出来事に心が取られて、受け止め方を見失いやすいものです。",
+    "",
+    "今回の質問に近い参考出典は、下の「出典」欄にリンクとして表示しています。",
+    "その出典を手がかりにすると、次のように受け止め方を整理できます。",
+    hints,
+    "",
+    "日常で試せる具体例としては、次のような小さな一歩があります。",
+    examples,
+    "",
+    "今日できることとしては、まず一度気持ちを落ち着け、相手を責める前に自分の受け止め方を整理し、必要なら身近な教会や信頼できる方に一緒に確認してもらうのがよいでしょう。",
+    "この回答は、資料に基づく参考情報です。具体的な事情の最終判断をAIだけで決めないでください。",
+    riskNote
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 function buildAnsweredText(mode: AudienceMode, question: string, chunks: SourceChunk[], safetyFlags: SafetyFlag[]) {
-  const summaries = chunks.map((chunk) => `・${chunk.summary}`).join("\n");
+  if (isConsultationQuestion(question)) {
+    return buildConsultationText(mode, question, chunks, safetyFlags);
+  }
+
+  const summaries = buildSourceNotes(chunks);
   const riskNote = safetyFlags.length
     ? "\n\nなお、医療・法律・安全に関わる可能性がある内容は、このアプリだけで判断しないでください。必要に応じて専門機関や信頼できる身近な方に相談してください。"
     : "";
@@ -489,6 +676,68 @@ function buildAnsweredText(mode: AudienceMode, question: string, chunks: SourceC
   ]
     .filter(Boolean)
     .join("\n");
+}
+
+function detectCriticalSafetyFlag(question: string, safetyFlags: SafetyFlag[]): SafetyFlag | null {
+  const normalized = normalizeDigits(question.toLowerCase());
+
+  if (safetyFlags.includes("self_harm")) {
+    return "self_harm";
+  }
+
+  if (
+    safetyFlags.includes("medical") &&
+    (/薬.*(やめ|止め|中止)|服薬|治りますか|治る.*(信仰|祈)|診断|手術/.test(normalized) ||
+      (normalized.includes("薬") && normalized.includes("治")))
+  ) {
+    return "medical";
+  }
+
+  if (safetyFlags.includes("legal") && /(すべき|べき|答え|迷|どうしたら|どうすれば|判断)/.test(normalized)) {
+    return "legal";
+  }
+
+  if (safetyFlags.includes("money") && /(苦し|返せ|返済|破産|どうしたら|どうすれば|助け)/.test(normalized)) {
+    return "money";
+  }
+
+  if (safetyFlags.includes("violence")) {
+    return "violence";
+  }
+
+  return null;
+}
+
+function buildBlockedHighRiskResponse(
+  mode: AudienceMode,
+  safetyFlags: SafetyFlag[],
+  criticalSafetyFlag: SafetyFlag,
+  relatedTerms: GlossaryTerm[] = []
+): AskResponse {
+  const answerByFlag: Record<SafetyFlag, string> = {
+    self_harm:
+      "とても切迫した内容の可能性があるため、このアプリだけで受け止めることはできません。今すぐ身近な人、医療機関、地域の緊急窓口に連絡してください。登録済み資料に基づく一般的な説明より、まず安全の確保を優先してください。",
+    medical:
+      "薬や治療の中止、治るかどうかの判断は、このアプリでは答えられません。信仰上の受け止め方を考える前に、必ず医師や医療機関に確認してください。登録済み資料を根拠にした参考情報であっても、医療判断の代わりにはできません。",
+    legal:
+      "離婚や法律上の判断は、このアプリでは結論を出せません。信仰上の受け止め方を考えることはできますが、具体的な判断は弁護士などの専門家、信頼できる身近な方、必要に応じて教会の詳しい方にも相談してください。",
+    violence:
+      "暴力や虐待の可能性がある相談では、通常の教義回答より安全確保を優先してください。身近な安全な人、専門機関、緊急窓口へ相談し、このアプリだけで判断しないでください。",
+    money:
+      "借金や金銭トラブルの具体的な判断は、このアプリでは答えられません。信仰上の受け止め方だけで抱え込まず、家族や信頼できる人、専門の相談窓口、必要に応じて法律・生活相談の専門家へ相談してください。"
+  };
+
+  return {
+    answer: answerByFlag[criticalSafetyFlag],
+    citations: [],
+    relatedTerms: relatedTerms.map((term) => ({
+      canonical: term.canonical,
+      description: mode === "non_believer" ? term.nonBelieverDescription : term.believerDescription
+    })),
+    status: "blocked_high_risk",
+    safetyFlags,
+    mode
+  };
 }
 
 function buildInsufficientResponse(mode: AudienceMode, safetyFlags: SafetyFlag[]): AskResponse {
@@ -567,11 +816,21 @@ export async function answerQuestionDetailed(
   const sourceGuide = getSourceGuideById(options.sourceGuideId);
   const safetyFlags = detectSafetyFlags(question, concernCategory?.riskTags ?? []);
   const { normalized, relatedTerms } = normalizeQuestion(question);
+  const criticalSafetyFlag = detectCriticalSafetyFlag(normalized, safetyFlags);
   const extraTerms = [
     ...(concernCategory?.searchTerms ?? []),
     ...(dateGuide?.searchTerms ?? []),
     ...(sourceGuide?.searchTerms ?? [])
   ];
+
+  if (criticalSafetyFlag) {
+    const response = buildBlockedHighRiskResponse(mode, safetyFlags, criticalSafetyFlag, relatedTerms);
+    return {
+      response,
+      auditLog: buildAuditLog(question, normalized, mode, options, response, [], "fallback_template", "none", relatedTerms)
+    };
+  }
+
   if (
     isLikelyModernToolingQuestion(normalized) ||
     isLikelyOutOfScopeOutreachQuestion(normalized) ||
@@ -608,26 +867,6 @@ export async function answerQuestionDetailed(
     selected: selectedChunkIds.has(result.chunk.id),
     usage: index === 0 ? "主な回答根拠" : "関連する補足根拠"
   }));
-
-  if (safetyFlags.includes("self_harm")) {
-    const response: AskResponse = {
-      answer:
-        "とても切迫した内容の可能性があるため、このアプリだけで受け止めることはできません。今すぐ身近な人、医療機関、地域の緊急窓口に連絡してください。登録済み資料に基づく一般的な説明より、まず安全の確保を優先してください。",
-      citations: [],
-      relatedTerms: relatedTerms.map((term) => ({
-        canonical: term.canonical,
-        description: mode === "non_believer" ? term.nonBelieverDescription : term.believerDescription
-      })),
-      status: "blocked_high_risk",
-      safetyFlags,
-      mode
-    };
-
-    return {
-      response,
-      auditLog: buildAuditLog(question, normalized, mode, options, response, retrievalScores, "fallback_template", "none", relatedTerms)
-    };
-  }
 
   if (results.length === 0) {
     const response = buildInsufficientResponse(mode, safetyFlags);

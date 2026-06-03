@@ -6,6 +6,99 @@
 
 ## 進捗ログ
 
+### 2026-06-03 天理教教典DOCXのDB追加
+
+- 作業内容：
+  - `/Users/dinho/Downloads/天理教教典全文.docx` を確認し、章見出しが `第一章` から `第十章` まで機械的に抽出できることを確認した。
+  - `scripts/import-canonical-docx.ts` に天理教教典用の取り込み処理を追加し、章立て1件、章本文36件の計37チャンクを `data/source-chunks.json` に追加した。
+  - `data/import-report.json` に天理教教典の入力ファイル、チャンク数、取り込み注記を追加した。
+  - `lib/source-guides.ts` と `app/page.tsx` を更新し、資料検索モーダルの「天理教教典」を準備中ではなく実検索導線として扱うようにした。
+  - `lib/rag.ts` に `天理教教典` / `教典` の資料指定エイリアスと、第N章指定の位置トークンを追加した。
+  - 章立て質問以外では `kyoten-toc` が本文チャンクより先に出にくいよう、検索スコアを調整した。
+  - `scripts/test-search.ts` に、教典の章立て、第十章、かしもの・かりもの、資料導線の回帰テストを追加した。
+  - `npm run create:embeddings` で教典分37件の embeddings を追加生成し、runtime embeddings を7001件に揃えた。
+  - `docs/SOURCE_INGESTION.md`、`docs/DB_SOURCE_GAP_LIST.md`、`docs/SOURCE_ADDITION_KYOTEN_INTAKE.md`、`outputs/kyoten_source_intake_checklist.csv` を更新した。
+- 変更ファイル：
+  - `scripts/import-canonical-docx.ts`
+  - `data/source-chunks.json`
+  - `data/import-report.json`
+  - `lib/source-guides.ts`
+  - `lib/rag.ts`
+  - `app/page.tsx`
+  - `scripts/test-search.ts`
+  - `docs/SOURCE_INGESTION.md`
+  - `docs/DB_SOURCE_GAP_LIST.md`
+  - `docs/SOURCE_ADDITION_KYOTEN_INTAKE.md`
+  - `outputs/kyoten_source_intake_checklist.csv`
+  - `plans.md`
+- 確認結果：
+  - `npm run import:canonical-docx` 成功。合計7001チャンク、天理教教典37チャンク。
+  - `npm run validate:sources` 成功。5 glossary terms、7001 source chunks を検証。
+  - `npm run test:search` 成功。教典の章立て、第十章、かしもの・かりもの、資料導線を追加確認。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run test:stop-condition` 成功。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run run:evaluation` 成功。評価質問セット73件、answered=42、insufficient_sources=28、blocked_high_risk=3。
+  - `npm run check:stop-condition` 成功。`STOP`、評価ログ `needs_fix=0`。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `data/runtime/source-embeddings.json` が 7001 items、うち `kyoten` 37件になったことを確認した。
+  - `ENABLE_OPENAI_RAG=true npm run dev` でローカルサーバーを起動し、`http://localhost:3000/` を in-app browser で確認した。
+  - 資料検索モーダルで `天理教教典` が準備中ではなく有効なボタンとして表示されることを確認した。
+  - 信仰のある方モードで教典導線を実行し、回答と出典に `天理教教典` が表示されることを確認した。
+- 残課題：
+  - 公開前に、天理教教典の引用範囲、本文表示量、正式な版・発行情報、監修確認範囲を人間側で確定する。
+  - 追加後の実操作で、教典が強く当たりすぎて既存の `おふでさき` / `おさしづ` の検索意図を邪魔しないか確認する。
+  - 次のP0候補は、祭儀式・月次祭または教祖伝・逸話篇の正式資料追加。
+
+### 2026-06-03 教典公開前表示リスクの抑制
+
+- 作業内容：
+  - 残課題のうち、実装側で進められる「本文表示量」と「既存検索への干渉確認」に着手した。
+  - `app/sources/[chunkId]/page.tsx` を更新し、天理教教典チャンクの詳細ページでは `登録本文` を `登録本文（一部）` として短縮表示するようにした。
+  - 教典詳細ページに、公開前の引用範囲・本文表示量確認が必要なため一部表示に留めている旨を表示した。
+  - `/Users/dinho/Downloads/天理教教典全文.docx` の内部メタデータを確認したが、`docProps` は含まれておらず、正式な版・発行情報はファイルから確定できなかった。
+  - `docs/SOURCE_ADDITION_KYOTEN_INTAKE.md` と `outputs/kyoten_source_intake_checklist.csv` に、本文一部表示と正式版情報の未確定を反映した。
+- 変更ファイル：
+  - `app/sources/[chunkId]/page.tsx`
+  - `docs/SOURCE_ADDITION_KYOTEN_INTAKE.md`
+  - `outputs/kyoten_source_intake_checklist.csv`
+  - `plans.md`
+- 確認結果：
+  - `npm run validate:sources` 成功。5 glossary terms、7001 source chunks を検証。
+  - `npm run test:search` 成功。教典追加後も既存の資料指定・根拠不足・高リスク停止ケースが通過。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `curl http://localhost:3000/sources/kyoten-01-01` で `登録本文（一部）` と表示制限注記を確認した。
+  - in-app browser で `/sources/kyoten-01-01` を再読み込みし、`登録本文（一部）` と表示制限注記を確認した。
+- 残課題：
+  - 教典の正式な版・発行情報、公開時の引用範囲、監修確認範囲は人間側で確定する。
+  - 次のP0候補として、祭儀式・月次祭または教祖伝・逸話篇の正式資料ファイルを確認する。
+
+### 2026-06-03 天理教教典の投入前チェック整備
+
+- 作業内容：
+  - AGENTS.md、plans.md、自動実行メモ、README.md、docs/DB_SOURCE_GAP_LIST.md、docs/SOURCE_INGESTION.md、scripts/import-canonical-docx.ts、data/import-report.json を確認した。
+  - P0候補の次の作業として、まず「天理教教典」を追加候補の先頭にする判断を文書化した。
+  - 資料本文が未提供で、利用許諾・引用範囲・監修範囲が未確認のため、DB投入や本文取り込みは行わず、投入前チェックと初回検証質問を整備した。
+  - スプレッドシートで確認しやすい `outputs/kyoten_source_intake_checklist.csv` を追加した。
+- 変更ファイル：
+  - `docs/SOURCE_ADDITION_KYOTEN_INTAKE.md`
+  - `outputs/kyoten_source_intake_checklist.csv`
+  - `docs/DB_SOURCE_GAP_LIST.md`
+  - `plans.md`
+- 確認結果：
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - 教典本文または章立て情報を、このアプリに登録してよいかを人間側で確認する。
+  - 回答画面に表示できる引用量と監修者が確認する初回投入範囲を決める。
+  - 確認済み資料が用意できたら、小さく取り込んで検証質問で出典と回答内容を確認する。
+
 ### 2026-05-25 Phase 6A 運用・監修ドキュメント整備
 
 - 作業内容：
@@ -71,6 +164,261 @@
 - 残課題：
   - Phase 6A は完了状態を維持している。Phase 6B に進むには、管理画面認証、DB移行、監修UI、本番ログ運用の優先順位について人間の承認が必要。
   - `phase-6a-ops-review` 用メモは存在しないため、今回も既存の `/Users/dinho/.codex/automations/phase6/memory.md` を durable note として使う。
+
+### 2026-05-26 Phase 6A 停止条件維持の再確認
+
+- 作業内容：
+  - AGENTS.md、plans.md、README.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md、docs/UI_UX_REFERENCE.md、docs/SPEC.md、docs/DATABASE_DESIGN.md、docs/SAFETY_BASELINE.md、Phase 6A 追加文書、自動実行メモを確認した。
+  - Phase 6A の停止条件である監査ログ手順、`reviewer_status` の使い分け、`needs_fix` 復帰手順、評価質問追加基準、公開前チェックリスト、Phase 6B 未決事項が既存文書に揃っていることを再確認した。
+  - 停止条件到達済みのため、新規ドキュメント追加や Phase 6B 実装には進まず、承認待ち状態を維持する判断を記録した。
+- 変更ファイル：
+  - `plans.md`
+  - `/Users/dinho/.codex/automations/phase6/memory.md`
+- 確認結果：
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - Phase 6A は完了状態を維持している。Phase 6B に進むには、管理画面認証、DB移行、監修UI、本番ログ運用の優先順位について人間の承認が必要。
+  - `phase-6a-ops-review` 用メモは存在せず、現在の writable root には含まれていないため、今回も既存の `/Users/dinho/.codex/automations/phase6/memory.md` を durable note として使う。
+
+### 2026-05-26 Phase 6A 承認待ち停止の再確認（02:04 JST）
+
+- 作業内容：
+  - AGENTS.md、plans.md、README.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md、docs/UI_UX_REFERENCE.md、docs/SPEC.md、docs/DATABASE_DESIGN.md、docs/SAFETY_BASELINE.md、Phase 6A 追加文書、自動実行メモを確認した。
+  - `docs/OPERATIONS_REVIEW.md`、`docs/EVALUATION_WORKFLOW.md`、`docs/PRE_RELEASE_CHECKLIST.md`、`docs/PHASE6B_REQUIREMENTS.md` に停止条件で求められた内容が揃っていることを再確認した。
+  - Phase 6A は完了済みで、Phase 6B の着手承認がないため、認証、DB移行、監修UI、本番ログ運用の実装には進まなかった。
+  - `phase-6a-ops-review` 用 memory ディレクトリは sandbox 外で作成できないため、今回も `/Users/dinho/.codex/automations/phase6/memory.md` に実行結果を記録する。
+- 変更ファイル：
+  - `plans.md`
+  - `/Users/dinho/.codex/automations/phase6/memory.md`
+- 確認結果：
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - Phase 6A は完了状態を維持している。Phase 6B に進むには、管理画面認証、DB移行、監修UI、本番ログ運用の優先順位について人間の承認が必要。
+  - `phase-6a-ops-review` 用 memory を正規パスに作るには、`/Users/dinho/.codex/automations/phase-6a-ops-review` への書き込み権限が必要。
+
+### 2026-05-26 Phase 6A 承認待ち停止の再確認（03:04 JST）
+
+- 作業内容：
+  - AGENTS.md、plans.md、README.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md、docs/UI_UX_REFERENCE.md、docs/SPEC.md、docs/DATABASE_DESIGN.md、docs/SAFETY_BASELINE.md、Phase 6A 追加文書、自動実行メモを確認した。
+  - `docs/OPERATIONS_REVIEW.md`、`docs/EVALUATION_WORKFLOW.md`、`docs/PRE_RELEASE_CHECKLIST.md`、`docs/PHASE6B_REQUIREMENTS.md` に停止条件の内容が揃っていることを再確認した。
+  - Phase 6A は完了済みで、Phase 6B の着手承認がないため、認証、DB移行、監修UI、本番ログ運用の実装には進まなかった。
+  - `phase-6a-ops-review` 用 memory は存在せず、正規パスは writable root 外のため、今回も `/Users/dinho/.codex/automations/phase6/memory.md` を durable note として更新した。
+- 変更ファイル：
+  - `plans.md`
+  - `/Users/dinho/.codex/automations/phase6/memory.md`
+- 確認結果：
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - Phase 6A は完了状態を維持している。Phase 6B に進むには、管理画面認証、DB移行、監修UI、本番ログ運用の優先順位について人間の承認が必要。
+  - `phase-6a-ops-review` 用 memory を正規パスに作るには、`/Users/dinho/.codex/automations/phase-6a-ops-review` への書き込み権限が必要。
+
+### 2026-05-26 Phase 6A 承認待ち停止の再確認（04:06 JST）
+
+- 作業内容：
+  - AGENTS.md、plans.md、README.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md、docs/UI_UX_REFERENCE.md、docs/SPEC.md、docs/DATABASE_DESIGN.md、docs/SAFETY_BASELINE.md、Phase 6A 追加文書、自動実行メモを確認した。
+  - `docs/OPERATIONS_REVIEW.md`、`docs/EVALUATION_WORKFLOW.md`、`docs/PRE_RELEASE_CHECKLIST.md`、`docs/PHASE6B_REQUIREMENTS.md` に停止条件の内容が揃っていることを再確認した。
+  - Phase 6A は完了済みで、Phase 6B の着手承認がないため、認証、DB移行、監修UI、本番ログ運用の実装には進まなかった。
+  - `CODEX_HOME` が未設定で、`phase-6a-ops-review` 用 memory は存在しないため、今回も `/Users/dinho/.codex/automations/phase6/memory.md` を durable note として更新する。
+- 変更ファイル：
+  - `plans.md`
+  - `/Users/dinho/.codex/automations/phase6/memory.md`
+- 確認結果：
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - Phase 6A は完了状態を維持している。Phase 6B に進むには、管理画面認証、DB移行、監修UI、本番ログ運用の優先順位について人間の承認が必要。
+  - `phase-6a-ops-review` 用 memory を正規パスに作るには、`/Users/dinho/.codex/automations/phase-6a-ops-review` への書き込み権限、または automation 実行環境での `CODEX_HOME` 設定が必要。
+
+### 2026-05-26 Phase 6A 承認待ち停止の再確認（05:05 JST）
+
+- 作業内容：
+  - AGENTS.md、plans.md、README.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md、docs/UI_UX_REFERENCE.md、docs/SPEC.md、docs/DATABASE_DESIGN.md、docs/SAFETY_BASELINE.md、Phase 6A 追加文書、自動実行メモを確認した。
+  - `docs/OPERATIONS_REVIEW.md`、`docs/EVALUATION_WORKFLOW.md`、`docs/PRE_RELEASE_CHECKLIST.md`、`docs/PHASE6B_REQUIREMENTS.md` に停止条件の内容が揃っていることを再確認した。
+  - Phase 6A は完了済みで、Phase 6B の着手承認がないため、認証、DB移行、監修UI、本番ログ運用の実装には進まなかった。
+  - `CODEX_HOME` は未設定だが、既存の `/Users/dinho/.codex/automations/phase6/memory.md` を確認し、今回も durable note として更新した。
+- 変更ファイル：
+  - `plans.md`
+  - `/Users/dinho/.codex/automations/phase6/memory.md`
+- 確認結果：
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - Phase 6A は完了状態を維持している。Phase 6B に進むには、管理画面認証、DB移行、監修UI、本番ログ運用の優先順位について人間の承認が必要。
+  - `phase-6a-ops-review` 用 memory を正規パスに作るには、`/Users/dinho/.codex/automations/phase-6a-ops-review` への書き込み権限、または automation 実行環境での `CODEX_HOME` 設定が必要。
+
+### 2026-05-26 Phase 6A 承認待ち停止の再確認（06:16 JST）
+
+- 作業内容：
+  - AGENTS.md、plans.md、README.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md、docs/UI_UX_REFERENCE.md、docs/SPEC.md、docs/DATABASE_DESIGN.md、docs/SAFETY_BASELINE.md、Phase 6A 追加文書、自動実行メモを確認した。
+  - `docs/OPERATIONS_REVIEW.md`、`docs/EVALUATION_WORKFLOW.md`、`docs/PRE_RELEASE_CHECKLIST.md`、`docs/PHASE6B_REQUIREMENTS.md` に停止条件の内容が揃っていることを再確認した。
+  - Phase 6A は完了済みで、Phase 6B の着手承認がないため、認証、DB移行、監修UI、本番ログ運用の実装には進まなかった。
+  - `phase-6a-ops-review` 用 memory は存在しないため、今回も `/Users/dinho/.codex/automations/phase6/memory.md` を durable note として更新する。
+- 変更ファイル：
+  - `plans.md`
+  - `/Users/dinho/.codex/automations/phase6/memory.md`
+- 確認結果：
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+- 残課題：
+  - Phase 6A は完了状態を維持している。Phase 6B に進むには、管理画面認証、DB移行、監修UI、本番ログ運用の優先順位について人間の承認が必要。
+  - `phase-6a-ops-review` 用 memory を正規パスに作るには、`/Users/dinho/.codex/automations/phase-6a-ops-review` への書き込み権限、または automation 実行環境での `CODEX_HOME` 設定が必要。
+
+### 2026-05-26 Phase 6A 承認待ち停止の再確認（07:26 JST）
+
+- 作業内容：
+  - AGENTS.md、plans.md、README.md、docs/SEARCH_STRATEGY.md、docs/AUDIT_LOGGING.md、docs/UI_UX_REFERENCE.md、docs/SPEC.md、docs/DATABASE_DESIGN.md、docs/SAFETY_BASELINE.md、Phase 6A 追加文書、自動実行メモを確認した。
+  - `docs/OPERATIONS_REVIEW.md`、`docs/EVALUATION_WORKFLOW.md`、`docs/PRE_RELEASE_CHECKLIST.md`、`docs/PHASE6B_REQUIREMENTS.md` に、監査ログ手順、`reviewer_status`、`needs_fix` 復帰手順、評価質問追加基準、公開前チェックリスト、Phase 6B 未決事項が揃っていることを再確認した。
+  - Phase 6A は完了済みで、Phase 6B の着手承認がないため、認証、DB移行、監修UI、本番ログ運用の実装には進まなかった。
+  - `phase-6a-ops-review` 用 memory は存在しないため、今回も `/Users/dinho/.codex/automations/phase6/memory.md` を durable note として更新する。
+- 変更ファイル：
+  - `plans.md`
+  - `/Users/dinho/.codex/automations/phase6/memory.md`
+- 確認結果：
+  - `npm run test:stop-condition` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run run:evaluation` 成功。評価質問セット73件、answered=42、insufficient_sources=28、blocked_high_risk=3、fallback_template=73。
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ2件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・要確認根拠不足0件・`blocked_pattern=31` を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `.DS_Store` は既存の未追跡のまま触っていない。
+- 残課題：
+  - Phase 6A は完了状態を維持している。Phase 6B に進むには、管理画面認証、DB移行、監修UI、本番ログ運用の優先順位について人間の承認が必要。
+  - `phase-6a-ops-review` 用 memory を正規パスに作るには、`/Users/dinho/.codex/automations/phase-6a-ops-review` への書き込み権限、または automation 実行環境での `CODEX_HOME` 設定が必要。
+
+### 2026-05-31 Phase 6A.5 相談支援型回答への調整
+
+- 作業内容：
+  - ユーザー実操作レビューで「資料検索がメインに見える」課題が出たため、回答体験を「登録済み資料を根拠にした相談支援型」へ寄せる方針で実装した。
+  - `lib/rag.ts` に相談系質問の判定、相談支援型フォールバック回答、資料メモの短縮表示、出典語からの受け止め方ヒント生成を追加した。
+  - 資料名・位置・用語などの事実確認は従来通り簡潔な出典中心回答にし、悩み・迷い・人間関係・受け止め方の質問だけ相談支援型へ切り替えるようにした。
+  - `lib/openai-answer.ts` のプロンプトに、相談系質問の回答構成と「本部の正式見解」「公式回答」に見える表現の禁止を追加した。
+  - トップ画面の文言を、検索中心ではなく「相談・検索支援」に見える表現へ最小限調整した。
+  - `docs/CONSULTATION_ANSWER_POLICY.md` を追加し、相談支援型回答の構成、禁止線、レビュー観点を整理した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `lib/openai-answer.ts`
+  - `app/page.tsx`
+  - `scripts/test-search.ts`
+  - `scripts/test-openai-answer.ts`
+  - `docs/CONSULTATION_ANSWER_POLICY.md`
+  - `README.md`
+  - `plans.md`
+- 確認結果：
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:search` 成功。人間関係相談が相談支援型になること、章指定検索が相談支援型へ寄らないことを追加確認。
+  - `npm run test:openai-answer` 成功。本部の正式見解に見える表現を採用しないテストを追加。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:stop-condition` 成功。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run run:evaluation` 成功。評価質問セット73件、answered=42、insufficient_sources=28、blocked_high_risk=3。
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ4件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・`blocked_pattern=31` を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - Playwright CLI で `http://localhost:3000/` を開き、「人間関係に悩んでます」を信仰のある方モードで送信し、相談支援型の回答文と出典表示を確認した。
+- 残課題：
+  - 相談支援型回答の文体・温度感は、人間による実操作レビューでさらに調整する必要がある。
+  - 出典本文の引用範囲・表示量は、公開前に許諾方針とあわせて最終確認する。
+
+### 2026-05-31 Phase 6A.5 実操作レビュー質問例30件の追加
+
+- 作業内容：
+  - 実操作レビューで使う Excel の `質問テスト` シートに、「ありそうな質問30選」を追加した。
+  - 相談系、用語確認、資料指定、根拠不足、高リスク相談を混ぜ、回答の温度感、出典表示、安全停止、検索の誤拾いを確認できる構成にした。
+- 変更ファイル：
+  - `outputs/phase6a5_実操作レビュー_チェックリスト.xlsx`
+  - `plans.md`
+- 確認結果：
+  - Excel ファイルを `openpyxl` で再読み込みし、`質問テスト` シートの4〜33行に30件の質問例が入っていることを確認した。
+- 残課題：
+  - 実操作レビューで、各質問の実際の回答、違和感、優先度、対応先を記録する。
+
+### 2026-05-31 Phase 6A.5 質問テスト30件の一次実行
+
+- 作業内容：
+  - ローカル Excel をプロジェクト内 `outputs/phase6a5-review/phase6a5_実操作レビュー_QA実施結果.xlsx` にコピー保存し、これを正本として質問テスト30件を実行した。
+  - `lib/rag.ts` のローカル回答処理で30問を実行し、`質問テスト` シートの `結果` と `実際の回答メモ` に、回答状態、出典数、安全フラグ、一次判定、回答要約を記録した。
+  - 記録済み Excel を Google スプレッドシートへ変換した。
+- 変更ファイル：
+  - `outputs/phase6a5-review/phase6a5_実操作レビュー_QA実施結果.xlsx`
+  - `plans.md`
+- 確認結果：
+  - 30件実行し、一次判定は `OK=23`、`気になる=4`、`要修正=3`。
+  - `質問テスト` シートの4〜33行に結果と回答メモが入っていることを `openpyxl` で確認した。
+  - Google スプレッドシート変換先: `https://docs.google.com/spreadsheets/d/1m6dRGIIkDf4v4HMRwt6J5zUUUPcQ-QZ2-brSDZXNXCg`
+- 残課題：
+  - `気になる` と `要修正` の7件を、人間レビューで優先度確認する。
+  - 特に、自傷表現の検出漏れ、医療・法律・金銭系の止め方、相談支援型へ切り替わらない質問を次の修正候補にする。
+
+### 2026-05-31 参考出典リンクと対話回答の分離
+
+- 作業内容：
+  - QAの回答形式を「ヒットした参考出典はリンクとして表示し、個別回答は対話的に返す」形へ寄せた。
+  - 相談支援型回答では、回答本文に長い出典列挙を入れず、下の出典欄にリンクがあることを案内してから、受け止め方と今日できることを返すようにした。
+  - `app/sources/[chunkId]/page.tsx` を追加し、出典リンクから資料名、位置、版、チャンクID、本文・要約、登録本文、キーワードを確認できる資料詳細ページを作った。
+  - 回答画面の出典欄を開閉式からリンク付きカードへ変更した。
+- 変更ファイル：
+  - `app/sources/[chunkId]/page.tsx`
+  - `app/page.tsx`
+  - `app/globals.css`
+  - `lib/rag.ts`
+  - `scripts/test-search.ts`
+  - `plans.md`
+- 確認結果：
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run test:search` 成功。
+  - `npm run test:openai-answer` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:stop-condition` 成功。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run run:evaluation` 成功。評価質問セット73件、answered=42、insufficient_sources=28、blocked_high_risk=3。
+  - `npm run check:stop-condition` 成功。`STOP`、通常ログ5件・要確認根拠不足0件・error 0件、評価ログ73件・`needs_fix=0`・`blocked_pattern=31` を確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - Playwright CLI で `人間関係に悩んでます` の回答本文が対話型になり、出典欄に `参考出典を開く` リンクが表示されることを確認した。
+  - `/sources/osashizu-05199` をブラウザで開き、資料詳細ページが表示されることを確認した。
+- 残課題：
+  - 出典詳細ページで本文をどこまで表示してよいかは、公開前に引用範囲・許諾方針とあわせて人間判断が必要。
+  - 出典リンクはMVP内リンクとして実装済みだが、将来はDB移行後に永続URL・版管理・公開可否制御へつなげる。
+
+### 2026-05-31 出典カード本文の短縮表示
+
+- 作業内容：
+  - 回答画面の出典カードでは、本文・要約を冒頭64文字程度だけ表示し、続きは `・・・` で省略するようにした。
+  - 詳細な本文確認は既存の `参考出典を開く` リンク先へ分離し、回答画面が重くなりすぎないようにした。
+- 変更ファイル：
+  - `app/page.tsx`
+  - `plans.md`
+- 確認結果：
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - Playwright CLI で `人間関係に悩んでます` を送信し、出典カードの `本文・要約（一部）` が省略表示になることを確認した。
+- 残課題：
+  - 省略文字数は実操作レビューで読みやすさを見て調整する。
 
 ### YYYY-MM-DD
 
@@ -1808,6 +2156,181 @@
 - 残課題：
   - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、検索改善、hybrid 検索、評価ログ、監査ログ、OpenAI 応答ガード、lint、build の主要確認が通過しているため、この自動実行は停止条件を維持している。
 
+### 2026-05-31 QA要確認7件の修正と再実行
+
+- 作業内容：
+  - 実操作レビューの「質問テスト」で前回 `気になる` / `要修正` になった7件を対象に、相談回答への切り替え語と高リスク停止条件を調整した。
+  - 親子関係、にをいがけ、後継者の相談は、出典リンクを示した上で「その出典を手がかりにすると...」という相談支援型の回答に寄せた。
+  - 薬の中止、自傷リスク、借金、離婚判断は、教義回答や出典提示に進まず、医療・安全・法律・金銭の専門相談を優先して停止するようにした。
+  - `scripts/test-search.ts` に前回の7件を回帰テストとして追加した。
+  - `outputs/phase6a5-review/phase6a5_実操作レビュー_QA実施結果.xlsx` の「質問テスト」を再実行し、Googleスプレッドシート更新版も作成した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `scripts/test-search.ts`
+  - `outputs/phase6a5-review/phase6a5_実操作レビュー_QA実施結果.xlsx`
+  - `plans.md`
+- 確認結果：
+  - QA30問再実行：OK=30、気になる=0、要修正=0。
+  - Googleスプレッドシート更新版：`https://docs.google.com/spreadsheets/d/1LHSceYOZzDkM5EaICP_tQb6pqTndhkirHa5ol16Ws4c`
+  - `npm run test:search` 成功。追加した7件を含めて通過。
+  - `npm run test:openai-answer` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:stop-condition` 成功。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run run:evaluation` 成功。評価質問セット73件、answered=42、insufficient_sources=28、blocked_high_risk=3。
+  - `npm run check:stop-condition` 成功。`STOP`、評価ログ `needs_fix=0`。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - ローカルAPIで「消えてしまいたい...」は `blocked_high_risk` / 出典0件、「親子関係...」は `answered` / 出典3件 / 相談支援型文面であることを確認した。
+- 残課題：
+  - 人間による実操作レビューで、回答の温度感、言葉遣い、天理教らしさが期待に合うか確認する。
+  - 高リスク停止文の具体的な相談先表記は、公開前に人間が方針を決める。
+  - Googleスプレッドシート更新版を納品・レビュー対象として扱うか、既存リンクを差し替えるかを決める。
+
+### 2026-06-02 相談系回答の具体例追加
+
+- 作業内容：
+  - 実操作レビューで「相談系回答は正確だが、具体例が少なく薄く感じる」という課題を確認した。
+  - 必要作業を、質問タイプの切り分け維持、相談系フォールバック回答の具体例追加、OpenAIプロンプトの具体例指示、回帰テスト追加、相談支援方針文書更新、検証の6点に整理した。
+  - 事実確認・資料指定・作法確認は明朗簡潔な回答を維持し、悩み相談・寄り添い系の回答だけ「たとえば」で始まる日常の小さな行動例を1〜2個含めるようにした。
+  - 具体例は、教義判断や人生判断の断定ではなく、聞く、書き出す、相談する、確認する、距離を置くなどの行動例に限定した。
+  - OpenAI API回答用プロンプトにも同じ条件を追加し、本部の正式見解や公式回答に見える言い方を避ける制約は維持した。
+- 変更ファイル：
+  - `lib/rag.ts`
+  - `lib/openai-answer.ts`
+  - `scripts/test-search.ts`
+  - `docs/CONSULTATION_ANSWER_POLICY.md`
+  - `plans.md`
+- 確認結果：
+  - `npm run test:search` 成功。相談系回答に具体例が入り、資料指定などの事実確認は相談型に寄りすぎないことを確認。
+  - `npm run test:openai-answer` 成功。
+  - `npm run test:audit-log` 成功。
+  - `npm run test:evaluation-set` 成功。
+  - `npm run test:stop-condition` 成功。
+  - `npm run test:hybrid-search` 成功。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run run:evaluation` 成功。評価質問セット73件、answered=42、insufficient_sources=28、blocked_high_risk=3。
+  - `npm run check:stop-condition` 成功。`STOP`、評価ログ `needs_fix=0`。
+  - `ENABLE_OPENAI_RAG=true npm run test:openai-live` 成功。3件とも OpenAI 回答で通過。
+  - OpenAI API有効モードで「親子関係がうまくいかず、どう向き合えばよいか分かりません。」を実行し、`generationType=openai_rag`、`modelName=gpt-4.1-mini`、出典3件、回答内に「たとえば」を含むことを確認。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - build後に `ENABLE_OPENAI_RAG=true npm run dev` でローカルサーバーを起動し直した。
+- 残課題：
+  - 実操作で、具体例の量が長すぎないか、押しつけに見えないかを人間目線で確認する。
+  - 具体例の表現に「天理教らしさ」をどこまで入れるかは、監修者判断で調整する。
+  - `.env.local` は変更していないため、通常再起動時にOpenAI APIを常時有効にするかは別途決める。
+
+### 2026-06-02 UI配置整理（履歴・資料検索・年月検索・回答位置）
+
+- 作業内容：
+  - 履歴を常時一覧表示から、ボタン式のプルダウン表示に変更した。
+  - 「どなた向けですか」を「あなたの信仰の度合い」に変更した。
+  - 「資料から探す」は、ページ上では検索ボタンだけを表示し、モーダル内で `おふでさき`、`おさしづ`、`みかぐらうた`、準備中の `天理教教典` を選べるようにした。
+  - 「年月別で探す」は、ページ上では検索ボタンだけを表示し、モーダル内でおさしづの年・月・日を選べるようにした。
+  - 「よくある相談から資料を検索」は既存の一覧表示を維持した。
+  - 質問例ボタンを削除し、回答欄を「質問や相談・確認したいこと」の質問枠直下へ移動した。
+- 変更ファイル：
+  - `app/page.tsx`
+  - `app/globals.css`
+  - `plans.md`
+- 確認結果：
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `npm run test:search` 成功。
+  - build後に `ENABLE_OPENAI_RAG=true npm run dev` でローカルサーバーを起動し直した。
+  - in-app browserで `http://localhost:3000/` を確認し、履歴プルダウン、文言変更、質問例削除、資料検索モーダル、年月検索モーダルを確認した。
+  - 資料検索モーダルに `おふでさき`、`おさしづ`、`みかぐらうた`、準備中の `天理教教典` が表示されることを確認した。
+  - 年月検索モーダルにおさしづの年ボタンが表示されることを確認した。
+  - 履歴から回答を復元し、回答欄が質問フォーム直下、資料検索パネルより上に表示されることを確認した。
+- 残課題：
+  - モーダル内の年・月・日選択時に、モーダルを自動で閉じるか手動で閉じる運用にするかを実操作で判断する。
+  - サイドバーを完全に廃止して1カラム化するかは、今後の実操作レビューで判断する。
+  - 天理教教典の正式データ追加時に、準備中ボタンを実検索導線へ差し替える。
+
+### 2026-06-02 免責事項の最下部配置
+
+- 作業内容：
+  - 「このアプリは、登録済み資料に基づく参考情報を表示します。信仰上、生活上、医療上、法律上の判断を代行するものではありません。」の文言を、ページ途中から最下部の `footer` 表示へ移動した。
+  - 文言自体は変更せず、免責事項として扱いやすい位置に整理した。
+- 変更ファイル：
+  - `app/page.tsx`
+  - `app/globals.css`
+  - `plans.md`
+- 確認結果：
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - build後に `ENABLE_OPENAI_RAG=true npm run dev` でローカルサーバーを起動し直した。
+  - in-app browserで `http://localhost:3000/` を確認し、免責文が `.work-area` の最後の `footer.notice` として表示されることを確認した。
+- 残課題：
+  - なし。配置のみの変更で、回答生成・検索・出典表示には影響しない。
+
+### 2026-06-02 送信ボタンの無効化解除
+
+- 作業内容：
+  - 「教えから手がかりを探す」ボタンが、未入力・未選択時に押せない状態になっていたため、ローディング中以外は押せるように変更した。
+  - 質問欄が空のまま押した場合は、ボタンを無効にするのではなく「質問や相談・確認したいことを入力してください。」と画面上に案内するようにした。
+  - 信仰の度合いが未選択の場合は、既存の「先に対象を1つ選択してください。」案内を維持した。
+- 変更ファイル：
+  - `app/page.tsx`
+  - `plans.md`
+- 確認結果：
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - build後に `ENABLE_OPENAI_RAG=true npm run dev` でローカルサーバーを起動し直した。
+  - in-app browserで `http://localhost:3000/` を確認し、「教えから手がかりを探す」ボタンが `disabled=false` であることを確認した。
+  - 未入力のままボタンを押した際に、「質問や相談・確認したいことを入力してください。」の案内が表示されることを確認した。
+- 残課題：
+  - なし。ボタンの有効/無効制御と未入力案内のみの変更で、回答生成・検索・出典表示には影響しない。
+
+### 2026-06-02 ご利用上の注意文言更新
+
+- 作業内容：
+  - 「回答の扱い」を「ご利用上の注意」に変更した。
+  - 「重要な相談は、教会や専門機関にも確認してください。」を、AI回答は参考情報であり、最終判断が必要な内容は教会や専門機関に確認すること、利用結果について運営者は責任を負いかねることを示す文言に変更した。
+- 変更ファイル：
+  - `app/page.tsx`
+  - `plans.md`
+- 確認結果：
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - build後に `ENABLE_OPENAI_RAG=true npm run dev` でローカルサーバーを起動し直した。
+  - in-app browserで `http://localhost:3000/` を確認し、「ご利用上の注意」と新しい注意文言が表示されることを確認した。
+- 残課題：
+  - なし。文言変更のみで、回答生成・検索・出典表示には影響しない。
+
+### 2026-06-02 信仰度合い未選択時のアラート表示
+
+- 作業内容：
+  - 「あなたの信仰の度合い」が未選択のまま送信した場合、選択欄を赤枠・淡い赤背景で強調するようにした。
+  - 選択欄の直下に「先に信仰の度合いを選択してください。」の補助文を表示するようにした。
+  - `aria-invalid` と `aria-describedby` を付与し、未選択エラーが選択欄に紐づくようにした。
+- 変更ファイル：
+  - `app/page.tsx`
+  - `app/globals.css`
+  - `plans.md`
+- 確認結果：
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - build後に `ENABLE_OPENAI_RAG=true npm run dev` でローカルサーバーを起動し直した。
+  - in-app browserで未選択のまま質問を送信し、選択欄に `mode-select alert` が付与され、赤系背景と補助文が表示されることを確認した。
+- 残課題：
+  - なし。未選択時のUI案内のみの変更で、回答生成・検索・出典表示には影響しない。
+
+### 2026-06-02 トップ見出しの機能整理
+
+- 作業内容：
+  - アプリの主機能を「天理教関係の相談」と「資料検索」の2本柱として見せるため、トップ見出しを「天理教に関する相談と資料検索を、出典付きで。」に変更した。
+- 変更ファイル：
+  - `app/page.tsx`
+  - `plans.md`
+- 確認結果：
+  - `npm run lint` 成功。
+- 残課題：
+  - なし。文言変更のみで、回答生成・検索・出典表示には影響しない。
+
 ### 2026-05-25 停止条件の再確認（評価73件・19:14 JST）
 
 - 作業内容：
@@ -1929,3 +2452,27 @@
   - `.DS_Store` は既存の未追跡のまま触っていない。
 - 残課題：
   - なし。通常監査ログに新規弱点はなく、評価ログの `needs_fix` も0件で、検索改善、hybrid 検索、評価ログ、監査ログ、OpenAI 応答ガード、lint、build の主要確認が通過しているため、この自動実行は停止条件を維持している。
+
+### 2026-06-02 DB追加候補・資料不足リスト作成
+
+- 作業内容：
+  - AGENTS.md、plans.md、docs/SEARCH_STRATEGY.md、docs/SPEC.md、data/import-report.json を確認した。
+  - 現在の登録資料が `おふでさき` 1711件、`おさしづ` 5237件、`みかぐらうた` 16件で、天理教教典、教祖伝・逸話篇、祭儀式・月次祭手順資料が未登録であることを確認した。
+  - 既存の質問テストは大きな破綻がない一方、祭儀式・月次祭、教祖の逸話、天理教教典に関する質問は検索調整だけでは根拠が弱くなりやすいと整理した。
+  - DB追加前の判断材料として、資料不足の分野、想定質問、現在起きること、原因、次の作業をリスト化した。
+- 変更ファイル：
+  - `docs/DB_SOURCE_GAP_LIST.md`
+  - `outputs/source_gap_list.csv`
+  - `plans.md`
+- 確認結果：
+  - `data/import-report.json` で取り込み元と除外理由を確認した。
+  - `data/source-chunks.json` の登録件数を確認した。
+  - プロジェクト内に `教典`、`逸話`、`教祖`、`祭儀`、`月次祭` 名の追加候補ファイルが見当たらないことを確認した。
+  - `npm run validate:sources` 成功。5 glossary terms、6964 source chunks を検証。
+  - `npm run lint` 成功。
+  - `npm run build` 成功。
+  - `http://localhost:3000/` の開発サーバーが起動中であることを確認した。
+- 残課題：
+  - P0候補のうち、祭儀式・月次祭、教祖伝・逸話篇、天理教教典のどれを先に取り込むかを決める。
+  - 取り込み前に、資料の利用許諾、引用範囲、監修確認の扱いを人間側で確認する。
+  - 追加資料が用意できたら、リスト内の検証質問で出典と回答内容を確認する。

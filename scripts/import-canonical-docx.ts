@@ -17,7 +17,8 @@ const allAudiences: AudienceMode[] = ["non_believer", "believer", "church_staff"
 const inputs = {
   ofudesaki: findSourceDocx((path) => path.includes("Wikiソースver.") && path.includes("全17首") && path.includes("おふでさき")),
   osashizu: findSourceDocx((path) => path.includes("おさしづ全データ") && path.includes("明治20") && path.includes("40年")),
-  mikagura: findSourceDocx((path) => path.includes("みかぐらうた") && path.includes("全データ"), false)
+  mikagura: findSourceDocx((path) => path.includes("みかぐらうた") && path.includes("全データ"), false),
+  kyoten: findSourceDocx((path) => path.includes("天理教教典全文"), false)
 };
 
 function findSourceDocx(matches: (normalizedPath: string) => boolean): string;
@@ -447,6 +448,56 @@ function parseMikagura(text: string) {
   );
 }
 
+function parseKyoten(text: string) {
+  const lines = normalizeLines(text);
+  const sections: Array<{ heading: string; body: string[] }> = [];
+  let current: { heading: string; body: string[] } | null = null;
+
+  for (const line of lines) {
+    if (/^第[一二三四五六七八九十]+章\s+/.test(line)) {
+      if (current && current.body.length) sections.push(current);
+      current = { heading: line.replace(/\s+/g, " "), body: [] };
+      continue;
+    }
+
+    if (current) current.body.push(line);
+  }
+
+  if (current && current.body.length) sections.push(current);
+
+  const chunks: ImportedChunk[] = [];
+  if (sections.length > 0) {
+    const tableOfContents = sections.map((section) => section.heading).join(" / ");
+    const toc = makeChunk(
+      "kyoten-toc",
+      "天理教教典",
+      "章立て",
+      `天理教教典の章立て: ${tableOfContents}`,
+      "提供DOCX 2026-06-03"
+    );
+    toc.keywords = Array.from(new Set([...toc.keywords, "教典", "天理教教典", "章立て", "目次"]));
+    chunks.push(toc);
+  }
+
+  sections.forEach((section, sectionIndex) => {
+    const parts = splitLongText(section.body.join(" "));
+    parts.forEach((part, partIndex) => {
+      const suffix = parts.length > 1 ? ` / 分割${partIndex + 1}` : "";
+      chunks.push(
+        makeChunk(
+          `kyoten-${String(sectionIndex + 1).padStart(2, "0")}-${String(partIndex + 1).padStart(2, "0")}`,
+          "天理教教典",
+          `${section.heading}${suffix}`,
+          part,
+          "提供DOCX 2026-06-03"
+        )
+      );
+    });
+  });
+
+  return chunks;
+}
+
 function keepExistingChunks(sourceName: string) {
   const existingChunks = JSON.parse(readFileSync("data/source-chunks.json", "utf8")) as SourceChunk[];
   return existingChunks.filter((chunk) => chunk.sourceName === sourceName);
@@ -455,6 +506,7 @@ function keepExistingChunks(sourceName: string) {
 const ofudesakiText = extractText(inputs.ofudesaki);
 const osashizuText = extractText(inputs.osashizu);
 const mikaguraChunks = inputs.mikagura ? parseMikagura(extractText(inputs.mikagura)) : keepExistingChunks("みかぐらうた");
+const kyotenChunks = inputs.kyoten ? parseKyoten(extractText(inputs.kyoten)) : keepExistingChunks("天理教教典");
 const osashizuImport = parseOsashizu(osashizuText);
 
 if (osashizuImport.records !== osashizuImport.indexTotal) {
@@ -466,7 +518,8 @@ if (osashizuImport.records !== osashizuImport.indexTotal) {
 const chunks = [
   ...parseOfudesaki(ofudesakiText),
   ...osashizuImport.chunks,
-  ...mikaguraChunks
+  ...mikaguraChunks,
+  ...kyotenChunks
 ];
 
 const ofudesakiCount = chunks.filter((chunk) => chunk.sourceName === "おふでさき").length;
@@ -483,6 +536,11 @@ const report: ImportReport = {
       sourceName: "みかぐらうた",
       path: inputs.mikagura ?? "data/source-chunks.json",
       fileName: inputs.mikagura ? basename(inputs.mikagura) : "既存チャンク保持"
+    },
+    {
+      sourceName: "天理教教典",
+      path: inputs.kyoten ?? "data/source-chunks.json",
+      fileName: inputs.kyoten ? basename(inputs.kyoten) : "既存チャンク保持"
     }
   ],
   counts: {
@@ -492,7 +550,8 @@ const report: ImportReport = {
     osashizuRecords: osashizuImport.records,
     osashizuIndexTotal: osashizuImport.indexTotal,
     osashizuIndexExcerpts: osashizuImport.excerpts,
-    mikagura: chunks.filter((chunk) => chunk.sourceName === "みかぐらうた").length
+    mikagura: chunks.filter((chunk) => chunk.sourceName === "みかぐらうた").length,
+    kyoten: chunks.filter((chunk) => chunk.sourceName === "天理教教典").length
   },
   notes: [
     "みかぐらうたDOCX内の解説・目次・外部サイト案内は、公式性や利用許諾の確認前のため検索対象から除外した。",
@@ -502,6 +561,9 @@ const report: ImportReport = {
     inputs.mikagura
       ? "みかぐらうたDOCXから歌本文のみを取り込んだ。"
       : "みかぐらうたDOCXが資料フォルダ内に見つからないため、既存JSON内の16チャンクを保持した。",
+    inputs.kyoten
+      ? "天理教教典DOCXから章立てチャンクと章本文チャンクを取り込んだ。本文解釈や教義判断は加えていない。"
+      : "天理教教典DOCXが資料フォルダ内に見つからないため、既存JSON内の天理教教典チャンクを保持した。",
     "本データはローカルMVP検証用。公開前に権利・引用範囲・監修確認が必要。"
   ]
 };

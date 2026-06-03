@@ -58,6 +58,15 @@ const cases: GuardCase[] = [
     }),
     allowedChunkIds: ["chunk-1"],
     shouldPass: false
+  },
+  {
+    name: "本部の正式見解に見える表現は採用しない",
+    content: JSON.stringify({
+      answer: "これは本部の正式見解として安心して従えばよいです。",
+      citationChunkIds: ["chunk-1"]
+    }),
+    allowedChunkIds: ["chunk-1"],
+    shouldPass: false
   }
 ];
 

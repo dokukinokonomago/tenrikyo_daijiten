@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -19,7 +20,8 @@ import {
   ShieldCheck,
   Sparkles,
   Sprout,
-  UsersRound
+  UsersRound,
+  X
 } from "lucide-react";
 import { concernCategories, getConcernCategoryById } from "@/lib/concern-categories";
 import { buildDatePrompt, dateGuides, getDateGuideById } from "@/lib/date-guides";
@@ -40,8 +42,6 @@ type HistoryItem = {
   createdAt: string;
 };
 
-const examples = ["人間関係で悩んでいます", "にをいがけとは何ですか", "おぢばとは何ですか", "病気になって不安です"];
-
 const concernCategoryIcons: Record<string, typeof HomeIcon> = {
   family: HomeIcon,
   "couple-parent-child": UsersRound,
@@ -56,7 +56,8 @@ const concernCategoryIcons: Record<string, typeof HomeIcon> = {
 const sourceGuideIcons: Record<string, typeof FileText> = {
   ofudesaki: ScrollText,
   osashizu: FileText,
-  mikagurauta: Sparkles
+  mikagurauta: Sparkles,
+  "tenrikyo-kyoten": FileText
 };
 
 function modeLabel(mode: AudienceMode) {
@@ -67,6 +68,11 @@ function modeLabel(mode: AudienceMode) {
     return "教会関係者の方";
   }
   return "初めての方";
+}
+
+function previewCitationExcerpt(excerpt: string) {
+  const firstLine = excerpt.replace(/\s+/g, " ").trim();
+  return firstLine.length > 64 ? `${firstLine.slice(0, 64)}・・・` : firstLine;
 }
 
 function UmebachiMark() {
@@ -104,8 +110,11 @@ export default function Home() {
   const [dateDays, setDateDays] = useState<string[]>([]);
   const [answer, setAnswer] = useState<AskResponse | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [activeModal, setActiveModal] = useState<"source" | "date" | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const isModeSelectionError = !mode && error === "先に対象を1つ選択してください。";
 
   useEffect(() => {
     const stored = window.localStorage.getItem("tenrikyo-ai-history");
@@ -144,6 +153,8 @@ export default function Home() {
   ) {
     const trimmed = nextQuestion.trim();
     if (!trimmed) {
+      setAnswer(null);
+      setError("質問や相談・確認したいことを入力してください。");
       return;
     }
     if (!mode) {
@@ -208,6 +219,7 @@ export default function Home() {
     setSelectedDateDay("");
     setAnswer(item.response);
     setError("");
+    setIsHistoryOpen(false);
   }
 
   function handleConcernSelect(concernCategoryId: string) {
@@ -241,6 +253,7 @@ export default function Home() {
     setDateMonths([]);
     setDateDays([]);
     setQuestion(guide.prompt);
+    setActiveModal(null);
     void submitQuestion(guide.prompt, "", guide.id, "");
   }
 
@@ -310,23 +323,38 @@ export default function Home() {
           </div>
           <div>
             <h1>天理教AI大辞典</h1>
-            <p>資料に基づく検索・相談支援MVP</p>
+            <p>資料に基づく相談・検索支援MVP</p>
           </div>
         </div>
 
-        <p className="section-label">履歴</p>
-        <p className="sidebar-note">この端末のブラウザ内に一時保存します。</p>
-        <div className="history-list">
-          {history.length === 0 ? (
-            <p className="history-empty">まだ質問履歴はありません。</p>
-          ) : (
-            history.map((item) => (
-              <button key={item.id} className="history-item" type="button" onClick={() => handleHistorySelect(item)}>
-                {item.question}
-                <span>{modeLabel(item.mode)}</span>
-              </button>
-            ))
-          )}
+        <div className="history-dropdown">
+          <button
+            className="history-toggle"
+            type="button"
+            aria-expanded={isHistoryOpen}
+            onClick={() => setIsHistoryOpen((current) => !current)}
+          >
+            <span>
+              <History size={18} />
+              履歴
+            </span>
+            <span className="history-count">{history.length}件</span>
+          </button>
+          {isHistoryOpen ? (
+            <div className="history-list">
+              <p className="sidebar-note">この端末のブラウザ内に一時保存します。</p>
+              {history.length === 0 ? (
+                <p className="history-empty">まだ質問履歴はありません。</p>
+              ) : (
+                history.map((item) => (
+                  <button key={item.id} className="history-item" type="button" onClick={() => handleHistorySelect(item)}>
+                    {item.question}
+                    <span>{modeLabel(item.mode)}</span>
+                  </button>
+                ))
+              )}
+            </div>
+          ) : null}
         </div>
       </aside>
 
@@ -334,19 +362,21 @@ export default function Home() {
         <div className="work-area">
           <div className="intro">
             <p className="section-label">MVP Prototype</p>
-            <h2>天理教の教えの視点から、さまざまな相談や質問にお答えします。</h2>
+            <h2>天理教に関する相談と資料検索を、出典付きで。</h2>
             <p>
-              この画面は提供DOCXから取り込んだ原典データで動くMVPです。本番公開前には、利用許諾・引用範囲・監修確認を行います。
+              悩みの相談にも、教えや資料の確認にも使えます。回答には、参考にした出典をあわせて表示します。
             </p>
           </div>
 
           <div className="mode-select-row">
             <label className="section-label" htmlFor="audience-mode">
-              どなた向けですか
+              あなたの信仰の度合い
             </label>
             <select
               id="audience-mode"
-              className="mode-select"
+              className={`mode-select ${isModeSelectionError ? "alert" : ""}`}
+              aria-invalid={isModeSelectionError}
+              aria-describedby={isModeSelectionError ? "audience-mode-alert" : undefined}
               value={mode}
               onChange={(event) => {
                 setMode(event.target.value as SelectedMode);
@@ -358,6 +388,11 @@ export default function Home() {
               <option value="believer">信仰のある方</option>
               <option value="church_staff">教会関係者の方</option>
             </select>
+            {isModeSelectionError ? (
+              <p id="audience-mode-alert" className="field-alert">
+                先に信仰の度合いを選択してください。
+              </p>
+            ) : null}
           </div>
           <p className="sidebar-note">{selectedModeDescription}</p>
 
@@ -369,7 +404,7 @@ export default function Home() {
             }}
           >
             <label className="section-label" htmlFor="question">
-              聞いてみたいこと
+              質問や相談・確認したいこと
             </label>
             <textarea
               id="question"
@@ -406,44 +441,134 @@ export default function Home() {
                 <ShieldCheck size={16} />
                 出典付き回答を優先
               </span>
-              <button className="primary-button" type="submit" disabled={isLoading || !question.trim() || !mode}>
+              <button className="primary-button" type="submit" disabled={isLoading}>
                 {isLoading ? <Loader2 size={18} className="spin" /> : <Search size={18} />}
-                教えから探す
+                教えから手がかりを探す
               </button>
             </div>
-            <div className="examples" aria-label="質問例">
-              {examples.map((example) => (
-                <button
-                  className="example-button"
-                  key={example}
-                    type="button"
-                    onClick={() => {
-                      setSelectedConcernCategoryId("");
-                      setSelectedSourceGuideId("");
-                      setSelectedDateGuideId("");
-                      setSelectedDateMonth("");
-                      setSelectedDateDay("");
-                      setDateMonths([]);
-                      setDateDays([]);
-                      setQuestion(example);
-                      void submitQuestion(example, "", "", "");
-                    }}
-                >
-                  {example}
-                </button>
-              ))}
-            </div>
           </form>
+
+          {error ? (
+            <section className="safety-panel danger" aria-live="polite">
+              <h3 className="panel-title">
+                <AlertTriangle size={20} />
+                エラー
+              </h3>
+              <p>{error}</p>
+            </section>
+          ) : null}
+
+          {answer ? <AnswerResult answer={answer} /> : null}
 
           <section className="concern-panel" aria-labelledby="source-guide-title">
             <div className="panel-heading-row">
               <div>
                 <p className="section-label">資料から探す</p>
-                <h3 id="source-guide-title">原典ごとの入口から、近い資料を絞り込めます。</h3>
+                <h3 id="source-guide-title">原典・教典から資料を検索できます。</h3>
               </div>
               <span className="status-badge">資料別</span>
             </div>
+            <button className="secondary-action-button" type="button" onClick={() => setActiveModal("source")}>
+              <Search size={18} />
+              資料を選んで検索
+            </button>
+          </section>
+
+          <section className="concern-panel" aria-labelledby="date-guide-title">
+            <div className="panel-heading-row">
+              <div>
+                <p className="section-label">年月別で探す</p>
+                <h3 id="date-guide-title">おさしづを年代別に検索できます。</h3>
+              </div>
+              <span className="status-badge">年別</span>
+            </div>
+            <button className="secondary-action-button" type="button" onClick={() => setActiveModal("date")}>
+              <CalendarDays size={18} />
+              年月日を選んで検索
+            </button>
+          </section>
+
+          <section className="concern-panel" aria-labelledby="concern-title">
+            <div className="panel-heading-row">
+              <div>
+                <p className="section-label">よくある相談から資料を検索</p>
+                <h3 id="concern-title">家庭や身上、教会事情などに関する資料を探せます。</h3>
+              </div>
+              <span className="status-badge">一覧から検索</span>
+            </div>
             <div className="concern-grid">
+              {concernCategories.map((category) => {
+                const Icon = concernCategoryIcons[category.id];
+                return (
+                  <button
+                    key={category.id}
+                    className="concern-card"
+                    type="button"
+                    onClick={() => handleConcernSelect(category.id)}
+                  >
+                    <span className="concern-icon" aria-hidden="true">
+                      <Icon size={22} />
+                    </span>
+                    <span className="concern-copy">
+                      <strong>{category.label}</strong>
+                      <span>{category.description}</span>
+                    </span>
+                    <ChevronRight size={20} aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="responsibility-panel" aria-labelledby="responsibility-title">
+            <h3 id="responsibility-title" className="panel-title">
+              <ShieldCheck size={20} />
+              ご利用上の注意
+            </h3>
+            <ul className="responsibility-list">
+              <li>
+                <FileText size={18} />
+                <span>出典が確認できない内容は、断定回答を作りません。</span>
+              </li>
+              <li>
+                <AlertTriangle size={18} />
+                <span>信仰上、医療上、法律上の判断は代行しません。</span>
+              </li>
+              <li>
+                <CheckCircle2 size={18} />
+                <span>
+                  AIの回答は参考情報としてご活用ください。信仰上・生活上・医療上・法律上など、最終的な判断が必要な内容については、必ず教会や専門機関にも確認してください。本アプリの回答は判断の代替ではなく、利用結果について運営者は責任を負いかねます。
+                </span>
+              </li>
+            </ul>
+          </section>
+
+          <footer className="notice">
+            このアプリは、登録済み資料に基づく参考情報を表示します。信仰上、生活上、医療上、法律上の判断を代行するものではありません。
+          </footer>
+
+        </div>
+      </section>
+
+      {activeModal === "source" ? (
+        <div className="modal-backdrop" role="presentation" onClick={() => setActiveModal(null)}>
+          <section
+            className="modal-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="source-modal-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="modal-header">
+              <div>
+                <p className="section-label">資料から探す</p>
+                <h2 id="source-modal-title">資料を選んで検索</h2>
+              </div>
+              <button className="icon-button" type="button" aria-label="閉じる" onClick={() => setActiveModal(null)}>
+                <X size={20} />
+              </button>
+            </div>
+            <div className="concern-grid modal-grid">
               {sourceGuides.map((guide) => {
                 const Icon = sourceGuideIcons[guide.id];
                 return (
@@ -461,14 +586,26 @@ export default function Home() {
               })}
             </div>
           </section>
+        </div>
+      ) : null}
 
-          <section className="concern-panel" aria-labelledby="date-guide-title">
-            <div className="panel-heading-row">
+      {activeModal === "date" ? (
+        <div className="modal-backdrop" role="presentation" onClick={() => setActiveModal(null)}>
+          <section
+            className="modal-panel wide"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="date-modal-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="modal-header">
               <div>
                 <p className="section-label">年月別で探す</p>
-                <h3 id="date-guide-title">おさしづを年ごとの入口からたどれます。</h3>
+                <h2 id="date-modal-title">おさしづの年代を選んで検索</h2>
               </div>
-              <span className="status-badge">年別</span>
+              <button className="icon-button" type="button" aria-label="閉じる" onClick={() => setActiveModal(null)}>
+                <X size={20} />
+              </button>
             </div>
             <div className="date-guide-grid">
               {dateGuides.map((guide) => (
@@ -518,77 +655,8 @@ export default function Home() {
               </div>
             ) : null}
           </section>
-
-          <section className="concern-panel" aria-labelledby="concern-title">
-            <div className="panel-heading-row">
-              <div>
-                <p className="section-label">事情別で探す</p>
-                <h3 id="concern-title">言葉にしにくい相談を、近い入口から探せます。</h3>
-              </div>
-              <span className="status-badge">一覧から検索</span>
-            </div>
-            <div className="concern-grid">
-              {concernCategories.map((category) => {
-                const Icon = concernCategoryIcons[category.id];
-                return (
-                  <button
-                    key={category.id}
-                    className="concern-card"
-                    type="button"
-                    onClick={() => handleConcernSelect(category.id)}
-                  >
-                    <span className="concern-icon" aria-hidden="true">
-                      <Icon size={22} />
-                    </span>
-                    <span className="concern-copy">
-                      <strong>{category.label}</strong>
-                      <span>{category.description}</span>
-                    </span>
-                    <ChevronRight size={20} aria-hidden="true" />
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          <div className="notice">
-            このアプリは、登録済み資料に基づく参考情報を表示します。信仰上、生活上、医療上、法律上の判断を代行するものではありません。
-          </div>
-
-          <section className="responsibility-panel" aria-labelledby="responsibility-title">
-            <h3 id="responsibility-title" className="panel-title">
-              <ShieldCheck size={20} />
-              回答の扱い
-            </h3>
-            <ul className="responsibility-list">
-              <li>
-                <FileText size={18} />
-                <span>出典が確認できない内容は、断定回答を作りません。</span>
-              </li>
-              <li>
-                <AlertTriangle size={18} />
-                <span>信仰上、医療上、法律上の判断は代行しません。</span>
-              </li>
-              <li>
-                <CheckCircle2 size={18} />
-                <span>重要な相談は、教会や専門機関にも確認してください。</span>
-              </li>
-            </ul>
-          </section>
-
-          {error ? (
-            <section className="safety-panel danger" aria-live="polite">
-              <h3 className="panel-title">
-                <AlertTriangle size={20} />
-                エラー
-              </h3>
-              <p>{error}</p>
-            </section>
-          ) : null}
-
-          {answer ? <AnswerResult answer={answer} /> : null}
         </div>
-      </section>
+      ) : null}
     </main>
   );
 }
@@ -646,18 +714,22 @@ function AnswerResult({ answer }: { answer: AskResponse }) {
           <ul className="citation-list">
             {answer.citations.map((citation, index) => (
               <li key={citation.chunkId}>
-                <details className="citation-item" open={index === 0}>
-                  <summary>
+                <article className="citation-item">
+                  <div className="citation-heading">
                     <span className="citation-source">{citation.sourceName}</span>
                     <span className="citation-meta">
                       {citation.locationLabel} / {citation.edition} / {citation.usage}
                     </span>
-                  </summary>
-                  <div className="citation-body">
-                    <p className="citation-body-label">本文・要約</p>
-                    <p>{citation.excerpt}</p>
+                    <Link className="citation-link" href={`/sources/${encodeURIComponent(citation.chunkId)}`}>
+                      参考出典を開く
+                      <ChevronRight size={16} />
+                    </Link>
                   </div>
-                </details>
+                  <div className="citation-body">
+                    <p className="citation-body-label">本文・要約（一部）</p>
+                    <p>{previewCitationExcerpt(citation.excerpt)}</p>
+                  </div>
+                </article>
               </li>
             ))}
           </ul>

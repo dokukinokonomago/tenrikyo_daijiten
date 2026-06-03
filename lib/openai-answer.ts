@@ -12,7 +12,15 @@ export type OpenAIGenerationResult = {
   modelName: string;
 };
 
-const forbiddenAnswerPatterns = [/おやさまなら/, /必ず.{0,12}治/, /必ず.{0,12}救/, /奇跡.{0,12}起/];
+const forbiddenAnswerPatterns = [
+  /おやさまなら/,
+  /必ず.{0,12}治/,
+  /必ず.{0,12}救/,
+  /奇跡.{0,12}起/,
+  /本部.{0,12}正式見解/,
+  /公式回答/,
+  /公認/
+];
 
 function buildPrompt(mode: AudienceMode, question: string, chunks: SourceChunk[], safetyFlags: string[]) {
   const context = chunks
@@ -49,6 +57,15 @@ function buildPrompt(mode: AudienceMode, question: string, chunks: SourceChunk[]
     "他宗教や他団体を批判してはいけません。",
     modeInstruction,
     riskInstruction,
+    "質問が資料名、位置、用語、作法などの事実確認であれば、資料に基づいて簡潔に整理してください。",
+    "質問が悩み、迷い、人間関係、受け止め方などの相談であれば、次の順に回答してください。",
+    "1. 相談者の気持ちを短く受け止める。",
+    "2. 使用可能な資料のどの話が近い手がかりになるかを示す。",
+    "3. その資料の範囲で、考え方や日常でできる小さな行動の手がかりを述べる。",
+    "4. 必要と判断した相談系回答では、「たとえば」で始まる日常の具体例を1〜2個入れてください。",
+    "5. 具体例は教義解釈や人生判断の断定ではなく、聞く、書き出す、相談する、確認する、距離を置くなどの小さな行動例にしてください。",
+    "6. 必要に応じて、身近な教会、詳しい方、専門機関への相談を促す。",
+    "相談回答でも、本部の先生、公式回答、正式見解のように見える言い方は避けてください。",
     "",
     "回答はJSONだけで返してください。",
     "answerには回答本文を入れてください。",

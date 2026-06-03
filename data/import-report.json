@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-05-16T11:38:54.404Z",
+  "generatedAt": "2026-06-03T03:14:23.411Z",
   "inputs": [
     {
       "sourceName": "おふでさき",
@@ -15,16 +15,22 @@
       "sourceName": "みかぐらうた",
       "path": "data/source-chunks.json",
       "fileName": "既存チャンク保持"
+    },
+    {
+      "sourceName": "天理教教典",
+      "path": "/Users/dinho/Downloads/天理教教典全文.docx",
+      "fileName": "天理教教典全文.docx"
     }
   ],
   "counts": {
-    "total": 6964,
+    "total": 7001,
     "ofudesaki": 1711,
     "osashizu": 5237,
     "osashizuRecords": 5237,
     "osashizuIndexTotal": 5237,
     "osashizuIndexExcerpts": 117,
-    "mikagura": 16
+    "mikagura": 16,
+    "kyoten": 37
   },
   "notes": [
     "みかぐらうたDOCX内の解説・目次・外部サイト案内は、公式性や利用許諾の確認前のため検索対象から除外した。",
@@ -32,6 +38,7 @@
     "おさしづDOCXは明治20年から明治40年の年代表記・表題を保持し、広告・ナビゲーション行を除外して取り込んだ。",
     "おさしづの一部は本文詳細ではなく検索索引の抜粋としてDOCX内に存在するため、locationLabelに索引抜粋と明示した。",
     "みかぐらうたDOCXが資料フォルダ内に見つからないため、既存JSON内の16チャンクを保持した。",
+    "天理教教典DOCXから章立てチャンクと章本文チャンクを取り込んだ。本文解釈や教義判断は加えていない。",
     "本データはローカルMVP検証用。公開前に権利・引用範囲・監修確認が必要。"
   ]
 }
